@@ -76,6 +76,8 @@ export default function ThynClosetPanel({
   };
 
   const toggleCategory = (category: ThynCategory) => {
+    // 헤더로 펼친 카테고리를 왼쪽 탭에서도 강조한다
+    if (!openCategories.has(category)) setActiveCategory(category);
     setOpenCategories((prev) => {
       const next = new Set(prev);
       if (next.has(category)) next.delete(category);
