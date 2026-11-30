@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 
+import { AUTH_COOKIE_DOMAIN } from "@repo/lib";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -28,6 +29,32 @@ import {
 // 관리자(선생님·VOID)는 같은 로그인 페이지를 쓰지만 별도 앱인 admin 으로 보낸다.
 // 토큰은 URL 에 싣지 않고 인증 쿠키(NEXT_PUBLIC_COOKIE_DOMAIN)로 admin 과 공유한다.
 const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL?.replace(/\/+$/, "");
+
+// 두 값은 빌드 시점에 들어가므로 빠지면 관리자 로그인이 조용히 실패한다. 원인을 콘솔에 남기기 위해 미리 검사한다.
+// (필요한 환경변수는 apps/client/.env.example 참고)
+const getAdminRedirectConfigError = (): string | null => {
+  if (!ADMIN_URL) return "NEXT_PUBLIC_ADMIN_URL 이 설정되지 않았습니다.";
+
+  let adminHost: string;
+  try {
+    adminHost = new URL(ADMIN_URL).hostname;
+  } catch {
+    return `NEXT_PUBLIC_ADMIN_URL 이 올바른 주소가 아닙니다: ${ADMIN_URL}`;
+  }
+
+  // 쿠키는 포트를 구분하지 않으므로 호스트 이름이 같으면 도메인 설정 없이도 공유된다.
+  if (adminHost === window.location.hostname) return null;
+  if (!AUTH_COOKIE_DOMAIN) {
+    return `client(${window.location.hostname})와 admin(${adminHost}) 호스트가 달라 NEXT_PUBLIC_COOKIE_DOMAIN 이 필요합니다.`;
+  }
+
+  const domain = AUTH_COOKIE_DOMAIN.replace(/^\./, "");
+  const covers = (host: string) => host === domain || host.endsWith(`.${domain}`);
+  if (!covers(adminHost) || !covers(window.location.hostname)) {
+    return `NEXT_PUBLIC_COOKIE_DOMAIN(${AUTH_COOKIE_DOMAIN})이 client·admin 호스트를 모두 포함하지 않습니다.`;
+  }
+  return null;
+};
 
 // 로그인을 시작할 때 저장한 제공자를 꺼낸다.
 // 저장값이 없으면(다른 탭에서 시작 등) Google 콜백에만 붙는 scope 파라미터로 추정한다.
@@ -79,7 +106,13 @@ const CallbackContent = () => {
         // adminRole 은 첫 로그인한 선생님이면 null 이므로 role 로 먼저 판단한다.
         const isAdmin = data.role === "ADMIN";
 
-        if (isAdmin && !ADMIN_URL) throw new Error(t("error"));
+        if (isAdmin) {
+          const configError = getAdminRedirectConfigError();
+          if (configError) {
+            console.error(`[관리자 로그인] ${configError}`);
+            throw new Error(t("error"));
+          }
+        }
 
         if (!isExternal && !isAdmin && data.studentNumber?.startsWith("3")) {
           throw new Error(t("grade3Blocked"));
