@@ -30,6 +30,9 @@ const isOwned = (item: ThynItem) => item.owned || item.isDefault;
 const ITEM_GRID =
   "grid grid-cols-[repeat(auto-fill,minmax(max(110px,calc((100%-5*21px)/6)),1fr))] gap-[21px]";
 
+/** 아이템 목록의 상단 패딩(py-[18px]). 탭으로 스크롤할 때 제목 위에 같은 여백을 남긴다. */
+const LIST_PADDING_TOP = 18;
+
 export default function ThynClosetPanel({
   mode,
   items,
@@ -44,6 +47,7 @@ export default function ThynClosetPanel({
   const [openCategories, setOpenCategories] = useState<Set<ThynCategory>>(
     () => new Set<ThynCategory>(["hair"]),
   );
+  const listRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Partial<Record<ThynCategory, HTMLElement | null>>>({});
   // 탭을 누른 뒤 스크롤할 카테고리. 펼침 상태가 DOM에 반영된 뒤에 스크롤해야 위치가 어긋나지 않는다.
   const pendingScrollRef = useRef<ThynCategory | null>(null);
@@ -52,7 +56,16 @@ export default function ThynClosetPanel({
     const category = pendingScrollRef.current;
     if (!category) return;
     pendingScrollRef.current = null;
-    sectionRefs.current[category]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const list = listRef.current;
+    const section = sectionRefs.current[category];
+    if (!list || !section) return;
+    // scrollIntoView는 window까지 스크롤해 모바일 고정 상단 바 뒤로 제목이 가려지므로 패널 안에서만 스크롤한다
+    const top =
+      list.scrollTop +
+      section.getBoundingClientRect().top -
+      list.getBoundingClientRect().top -
+      LIST_PADDING_TOP;
+    list.scrollTo({ top, behavior: "smooth" });
   }, [openCategories]);
 
   // 왼쪽 탭으로 고르면 그 카테고리만 펼쳐서 아래로 길게 내리지 않아도 되게 한다
@@ -101,7 +114,10 @@ export default function ThynClosetPanel({
       </nav>
 
       {/* 아이템 목록 */}
-      <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-7 py-[18px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={listRef}
+        className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-7 py-[18px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {THYN_CATEGORIES.map(({ key }) => {
           const categoryItems = items.filter((item) => item.category === key);
           const ownedCount = categoryItems.filter(isOwned).length;
@@ -127,7 +143,7 @@ export default function ThynClosetPanel({
               ref={(el) => {
                 sectionRefs.current[key] = el;
               }}
-              className={`flex scroll-mt-[18px] flex-col lg:gap-6 ${isOpen ? "gap-6" : ""}`}
+              className={`flex flex-col lg:gap-6 ${isOpen ? "gap-6" : ""}`}
             >
               <h2 className="text-[13px] font-semibold leading-[1.2] tracking-[-0.3px]">
                 {/* 접기·펴기는 좁은 화면에서만 동작한다. 넓은 화면에서는 포커스·aria 없이 제목만 보여 준다. */}
