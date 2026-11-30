@@ -25,6 +25,10 @@ import {
 // 백엔드는 403 으로 응답하며, 프론트에서도 방어적으로 학번을 확인한다.
 // 교내(학생·선생님) 이메일로 Google 로그인하면 서버가 403 으로 막는다 (auth.callback.googleBlocked).
 
+// 관리자(선생님·VOID)는 같은 로그인 페이지를 쓰지만 별도 앱인 admin 으로 보낸다.
+// 토큰은 URL 에 싣지 않고 인증 쿠키(NEXT_PUBLIC_COOKIE_DOMAIN)로 admin 과 공유한다.
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL?.replace(/\/+$/, "");
+
 // 로그인을 시작할 때 저장한 제공자를 꺼낸다.
 // 저장값이 없으면(다른 탭에서 시작 등) Google 콜백에만 붙는 scope 파라미터로 추정한다.
 const consumeProvider = (searchParams: URLSearchParams): OAuthProvider => {
@@ -72,8 +76,12 @@ const CallbackContent = () => {
 
         const { data } = await getOAuthCallback({ provider, code, state });
         const isExternal = data.accountType === "EXTERNAL";
+        // adminRole 은 첫 로그인한 선생님이면 null 이므로 role 로 먼저 판단한다.
+        const isAdmin = data.role === "ADMIN";
 
-        if (!isExternal && data.studentNumber?.startsWith("3")) {
+        if (isAdmin && !ADMIN_URL) throw new Error(t("error"));
+
+        if (!isExternal && !isAdmin && data.studentNumber?.startsWith("3")) {
           throw new Error(t("grade3Blocked"));
         }
 
@@ -84,6 +92,14 @@ const CallbackContent = () => {
         // QueryClient가 앱 전체에서 하나라 로그아웃 없이 계정이 바뀌어도
         // 이전 계정의 isLiked·isMine 등이 남지 않도록 캐시를 비운다.
         queryClient.clear();
+
+        if (isAdmin) {
+          // 가입을 마친 관리자는 메인, 첫 로그인한 선생님은 관리자 가입 화면으로 보낸다.
+          window.location.replace(
+            data.adminRole ? `${ADMIN_URL}/` : `${ADMIN_URL}/signup`,
+          );
+          return;
+        }
 
         // 서버가 검증했지만 프론트에서도 내부 상대 경로만 허용한다.
         const returnTo = sanitizeReturnPath(data.returnTo);
