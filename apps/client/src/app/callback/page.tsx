@@ -124,13 +124,12 @@ const CallbackContent = () => {
         const axiosMessage =
           (err as { response?: { data?: { message?: string } } })?.response
             ?.data?.message;
-        // 403 은 사유가 분명하므로 제공자별 안내 문구를 고정한다.
-        // (DataGSM: 3학년 차단, Google: 교내 계정 이메일 차단)
+        // 403 은 3학년 차단·승인 대기 선생님 등 사유가 여러 가지라 서버 메시지를 우선 보여준다.
+        // 메시지가 없을 때만 제공자별 기본 문구(DataGSM: 3학년 차단, Google: 교내 계정 차단)를 쓴다.
         const message =
           status === 403
-            ? provider === "google"
-              ? t("googleBlocked")
-              : t("grade3Blocked")
+            ? (axiosMessage ??
+              (provider === "google" ? t("googleBlocked") : t("grade3Blocked")))
             : (axiosMessage ??
               (err instanceof Error
                 ? err.message
