@@ -1,11 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { releasePushSubscription } from "@repo/lib";
+import { logout } from "@repo/lib";
 import { Logout } from "@repo/ui";
 import { useGetMyInfo } from "@/entities/mypage";
-import { COOKIE_KEYS, PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
-import { deleteCookie } from "@/shared/utils";
+import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
 const ADMIN_ROLE_LABEL: Record<string, string> = {
   GENERAL_TEACHER: "보통 교과",
@@ -28,9 +27,8 @@ export default function ProfileSummaryCard() {
   const role = roleParts.length > 0 ? roleParts.join(" · ") : "-";
 
   const handleLogout = async () => {
-    // 토큰이 있어야 서버 구독을 해제할 수 있어 쿠키보다 먼저 정리한다.
-    await releasePushSubscription();
-    deleteCookie(COOKIE_KEYS.ACCESS_TOKEN);
+    // 푸시 구독을 해제한 뒤 client 와 공유하는 인증 쿠키(역할 포함)를 모두 지운다.
+    await logout();
     router.replace("/signin");
     router.refresh();
   };
