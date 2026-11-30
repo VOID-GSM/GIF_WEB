@@ -13,7 +13,13 @@ export const getCookieValue = (key: string): string | null => {
 export const setCookieValue = (
   key: string,
   value: string,
-  options: { path?: string; maxAge?: number; domain?: string; sameSite?: "Lax" | "Strict" | "None" } = {},
+  options: {
+    path?: string;
+    maxAge?: number;
+    domain?: string;
+    sameSite?: "Lax" | "Strict" | "None";
+    secure?: boolean;
+  } = {},
 ) => {
   if (typeof window === "undefined") return;
   const parts = [`${key}=${value}`];
@@ -22,6 +28,7 @@ export const setCookieValue = (
   if (options.maxAge !== undefined) parts.push(`max-age=${options.maxAge}`);
   if (options.domain) parts.push(`domain=${options.domain}`);
   if (options.sameSite) parts.push(`SameSite=${options.sameSite}`);
+  if (options.secure) parts.push("Secure");
 
   document.cookie = parts.join("; ");
 };
@@ -41,6 +48,9 @@ export const setAuthCookie = (key: string, value: string, maxAge = 3600) => {
     maxAge,
     sameSite: "Lax",
     domain: AUTH_COOKIE_DOMAIN,
+    // 상위 도메인으로 넓혀 보내므로 HTTPS 에서는 HTTP 요청에 실리지 않게 한다. (로컬 http 개발은 제외)
+    secure:
+      typeof window !== "undefined" && window.location.protocol === "https:",
   });
 };
 
