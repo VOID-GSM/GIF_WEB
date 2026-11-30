@@ -5,7 +5,7 @@ export const AUTH_COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undef
 export const getCookieValue = (key: string): string | null => {
   if (typeof window === "undefined") return null;
   const match = document.cookie.match(
-    new RegExp(`(^|;)\s*${key}\s*=\s*([^;]+)`),
+    new RegExp(`(^|;)\\s*${key}\\s*=\\s*([^;]+)`),
   );
   return match ? match[2] : null;
 };
