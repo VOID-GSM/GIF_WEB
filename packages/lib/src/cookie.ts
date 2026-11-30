@@ -34,6 +34,8 @@ export const removeCookieValue = (key: string, domain?: string) => {
 
 // 인증 쿠키는 client·admin 이 같은 도메인 규칙으로 저장해야 한쪽에서 로그인·로그아웃한 결과가 다른 쪽에도 반영된다.
 export const setAuthCookie = (key: string, value: string, maxAge = 3600) => {
+  // 도메인 쿠키로 바꾸기 전 호스트 전용 쿠키가 남아 있으면 읽을 때 그 값이 먼저 잡힌다.
+  if (AUTH_COOKIE_DOMAIN) removeCookieValue(key);
   setCookieValue(key, value, {
     path: "/",
     maxAge,
