@@ -1,7 +1,11 @@
+// client·admin 이 서로 다른 서브도메인이면 상위 도메인(예: `.example.com`)을 넣어 로그인 쿠키를 함께 쓴다.
+// 비워 두면 현재 호스트에만 저장한다. (같은 호스트의 다른 포트는 원래 쿠키가 공유된다)
+export const AUTH_COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
+
 export const getCookieValue = (key: string): string | null => {
   if (typeof window === "undefined") return null;
   const match = document.cookie.match(
-    new RegExp(`(^|;)\\s*${key}\\s*=\\s*([^;]+)`),
+    new RegExp(`(^|;)\s*${key}\s*=\s*([^;]+)`),
   );
   return match ? match[2] : null;
 };
@@ -22,7 +26,23 @@ export const setCookieValue = (
   document.cookie = parts.join("; ");
 };
 
-export const removeCookieValue = (key: string) => {
+export const removeCookieValue = (key: string, domain?: string) => {
   if (typeof window === "undefined") return;
   document.cookie = `${key}=; path=/; max-age=0`;
+  if (domain) document.cookie = `${key}=; path=/; max-age=0; domain=${domain}`;
+};
+
+// 인증 쿠키는 client·admin 이 같은 도메인 규칙으로 저장해야 한쪽에서 로그인·로그아웃한 결과가 다른 쪽에도 반영된다.
+export const setAuthCookie = (key: string, value: string, maxAge = 3600) => {
+  setCookieValue(key, value, {
+    path: "/",
+    maxAge,
+    sameSite: "Lax",
+    domain: AUTH_COOKIE_DOMAIN,
+  });
+};
+
+// 도메인 설정 전에 현재 호스트에 저장된 쿠키가 남지 않도록 둘 다 지운다.
+export const removeAuthCookie = (key: string) => {
+  removeCookieValue(key, AUTH_COOKIE_DOMAIN);
 };

@@ -1,4 +1,4 @@
-import { removeCookieValue } from "./cookie";
+import { removeAuthCookie } from "./cookie";
 import { AUTH_COOKIE_KEYS } from "./cookie-keys";
 
 // 로그아웃·세션 만료 시 지울 인증 쿠키 이름 — AUTH_COOKIE_KEYS 에서 만들어 누락을 막는다.
@@ -6,7 +6,7 @@ export const AUTH_COOKIE_NAMES = Object.values(AUTH_COOKIE_KEYS);
 
 // 로그아웃·세션 만료 시 인증 쿠키를 한 번에 지운다.
 export const clearAuthCookies = () => {
-  AUTH_COOKIE_NAMES.forEach((name) => removeCookieValue(name));
+  AUTH_COOKIE_NAMES.forEach((name) => removeAuthCookie(name));
 };
 
 export const SIGNIN_PATH = "/signin";
