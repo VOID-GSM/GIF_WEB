@@ -112,6 +112,14 @@ export default function ThynClosetPanel({
               : categoryItems;
           const isOpen = openCategories.has(key);
           const contentId = `thyn-closet-${mode}-${key}`;
+          const title = (
+            <>
+              <span className="text-gray-700">{tc(key)}</span>
+              <span className="text-gray-500">
+                ({ownedCount}/{categoryItems.length})
+              </span>
+            </>
+          );
 
           return (
             <div
@@ -122,24 +130,22 @@ export default function ThynClosetPanel({
               className={`flex scroll-mt-[18px] flex-col lg:gap-6 ${isOpen ? "gap-6" : ""}`}
             >
               <h2 className="text-[13px] font-semibold leading-[1.2] tracking-[-0.3px]">
-                {/* 접기·펴기는 좁은 화면에서만 동작한다 */}
+                {/* 접기·펴기는 좁은 화면에서만 동작한다. 넓은 화면에서는 포커스·aria 없이 제목만 보여 준다. */}
                 <button
                   type="button"
                   onClick={() => toggleCategory(key)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
-                  className="flex w-full cursor-pointer items-center gap-1 text-left lg:pointer-events-none lg:cursor-default"
+                  className="flex w-full cursor-pointer items-center gap-1 text-left lg:hidden"
                 >
-                  <span className="text-gray-700">{tc(key)}</span>
-                  <span className="text-gray-500">
-                    ({ownedCount}/{categoryItems.length})
-                  </span>
+                  {title}
                   <ChevronIcon
-                    className={`ml-auto h-4 w-4 text-gray-500 transition-transform lg:hidden ${
+                    className={`ml-auto h-4 w-4 text-gray-500 transition-transform ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
+                <span className="hidden items-center gap-1 lg:flex">{title}</span>
               </h2>
 
               <div id={contentId} className={isOpen ? "" : "max-lg:hidden"}>
