@@ -1,4 +1,4 @@
-import type { Locale } from "@repo/i18n";
+import { DEFAULT_LOCALE, type Locale } from "@repo/i18n";
 import { apiClient } from "@repo/lib";
 
 import type { RawEngagement } from "../model/engagement";
@@ -108,11 +108,16 @@ export const searchUsers = async (keyword: string): Promise<UserSearchResult[]> 
   return data;
 };
 
+// lang=ja 면 서버가 AI 요약을 일본어로 번역해 준다 (번역 실패 시 한국어 요약으로 대체).
+// 번역문에는 소개 번역처럼 <keep> 표시가 남을 수 있어 한국어가 아닐 때만 걷어낸다.
 export const getProjectSummary = async (
   projectId: number,
+  lang: Locale,
 ): Promise<ProjectSummaryResponse> => {
   const { data } = await apiClient.get<ProjectSummaryResponse>(
     `/api/project/${projectId}/summary`,
+    { params: { lang } },
   );
-  return data;
+  if (lang === DEFAULT_LOCALE || !data) return data;
+  return stripKeepMarkers(data);
 };
