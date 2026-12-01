@@ -547,6 +547,7 @@
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
+      "bookmarkCount": "ブックマーク{count}件",
       "relatedWork": "関連作業",
       "untitled": "無題",
       "grade": "{grade}年生",

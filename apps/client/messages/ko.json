@@ -547,6 +547,7 @@
       "edit": "수정",
       "unbookmark": "북마크 취소",
       "bookmark": "북마크에 추가",
+      "bookmarkCount": "북마크 {count}개",
       "relatedWork": "관련 작업",
       "untitled": "제목 없음",
       "grade": "{grade}학년",
