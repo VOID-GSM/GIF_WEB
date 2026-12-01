@@ -3,6 +3,7 @@ import { apiClient } from "@repo/lib";
 import type {
   CurrentUserResponse,
   GithubConnectRequest,
+  GithubSyncResponse,
 } from "../model/types";
 
 export const getCurrentUser = async () => {
@@ -27,7 +28,7 @@ export const disconnectGithub = async () => {
 
 // 연동된 GitHub 커밋 수를 다시 집계해 코인을 지급받는다.
 export const syncGithub = async () => {
-  const { data } = await apiClient.post<CurrentUserResponse>(
+  const { data } = await apiClient.post<GithubSyncResponse>(
     "/api/users/me/github/sync",
   );
   return data;

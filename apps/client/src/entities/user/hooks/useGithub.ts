@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import {
   connectGithub,
   disconnectGithub,
-  getCurrentUser,
   syncGithub,
 } from "../api/userApi";
 import { CURRENT_USER_QUERY_KEY } from "./useCurrentUser";
@@ -48,19 +47,13 @@ export function useSyncGithub() {
   const queryClient = useQueryClient();
   const t = useTranslations("github.toast");
   return useMutation({
-    // sync 응답에는 이번 획득량이 없어(서버가 사용자 정보만 반환) 잔액 차이로 계산한다.
-    // 오래된 캐시 대신 sync 직전 잔액을 서버에서 받아 비교해야 다른 경로로 얻은 코인이 섞이지 않는다.
-    // TODO: 서버 sync 응답에 earnedCoin 이 추가되면(VOID-GSM/GIF_SERVER#230) 사전 조회를 제거하고 응답 값을 쓴다.
-    mutationFn: async () => {
-      const before = await getCurrentUser();
-      const user = await syncGithub();
-      return { user, earned: user.coinBalance - before.coinBalance };
-    },
-    onSuccess: ({ user, earned }) => {
+    // 서버가 이번 동기화로 얻은 코인(earnedCoin)을 함께 내려주므로 사전 잔액 조회 없이 응답만 쓴다.
+    mutationFn: syncGithub,
+    onSuccess: ({ earnedCoin, ...user }) => {
       queryClient.setQueryData(CURRENT_USER_QUERY_KEY, user);
       toast.success(
-        earned > 0
-          ? t("synced", { earned })
+        earnedCoin > 0
+          ? t("synced", { earned: earnedCoin })
           : t("noNewCommits"),
       );
     },
