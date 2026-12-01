@@ -59,9 +59,24 @@ export function useSyncGithub() {
       );
     },
     onError: (error) => {
-      // 502: GitHub API 호출 실패(토큰 만료·호출 한도 초과·통신 실패) — 재연동으로 풀리는 경우가 많다.
-      if (isAxiosError(error) && error.response?.status === 502) {
-        toast.error(t("syncGithubError"));
+      if (!isAxiosError<{ message?: string }>(error)) {
+        toast.error(t("syncError"));
+        return;
+      }
+      // 응답이 없으면(타임아웃·네트워크 끊김) 서버는 이미 코인을 지급했을 수 있어 잔액을 다시 불러온다.
+      if (!error.response) {
+        queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+        toast.error(t("syncNoResponse"));
+        return;
+      }
+      // 502 중 토큰 만료(GitHub 401)만 재연동이 필요하다. 호출 한도 초과·통신 실패는 기다리면 풀리므로
+      // 재연동을 권하지 않는다(재연동하면 연동 이전 미동기화 커밋은 보상받지 못함).
+      // 서버가 502 사유를 별도 코드 없이 message 로만 구분해 문구로 판별한다.
+      if (
+        error.response.status === 502 &&
+        error.response.data?.message?.includes("연동이 만료")
+      ) {
+        toast.error(t("syncTokenExpired"));
         return;
       }
       toast.error(t("syncError"));
