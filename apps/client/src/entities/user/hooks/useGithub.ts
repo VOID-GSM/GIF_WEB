@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -57,7 +58,12 @@ export function useSyncGithub() {
           : t("noNewCommits"),
       );
     },
-    onError: () => {
+    onError: (error) => {
+      // 502: GitHub API 호출 실패(토큰 만료·호출 한도 초과·통신 실패) — 재연동으로 풀리는 경우가 많다.
+      if (isAxiosError(error) && error.response?.status === 502) {
+        toast.error(t("syncGithubError"));
+        return;
+      }
       toast.error(t("syncError"));
     },
   });
