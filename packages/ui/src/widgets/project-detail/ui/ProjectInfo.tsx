@@ -50,12 +50,13 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
   return (
     <div className="flex flex-col">
       <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-        <div className="mx-auto h-[160px] w-[240px] shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+        {/* 메인 목록 ProjectCard 로고 영역(224×112)과 같은 크기·비율로 맞춰 같은 로고가 똑같이 보이게 한다 */}
+        <div className="mx-auto h-[112px] w-[224px] shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
           <ProjectLogo
             src={project.logo}
             alt={project.name}
             className="h-full w-full object-cover"
-            fallbackClassName="h-full w-full bg-white object-contain p-8"
+            fallbackClassName="h-full w-full bg-white object-contain p-5"
           />
         </div>
 
