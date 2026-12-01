@@ -139,12 +139,18 @@ export default function RetrospectiveDetailView({
                 <button
                   type="button"
                   onClick={() => toggleBookmark(data.id)}
-                  disabled={isBookmarking}
+                  // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
+                  disabled={isBookmarking || data.isMine}
                   aria-pressed={data.isBookmarked}
                   aria-label={
-                    data.isBookmarked ? t("unbookmark") : t("bookmark")
+                    data.isMine
+                      ? t("cannotBookmarkOwn")
+                      : data.isBookmarked
+                        ? t("unbookmark")
+                        : t("bookmark")
                   }
-                  className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 disabled:cursor-not-allowed ${
+                  title={data.isMine ? t("cannotBookmarkOwn") : undefined}
+                  className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 disabled:cursor-not-allowed disabled:hover:scale-100 ${
                     data.isBookmarked
                       ? "border-yellow-600 bg-yellow-50 text-yellow-700"
                       : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700"
