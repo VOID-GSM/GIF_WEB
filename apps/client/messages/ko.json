@@ -620,7 +620,7 @@
         "closet": "옷장",
         "shop": "상점"
       },
-      "title": "Thyn 꾸미기",
+      "title": "띤 꾸미기",
       "description": "커밋 1회당 10코인씩 얻을 수 있어요!",
       "loadError": "아이템을 불러오지 못했어요.",
       "coin": "코인"
@@ -894,7 +894,7 @@
         "retrospective": "내 회고록",
         "bookmark": "북마크",
         "assessment": "역량검사",
-        "thyn": "Thyn 꾸미기",
+        "thyn": "띤 꾸미기",
         "comment": "작성한 댓글",
         "like": "좋아요"
       },
@@ -910,7 +910,7 @@
       "inProgress": "진행 중",
       "earnedCoin": "+{coin}코인",
       "stopped": "중단",
-      "thynError": "Thyn 아이템을 불러오지 못했어요.",
+      "thynError": "띤 아이템을 불러오지 못했어요.",
       "goDecorate": "꾸미러 가기",
       "ownedCount": "구매한 아이템 {count}개",
       "noOwned": "아직 구매한 아이템이 없어요.",

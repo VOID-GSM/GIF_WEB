@@ -620,7 +620,7 @@
         "closet": "クローゼット",
         "shop": "ショップ"
       },
-      "title": "Thynカスタマイズ",
+      "title": "ティンカスタマイズ",
       "description": "コミット1回につき10コインもらえます！",
       "loadError": "アイテムを読み込めませんでした。",
       "coin": "コイン"
@@ -894,7 +894,7 @@
         "retrospective": "自分の振り返り",
         "bookmark": "ブックマーク",
         "assessment": "能力検査",
-        "thyn": "Thynカスタマイズ",
+        "thyn": "ティンカスタマイズ",
         "comment": "書いたコメント",
         "like": "いいね"
       },
@@ -910,7 +910,7 @@
       "inProgress": "進行中",
       "earnedCoin": "+{coin}コイン",
       "stopped": "中断",
-      "thynError": "Thynアイテムを読み込めませんでした。",
+      "thynError": "ティンアイテムを読み込めませんでした。",
       "goDecorate": "カスタマイズする",
       "ownedCount": "購入したアイテム {count}個",
       "noOwned": "まだ購入したアイテムがありません。",
