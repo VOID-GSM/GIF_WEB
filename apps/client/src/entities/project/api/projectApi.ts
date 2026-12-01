@@ -77,9 +77,11 @@ export const updateProject = async (
   data: UpdateProjectRequest,
 ): Promise<void> => {
   const formData = new FormData();
-  formData.append("name", data.name);
-  formData.append("description", data.description);
-  formData.append("grade", String(data.grade));
+  // 생략한 필드는 서버가 기존 값을 유지한다
+  if (data.name !== undefined) formData.append("name", data.name);
+  if (data.description !== undefined)
+    formData.append("description", data.description);
+  if (data.grade !== undefined) formData.append("grade", String(data.grade));
   data.addMemberIds?.forEach((id) =>
     formData.append("addMemberIds", String(id)),
   );

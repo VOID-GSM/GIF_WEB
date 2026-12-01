@@ -90,43 +90,46 @@ export default function ProjectEditForm({
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
 
-    if (!isLeader) {
-      // 팀원이 설명만 바꿨으면 설명 전용 API(PATCH /description)로 저장
-      if (projectName === project.name && !thumbnail) {
-        updateDescription(description, { onSuccess: onDone });
-        return;
-      }
+    // 실제로 바뀐 값만 보낸다 — 화면을 연 뒤 다른 팀원이 저장한 값을 옛 값으로
+    // 덮어쓰지 않고, 서버가 name·description 수신 시 AI 요약을 지우는 것도 막는다.
+    const nameChanged = projectName !== project.name;
+    const descriptionChanged = description !== project.description;
 
-      // 프로젝트명·로고까지 바꿨으면 전체 수정 — 팀원 목록은 건드리지 않는다
-      mutate(
-        {
-          name: projectName,
-          description,
-          grade: project.grade,
-          logo: thumbnail ?? undefined,
-        },
-        { onSuccess: onDone },
-      );
+    // 팀원 추가·제외는 팀장만 — 오너는 항상 제외하고 서버 원본(project.members) 기준으로
+    // 델타 계산. me 로딩 타이밍과 무관하게 오너가 add/remove 에 섞이지 않도록 방어 → 409 방지
+    let addMemberIds: number[] = [];
+    let removeMemberIds: number[] = [];
+    if (isLeader) {
+      const ownerId = me?.userId;
+      const initialIds = project.members
+        .map((member) => member.userId)
+        .filter((id) => id !== ownerId);
+      const currentIds = members
+        .map((member) => member.userId)
+        .filter((id) => id !== ownerId);
+      addMemberIds = currentIds.filter((id) => !initialIds.includes(id));
+      removeMemberIds = initialIds.filter((id) => !currentIds.includes(id));
+    }
+    const membersChanged = addMemberIds.length > 0 || removeMemberIds.length > 0;
+
+    // 바뀐 게 없으면 요청 없이 잠금으로 복귀
+    if (!nameChanged && !descriptionChanged && !thumbnail && !membersChanged) {
+      onDone();
       return;
     }
 
-    // 오너는 항상 제외하고 서버 원본(project.members) 기준으로 델타 계산.
-    // me 로딩 타이밍과 무관하게 오너가 add/remove 에 섞이지 않도록 방어 → 409 방지
-    const ownerId = me?.userId;
-    const initialIds = project.members
-      .map((member) => member.userId)
-      .filter((id) => id !== ownerId);
-    const currentIds = members
-      .map((member) => member.userId)
-      .filter((id) => id !== ownerId);
+    // 설명만 바뀌었으면 설명 전용 API(PATCH /description) — 팀원 누구나 호출 가능
+    if (!nameChanged && !thumbnail && !membersChanged) {
+      updateDescription(description, { onSuccess: onDone });
+      return;
+    }
 
     mutate(
       {
-        name: projectName,
-        description,
-        grade: project.grade,
-        addMemberIds: currentIds.filter((id) => !initialIds.includes(id)),
-        removeMemberIds: initialIds.filter((id) => !currentIds.includes(id)),
+        name: nameChanged ? projectName : undefined,
+        description: descriptionChanged ? description : undefined,
+        addMemberIds: membersChanged ? addMemberIds : undefined,
+        removeMemberIds: membersChanged ? removeMemberIds : undefined,
         logo: thumbnail ?? undefined,
       },
       { onSuccess: onDone },
