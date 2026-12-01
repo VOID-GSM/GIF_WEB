@@ -33,6 +33,7 @@ export { useFileObjectUrl } from "./components/FilePreview/useFileObjectUrl";
 export { default as ProjectLogo } from "./components/ProjectLogo/ProjectLogo";
 export { default as ProjectLinkChip } from "./components/ProjectLink/ProjectLinkChip";
 export { default as SubmittedLinkCard } from "./components/SubmittedLink/SubmittedLinkCard";
+export { default as LinkifiedText } from "./components/LinkifiedText/LinkifiedText";
 
 export { default as StyleDropdown } from "./components/Dropdown/StyleDropdown";
 
