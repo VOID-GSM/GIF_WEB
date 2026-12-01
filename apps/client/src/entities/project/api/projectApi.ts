@@ -1,4 +1,4 @@
-import type { Locale } from "@repo/i18n";
+import { DEFAULT_LOCALE, type Locale } from "@repo/i18n";
 import { apiClient } from "@repo/lib";
 
 import type { RawEngagement } from "../model/engagement";
@@ -49,11 +49,12 @@ export const getProject = async (
 };
 
 // 서버가 번역 시 고유명사를 지키려고 붙인 <keep> 표시가 번역문에 남아 오는 경우가 있다.
-// 맨 앞의 <keep> 블록은 프로젝트명·팀명을 반복한 것이라 통째로 지우고,
-// 문장 중간의 <keep> 은 태그만 지우고 안의 글자는 남긴다.
+// 맨 앞의 여러 줄짜리 <keep> 블록(<keep> 뒤에 줄바꿈)은 서버가 보낸 프로젝트명·팀명을
+// 반복한 것이라 통째로 지운다. 맨 앞이라도 한 줄 인라인 <keep>(예: <keep>GIF</keep>は…)은
+// 문장의 일부이므로 나머지 <keep> 과 마찬가지로 태그만 지우고 안의 글자는 남긴다.
 const stripKeepMarkers = (text: string) =>
   text
-    .replace(/^\s*<keep>[\s\S]*?<\/keep>\s*/, "")
+    .replace(/^\s*<keep>[ \t]*\r?\n[\s\S]*?\r?\n[ \t]*<\/keep>\s*/, "")
     .replace(/<\/?keep>/g, "");
 
 // 공개 상세 — 비로그인·외부 사용자는 팀원 userId·학번이 빠진 응답을 받는다.
@@ -108,11 +109,16 @@ export const searchUsers = async (keyword: string): Promise<UserSearchResult[]> 
   return data;
 };
 
+// lang=ja 면 서버가 AI 요약을 일본어로 번역해 준다 (번역 실패 시 한국어 요약으로 대체).
+// 번역문에는 소개 번역처럼 <keep> 표시가 남을 수 있어 한국어가 아닐 때만 걷어낸다.
 export const getProjectSummary = async (
   projectId: number,
+  lang: Locale,
 ): Promise<ProjectSummaryResponse> => {
   const { data } = await apiClient.get<ProjectSummaryResponse>(
     `/api/project/${projectId}/summary`,
+    { params: { lang } },
   );
-  return data;
+  if (lang === DEFAULT_LOCALE || !data) return data;
+  return stripKeepMarkers(data);
 };
