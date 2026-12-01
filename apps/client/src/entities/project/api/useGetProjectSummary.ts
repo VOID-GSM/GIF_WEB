@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 
 import { DEFAULT_LOCALE, isLocale } from "@repo/i18n";
 
+import { projectQueryKeys } from "../model/queryKeys";
 import { getProjectSummary } from "./projectApi";
 
 // 현재 언어로 요청해 일본어 화면에서는 번역된 요약을 받는다.
@@ -17,7 +18,7 @@ export function useGetProjectSummary(
   const lang = isLocale(locale) ? locale : DEFAULT_LOCALE;
 
   return useQuery({
-    queryKey: ["ai", "project", "summary", projectId, lang],
+    queryKey: projectQueryKeys.summary(projectId, lang),
     queryFn: () => getProjectSummary(projectId, lang),
     enabled: Number.isFinite(projectId) && (options?.enabled ?? true),
   });
