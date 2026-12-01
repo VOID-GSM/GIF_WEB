@@ -13,7 +13,7 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
   { labelKey: "projects", path: PUBLIC_HOME_PATH },
 ];
 
-// 외부 사용자(Google 로그인)는 공개 목록에 더해 역량검사·Thyn 꾸미기를 이용한다.
+// 외부 사용자(Google 로그인)는 공개 목록에 더해 역량검사·띤 꾸미기를 이용한다.
 const EXTERNAL_NAV_ITEMS: NavItem[] = [
   ...PUBLIC_NAV_ITEMS,
   { labelKey: "assessment", path: "/assessment" },

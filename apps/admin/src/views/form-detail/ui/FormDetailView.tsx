@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { AiSummary } from "@repo/ui";
+import { AiSummary, LinkifiedText } from "@repo/ui";
 import {
   useAdminFormDetail,
   useAdminSubmitDetail,
@@ -49,7 +49,7 @@ function AnswerField({ item }: { item: AnswerItem }) {
       </span>
       {item.description && (
         <span className="font-medium text-gray-500 pb-4 whitespace-pre-wrap">
-          {item.description}
+          <LinkifiedText text={item.description} />
         </span>
       )}
 

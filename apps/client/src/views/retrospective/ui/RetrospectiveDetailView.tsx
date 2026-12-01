@@ -136,34 +136,34 @@ export default function RetrospectiveDetailView({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleBookmark(data.id)}
-                  disabled={isBookmarking}
-                  aria-pressed={data.isBookmarked}
-                  aria-label={
-                    data.isBookmarked ? t("unbookmark") : t("bookmark")
-                  }
-                  className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 disabled:cursor-not-allowed ${
-                    data.isBookmarked
-                      ? "border-yellow-600 bg-yellow-50 text-yellow-700"
-                      : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                  }`}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5"
-                    fill={data.isBookmarked ? "currentColor" : "none"}
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                {data.isMine ? (
+                  // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
+                  <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500">
+                    <BookmarkIcon filled={false} />
+                    <span aria-hidden="true">{data.bookmarkCount}</span>
+                    <span className="sr-only">
+                      {t("bookmarkCount", { count: data.bookmarkCount })}
+                    </span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(data.id)}
+                    disabled={isBookmarking}
+                    aria-pressed={data.isBookmarked}
+                    aria-label={
+                      data.isBookmarked ? t("unbookmark") : t("bookmark")
+                    }
+                    className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 enabled:hover:scale-105 enabled:active:brightness-95 disabled:cursor-not-allowed ${
+                      data.isBookmarked
+                        ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+                        : "border-gray-200 bg-white text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-700"
+                    }`}
                   >
-                    <path d="M6 4h12v16l-6-4-6 4V4z" />
-                  </svg>
-                  {data.bookmarkCount}
-                </button>
+                    <BookmarkIcon filled={data.isBookmarked} />
+                    {data.bookmarkCount}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -208,5 +208,22 @@ export default function RetrospectiveDetailView({
         )}
       </div>
     </div>
+  );
+}
+
+function BookmarkIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-3.5 w-3.5"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 4h12v16l-6-4-6 4V4z" />
+    </svg>
   );
 }

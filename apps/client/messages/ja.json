@@ -353,6 +353,7 @@
       "nameRequired": "プロジェクト名を入力してください",
       "teamName": "チーム名",
       "teamNameRequired": "チーム名を入力してください",
+      "teamNameLocked": "すでに書類で提出したチーム名のため、変更できません。",
       "description": "プロジェクトの説明",
       "descriptionLimit": "500文字以内で入力してください",
       "descriptionRequired": "プロジェクトの説明を入力してください",
@@ -547,6 +548,7 @@
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
+      "bookmarkCount": "ブックマーク{count}件",
       "relatedWork": "関連作業",
       "untitled": "無題",
       "grade": "{grade}年生",
@@ -619,7 +621,7 @@
         "closet": "クローゼット",
         "shop": "ショップ"
       },
-      "title": "Thynカスタマイズ",
+      "title": "ティンカスタマイズ",
       "description": "コミット1回につき10コインもらえます！",
       "loadError": "アイテムを読み込めませんでした。",
       "coin": "コイン"
@@ -633,7 +635,9 @@
       "disconnectError": "連携の解除に失敗しました。もう一度お試しください。",
       "synced": "コミット報酬として{earned}コインを獲得しました！",
       "noNewCommits": "新しく反映されたコミットはありません。",
-      "syncError": "コミットの同期に失敗しました。しばらくしてからもう一度お試しください。"
+      "syncError": "コミットの同期に失敗しました。しばらくしてからもう一度お試しください。",
+      "syncTokenExpired": "GitHub連携の有効期限が切れました。もう一度連携してください。再連携より前のコミットはコイン獲得の対象外になります。",
+      "syncNoResponse": "同期の応答が遅れています。しばらくしてからコイン残高をご確認ください。"
     }
   },
   "auth": {
@@ -891,7 +895,7 @@
         "retrospective": "自分の振り返り",
         "bookmark": "ブックマーク",
         "assessment": "能力検査",
-        "thyn": "Thynカスタマイズ",
+        "thyn": "ティンカスタマイズ",
         "comment": "書いたコメント",
         "like": "いいね"
       },
@@ -907,7 +911,7 @@
       "inProgress": "進行中",
       "earnedCoin": "+{coin}コイン",
       "stopped": "中断",
-      "thynError": "Thynアイテムを読み込めませんでした。",
+      "thynError": "ティンアイテムを読み込めませんでした。",
       "goDecorate": "カスタマイズする",
       "ownedCount": "購入したアイテム {count}個",
       "noOwned": "まだ購入したアイテムがありません。",
