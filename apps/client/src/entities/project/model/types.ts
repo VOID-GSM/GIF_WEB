@@ -114,12 +114,15 @@ export interface ProjectLinkRequest {
 }
 
 // PUT /api/project/{projectId}/update — 멤버는 추가/삭제 델타로 전달
+// 팀명은 이미 서류로 제출해서 바꿀 수 없으므로 보내지 않는다 (서버는 생략한 필드를 유지).
+// 팀원 추가·제외는 팀장만 가능 — 팀원이 수정할 때는 비워서 보낸다.
+// 모든 필드는 선택값 — 실제로 바뀐 값만 보내야 다른 팀원이 그 사이 저장한 값을
+// 옛 값으로 덮어쓰지 않고, 서버가 AI 요약을 불필요하게 지우지 않는다.
 export interface UpdateProjectRequest {
-  name: string;
-  teamName: string;
-  description: string;
-  grade: number;
-  addMemberIds: number[];
-  removeMemberIds: number[];
+  name?: string;
+  description?: string;
+  grade?: number;
+  addMemberIds?: number[];
+  removeMemberIds?: number[];
   logo?: File;
 }

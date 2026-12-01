@@ -77,12 +77,15 @@ export const updateProject = async (
   data: UpdateProjectRequest,
 ): Promise<void> => {
   const formData = new FormData();
-  formData.append("name", data.name);
-  formData.append("teamName", data.teamName);
-  formData.append("description", data.description);
-  formData.append("grade", String(data.grade));
-  data.addMemberIds.forEach((id) => formData.append("addMemberIds", String(id)));
-  data.removeMemberIds.forEach((id) =>
+  // 생략한 필드는 서버가 기존 값을 유지한다
+  if (data.name !== undefined) formData.append("name", data.name);
+  if (data.description !== undefined)
+    formData.append("description", data.description);
+  if (data.grade !== undefined) formData.append("grade", String(data.grade));
+  data.addMemberIds?.forEach((id) =>
+    formData.append("addMemberIds", String(id)),
+  );
+  data.removeMemberIds?.forEach((id) =>
     formData.append("removeMemberIds", String(id)),
   );
   if (data.logo) formData.append("logo", data.logo);
@@ -92,7 +95,7 @@ export const updateProject = async (
   });
 };
 
-// 팀원(리더 아님)은 프로젝트 설명만 수정 가능 — 전체 수정(PUT)은 리더만 허용(403)
+// 설명만 바꿀 때 쓰는 API — 팀원이면 누구나 호출 가능
 export const updateProjectDescription = async (
   projectId: number,
   description: string,
