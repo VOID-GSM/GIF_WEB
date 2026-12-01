@@ -153,7 +153,11 @@ export default function ProjectEditForm({
     >
       <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
         <div className="mx-auto flex w-[240px] shrink-0 flex-col gap-1.5">
-          <FileUpload onChange={setThumbnail} className="h-[160px] w-[240px]" />
+          <FileUpload
+            onChange={setThumbnail}
+            initialImageUrl={project.logo || undefined}
+            className="h-[160px] w-[240px]"
+          />
           <span className="text-center text-xs text-gray-400">
             {t("logoHint")}
           </span>
