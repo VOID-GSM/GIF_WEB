@@ -39,7 +39,7 @@ export default function ProjectEditForm({
   const { mutate: updateDescription, isPending: isDescPending } =
     useUpdateProjectDescription(project.id);
 
-  // 리더만 전체 수정 가능, 팀원은 설명만 수정 가능(백엔드 권한과 동일)
+  // 프로젝트명·로고·설명은 팀원 누구나 수정, 팀원 추가·제외는 리더만 가능
   const isLeader = project.members.some(
     (member) => member.userId === me?.userId && member.role === "LEADER",
   );
@@ -57,30 +57,23 @@ export default function ProjectEditForm({
 
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [projectName, setProjectName] = useState(project.name);
-  const [teamName, setTeamName] = useState(project.teamName);
   const [members, setMembers] = useState<UserSearchResult[]>(initialMembers);
   const [description, setDescription] = useState(project.description);
   const [errors, setErrors] = useState({
     projectName: false,
-    teamName: false,
     description: false,
   });
 
   // 한글(IME) 조합 중에는 값을 가공하지 않는다 — 조합 도중 문자열이 바뀌면
   // composition 세션이 끊겨 글자가 누락되거나 자모가 분리될 수 있다.
-  // 한 번에 한 입력창만 조합되므로 ref 하나를 프로젝트명·팀명이 함께 쓴다.
   const isComposing = useRef(false);
 
-  const applyName = (
-    raw: string,
-    setName: (value: string) => void,
-    key: "projectName" | "teamName",
-  ) => {
+  const applyName = (raw: string) => {
     const value = isComposing.current
       ? raw
       : stripInvisibleChars(raw).slice(0, MAX_NAME_LENGTH);
-    setName(value);
-    if (value) setErrors((prev) => ({ ...prev, [key]: false }));
+    setProjectName(value);
+    if (value) setErrors((prev) => ({ ...prev, projectName: false }));
   };
 
   const handleDescriptionChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -90,23 +83,32 @@ export default function ProjectEditForm({
   };
 
   const handleSubmit = () => {
-    // 팀원 — 설명만 수정(PATCH /description)
-    if (!isLeader) {
-      const hasError = !description.trim();
-      setErrors((prev) => ({ ...prev, description: hasError }));
-      if (hasError) return;
-
-      updateDescription(description, { onSuccess: onDone });
-      return;
-    }
-
     const newErrors = {
       projectName: !projectName.trim(),
-      teamName: !teamName.trim(),
       description: !description.trim(),
     };
     setErrors(newErrors);
     if (Object.values(newErrors).some(Boolean)) return;
+
+    if (!isLeader) {
+      // 팀원이 설명만 바꿨으면 설명 전용 API(PATCH /description)로 저장
+      if (projectName === project.name && !thumbnail) {
+        updateDescription(description, { onSuccess: onDone });
+        return;
+      }
+
+      // 프로젝트명·로고까지 바꿨으면 전체 수정 — 팀원 목록은 건드리지 않는다
+      mutate(
+        {
+          name: projectName,
+          description,
+          grade: project.grade,
+          logo: thumbnail ?? undefined,
+        },
+        { onSuccess: onDone },
+      );
+      return;
+    }
 
     // 오너는 항상 제외하고 서버 원본(project.members) 기준으로 델타 계산.
     // me 로딩 타이밍과 무관하게 오너가 add/remove 에 섞이지 않도록 방어 → 409 방지
@@ -121,7 +123,6 @@ export default function ProjectEditForm({
     mutate(
       {
         name: projectName,
-        teamName,
         description,
         grade: project.grade,
         addMemberIds: currentIds.filter((id) => !initialIds.includes(id)),
@@ -148,29 +149,12 @@ export default function ProjectEditForm({
       className="flex w-full max-w-[830px] flex-col gap-14"
     >
       <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-        {isLeader ? (
-          <div className="mx-auto flex w-[240px] shrink-0 flex-col gap-1.5">
-            <FileUpload
-              onChange={setThumbnail}
-              className="h-[160px] w-[240px]"
-            />
-            <span className="text-center text-xs text-gray-400">
-              {t("logoHint")}
-            </span>
-          </div>
-        ) : (
-          // 팀원 — 로고 수정 불가, 기존 로고만 표시
-          <div className="mx-auto h-[160px] w-[240px] shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
-            {project.logo && (
-              // logo는 외부 API에서 내려오는 동적 URL이라 next/image 대신 img 사용
-              <img
-                src={project.logo}
-                alt={project.name}
-                className="h-full w-full object-cover"
-              />
-            )}
-          </div>
-        )}
+        <div className="mx-auto flex w-[240px] shrink-0 flex-col gap-1.5">
+          <FileUpload onChange={setThumbnail} className="h-[160px] w-[240px]" />
+          <span className="text-center text-xs text-gray-400">
+            {t("logoHint")}
+          </span>
+        </div>
 
         <div className="flex flex-1 flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -181,20 +165,13 @@ export default function ProjectEditForm({
               <input
                 type="text"
                 value={projectName}
-                disabled={!isLeader}
-                onChange={(e) =>
-                  applyName(e.target.value, setProjectName, "projectName")
-                }
+                onChange={(e) => applyName(e.target.value)}
                 onCompositionStart={() => {
                   isComposing.current = true;
                 }}
                 onCompositionEnd={(e) => {
                   isComposing.current = false;
-                  applyName(
-                    e.currentTarget.value,
-                    setProjectName,
-                    "projectName",
-                  );
+                  applyName(e.currentTarget.value);
                 }}
                 className={underlineInput(errors.projectName)}
               />
@@ -215,42 +192,29 @@ export default function ProjectEditForm({
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
+          {/* 팀명은 이미 서류로 제출해서 팀장·팀원 모두 수정 불가 — 마우스를 올리거나
+              포커스하면 이유를 보여준다. disabled 대신 readOnly 로 둬서 키보드 포커스로도 볼 수 있게 한다. */}
+          <div className="group relative flex flex-col gap-1">
             <label className="flex items-center gap-4">
-              <span className="shrink-0 text-2xl font-medium text-gray-700">
+              <span className="flex shrink-0 items-center gap-1.5 text-2xl font-medium text-gray-700">
                 {t("teamName")}
+                <InfoIcon />
               </span>
               <input
                 type="text"
-                value={teamName}
-                disabled={!isLeader}
-                onChange={(e) =>
-                  applyName(e.target.value, setTeamName, "teamName")
-                }
-                onCompositionStart={() => {
-                  isComposing.current = true;
-                }}
-                onCompositionEnd={(e) => {
-                  isComposing.current = false;
-                  applyName(e.currentTarget.value, setTeamName, "teamName");
-                }}
-                className={underlineInput(errors.teamName)}
+                value={project.teamName}
+                readOnly
+                aria-describedby="team-name-locked-reason"
+                className={`${underlineInput(false)} cursor-not-allowed text-gray-500`}
               />
             </label>
-            <div className="flex items-center justify-between">
-              {errors.teamName ? (
-                <span className="text-xs text-red-500">
-                  {t("teamNameRequired")}
-                </span>
-              ) : (
-                <span />
-              )}
-              <span
-                className={`text-xs font-medium ${teamName.length >= MAX_NAME_LENGTH ? "text-red-500" : "text-gray-400"}`}
-              >
-                {teamName.length}/{MAX_NAME_LENGTH}
-              </span>
-            </div>
+            <span
+              id="team-name-locked-reason"
+              role="tooltip"
+              className="pointer-events-none absolute top-full left-0 z-10 mt-1 w-max max-w-[280px] rounded-lg bg-gray-900 px-3 py-2 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 dark:bg-gray-700"
+            >
+              {t("teamNameLocked")}
+            </span>
           </div>
 
           {isLeader ? (
@@ -323,5 +287,22 @@ export default function ProjectEditForm({
         </SubmitButton>
       </div>
     </form>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      className="h-4 w-4 text-gray-400"
+    >
+      <path
+        fillRule="evenodd"
+        d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
+        clipRule="evenodd"
+      />
+    </svg>
   );
 }

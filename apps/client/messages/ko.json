@@ -353,6 +353,7 @@
       "nameRequired": "프로젝트명을 입력해주세요",
       "teamName": "팀명",
       "teamNameRequired": "팀명을 입력해주세요",
+      "teamNameLocked": "이미 서류로 제출한 팀명이라 변경할 수 없어요.",
       "description": "프로젝트 설명",
       "descriptionLimit": "500자 이내로 작성해주세요",
       "descriptionRequired": "프로젝트 설명을 입력해주세요",
