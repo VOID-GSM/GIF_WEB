@@ -136,8 +136,9 @@ export default function ProjectEditForm({
     );
   };
 
+  // 글자색은 호출부에서 지정한다 — 여기 두면 읽기 전용 입력의 회색과 충돌한다.
   const underlineInput = (hasError: boolean) =>
-    `w-full border-b bg-transparent pb-1 text-2xl text-gray-900 outline-none transition-colors duration-200 disabled:cursor-not-allowed disabled:text-gray-500 ${
+    `w-full border-b bg-transparent pb-1 text-2xl outline-none transition-colors duration-200 ${
       hasError
         ? "border-red-500 focus:border-red-500"
         : "border-gray-300 focus:border-gray-900"
@@ -180,7 +181,7 @@ export default function ProjectEditForm({
                   isComposing.current = false;
                   applyName(e.currentTarget.value);
                 }}
-                className={underlineInput(errors.projectName)}
+                className={`${underlineInput(errors.projectName)} text-gray-900`}
               />
             </label>
             <div className="flex items-center justify-between">
