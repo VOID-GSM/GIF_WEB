@@ -89,7 +89,7 @@ export default function ScheduleSection({
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
-            className="px-2 text-gray-500"
+            className="cursor-pointer px-2 text-gray-500 transition-colors hover:text-black"
             onClick={() => setCurrentMonth(new Date(year, month - 1))}
           >
             {"<"}
@@ -99,7 +99,7 @@ export default function ScheduleSection({
           </span>
           <button
             type="button"
-            className="px-2 text-gray-500"
+            className="cursor-pointer px-2 text-gray-500 transition-colors hover:text-black"
             onClick={() => setCurrentMonth(new Date(year, month + 1))}
           >
             {">"}
