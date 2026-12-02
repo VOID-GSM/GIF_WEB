@@ -78,6 +78,25 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
                   {formatTimestamp(data.createdAt)}
                 </span>
               </div>
+              {/* 태그된 선생님 — 공지 대상 배지와 구분되게 회색으로 표시 */}
+              {(data.taggedAllTeachers || !!data.taggedTeachers?.length) && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[12px] text-gray-400">
+                    {t("taggedTeachers")}
+                  </span>
+                  {(data.taggedAllTeachers
+                    ? [{ userId: 0, name: t("allTeachers") }]
+                    : (data.taggedTeachers ?? [])
+                  ).map((teacher) => (
+                    <span
+                      key={teacher.userId}
+                      className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600"
+                    >
+                      @{teacher.name}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* 내용 — 배경 없이 본문 그대로 흐르게 둔다 */}

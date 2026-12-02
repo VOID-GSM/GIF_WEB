@@ -6,21 +6,41 @@ import { toast } from "sonner";
 import { Input, Markdown, Textarea } from "@repo/ui";
 
 import { usePostNotice } from "@/entities/notice";
+import type { NoticeTeacher } from "@/entities/notice";
+import TeacherTagSelector, {
+  MAX_TAGGED_TEACHERS,
+} from "@/features/notice-teacher-tag/ui/TeacherTagSelector";
 import { GRADES, useGetFilteredProjects } from "@/entities/project";
 import type { Grade } from "@/entities/project";
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 2000;
 
-// 공지 대상은 전체·학년·팀 중 하나만 고른다. 학년과 팀을 함께 지정하면
+// 공지 대상은 전체·학년·팀·선생님 중 하나만 고른다. 학년과 팀을 함께 지정하면
 // "1학년 전체 + 특정 팀"처럼 범위가 겹치는 공지가 만들어지기 때문이다.
-type TargetMode = "ALL" | "GRADE" | "TEAM";
+// 선생님(teacherOnly)은 학생에게 보이지 않으며, 서버도 학년·팀과 함께 지정하면 400이다.
+type TargetMode = "ALL" | "GRADE" | "TEAM" | "TEACHER";
 
-const TARGET_MODES: { mode: TargetMode; label: string }[] = [
-  { mode: "ALL", label: "전체" },
-  { mode: "GRADE", label: "학년" },
-  { mode: "TEAM", label: "팀" },
-];
+const TARGET_MODES: { mode: TargetMode; label: string; description: string }[] =
+  [
+    {
+      mode: "ALL",
+      label: "전체",
+      description: "모든 학년의 모든 팀에게 전달됩니다.",
+    },
+    {
+      mode: "GRADE",
+      label: "학년",
+      description: "선택한 학년의 모든 팀에게 전달됩니다.",
+    },
+    { mode: "TEAM", label: "팀", description: "선택한 팀에게만 전달됩니다." },
+    {
+      mode: "TEACHER",
+      label: "선생님",
+      description:
+        "학생에게는 보이지 않는 선생님 전용 공지입니다. 디스코드로는 전송되지 않습니다.",
+    },
+  ];
 
 export default function NoticeCreateView() {
   const router = useRouter();
@@ -34,6 +54,8 @@ export default function NoticeCreateView() {
   const [selectedGrades, setSelectedGrades] = useState<number[]>([]);
   const [selectedProjectIds, setSelectedProjectIds] = useState<number[]>([]);
   const [activeGrade, setActiveGrade] = useState<Grade>(GRADES[0]);
+  const [taggedTeachers, setTaggedTeachers] = useState<NoticeTeacher[]>([]);
+  const [isAllTeachersTagged, setIsAllTeachersTagged] = useState(false);
 
   // 팀 선택 목록은 팀 지정 모드일 때만 불러온다.
   const { data: projects, isPending: isProjectsPending } =
@@ -83,14 +105,54 @@ export default function NoticeCreateView() {
       {
         title: trimmedTitle,
         content: trimmedContent,
+        teacherOnly: targetMode === "TEACHER",
         targetGrades: targetMode === "GRADE" ? selectedGrades : [],
         targetProjectIds: targetMode === "TEAM" ? selectedProjectIds : [],
+        // 전체 태그와 개별 태그는 함께 보내면 400이므로 전체 태그일 때는 개별 ID를 비운다.
+        taggedTeacherIds: isAllTeachersTagged
+          ? []
+          : taggedTeachers.map((teacher) => teacher.userId),
+        tagAllTeachers: isAllTeachersTagged,
       },
       {
         onSuccess: (noticeId) => router.push(`/notice/${noticeId}`),
       },
     );
   };
+
+  const isTeacherOnly = targetMode === "TEACHER";
+
+  // 선생님 태그 입력 — 선생님 전용 공지에서는 "받는 선생님"으로, 그 외에는 "선생님 태그"로 쓴다.
+  const teacherTagField = (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <label className="text-[13px] font-medium text-gray-700">
+            {isTeacherOnly ? "받는 선생님" : "선생님 태그"}
+          </label>
+          <span className="rounded-full bg-gray-100 px-1.5 py-px text-[10px] font-medium text-gray-500">
+            선택
+          </span>
+        </div>
+        {!isAllTeachersTagged && taggedTeachers.length > 0 && (
+          <span className="text-[11px] font-medium text-gray-400">
+            {taggedTeachers.length}/{MAX_TAGGED_TEACHERS}
+          </span>
+        )}
+      </div>
+      <p className="text-[12px] text-gray-400">
+        {isTeacherOnly
+          ? "선택한 선생님에게 알림이 전송됩니다. 선택하지 않으면 알림 없이 게시만 됩니다."
+          : "태그한 선생님에게 알림이 전송됩니다."}
+      </p>
+      <TeacherTagSelector
+        selectedTeachers={taggedTeachers}
+        onChange={setTaggedTeachers}
+        isAllTagged={isAllTeachersTagged}
+        onAllTaggedChange={setIsAllTeachersTagged}
+      />
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
@@ -101,7 +163,8 @@ export default function NoticeCreateView() {
             공지 작성
           </h1>
           <p className="mt-1 text-[13px] leading-relaxed text-gray-500">
-            전체 또는 특정 학년·팀을 지정해 공지를 등록할 수 있습니다.
+            학생 전체·학년·팀 또는 선생님에게만 공지를 등록하고, 알릴 선생님을
+            태그할 수 있습니다.
           </p>
         </div>
 
@@ -194,145 +257,157 @@ export default function NoticeCreateView() {
               />
             )}
           </div>
+        </div>
 
-          {/* 공지 대상 */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[13px] font-medium text-gray-700">
-              공지 대상
-            </label>
-            <div className="flex items-center gap-1.5">
-              {TARGET_MODES.map(({ mode, label }) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={targetMode === mode}
-                  onClick={() => handleTargetModeChange(mode)}
-                  className={`h-9 flex-1 cursor-pointer rounded-[10px] border text-[13px] font-medium transition-colors ${
-                    targetMode === mode
-                      ? "border-yellow-600 bg-yellow-50 text-gray-900"
-                      : "border-gray-200 bg-white text-gray-500 hover:border-gray-300"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="text-[12px] text-gray-400">
-              {targetMode === "ALL"
-                ? "모든 학년의 모든 팀에게 전달됩니다."
-                : targetMode === "GRADE"
-                  ? "선택한 학년의 모든 팀에게 전달됩니다."
-                  : "선택한 팀에게만 전달됩니다."}
-            </p>
-          </div>
-
-          {/* 학년 지정 */}
-          {targetMode === "GRADE" && (
+        {/* 공지 설정 — 본문과 구분해 받는 대상과 선생님 태그를 묶는다 */}
+        <div className="mt-6 flex flex-col gap-5 border-t border-gray-200 pt-5">
+          {/* 공지 대상 — 하위 학년·팀 선택까지 한 묶음 */}
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-medium text-gray-700">
-                학년 선택
+                받는 대상
               </label>
               <div className="flex items-center gap-1.5">
-                {GRADES.map((grade) => (
+                {TARGET_MODES.map(({ mode, label }) => (
                   <button
-                    key={grade}
+                    key={mode}
                     type="button"
-                    aria-pressed={selectedGrades.includes(grade)}
-                    onClick={() => toggleGrade(grade)}
-                    className={`h-9 cursor-pointer rounded-[10px] border px-4 text-[13px] font-medium transition-colors ${
-                      selectedGrades.includes(grade)
+                    aria-pressed={targetMode === mode}
+                    onClick={() => handleTargetModeChange(mode)}
+                    className={`h-9 flex-1 cursor-pointer rounded-[10px] border text-[13px] font-medium transition-colors ${
+                      targetMode === mode
                         ? "border-yellow-600 bg-yellow-50 text-gray-900"
                         : "border-gray-200 bg-white text-gray-500 hover:border-gray-300"
                     }`}
                   >
-                    {grade}학년
+                    {label}
                   </button>
                 ))}
               </div>
+              <p className="text-[12px] text-gray-400">
+                {
+                  TARGET_MODES.find(({ mode }) => mode === targetMode)
+                    ?.description
+                }
+              </p>
             </div>
-          )}
 
-          {/* 팀 지정 */}
-          {targetMode === "TEAM" && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
+            {/* 학년 지정 */}
+            {targetMode === "GRADE" && (
+              <div className="flex flex-col gap-1.5">
                 <label className="text-[13px] font-medium text-gray-700">
-                  팀 선택
+                  학년 선택
                 </label>
-                <span className="text-[11px] font-medium text-gray-400">
-                  {selectedProjectIds.length}개 선택됨
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {GRADES.map((grade) => (
+                    <button
+                      key={grade}
+                      type="button"
+                      aria-pressed={selectedGrades.includes(grade)}
+                      onClick={() => toggleGrade(grade)}
+                      className={`h-9 cursor-pointer rounded-[10px] border px-4 text-[13px] font-medium transition-colors ${
+                        selectedGrades.includes(grade)
+                          ? "border-yellow-600 bg-yellow-50 text-gray-900"
+                          : "border-gray-200 bg-white text-gray-500 hover:border-gray-300"
+                      }`}
+                    >
+                      {grade}학년
+                    </button>
+                  ))}
+                </div>
               </div>
+            )}
 
-              {/* 학년별 팀 목록 전환 */}
-              <div className="flex items-center gap-1">
-                {GRADES.map((grade) => (
-                  <button
-                    key={grade}
-                    type="button"
-                    onClick={() => setActiveGrade(grade)}
-                    className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                      activeGrade === grade
-                        ? "bg-yellow-600 text-gray-900"
-                        : "text-gray-400 hover:text-gray-600"
-                    }`}
-                  >
-                    {grade}학년
-                  </button>
-                ))}
-              </div>
+            {/* 팀 지정 */}
+            {targetMode === "TEAM" && (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-[13px] font-medium text-gray-700">
+                    팀 선택
+                  </label>
+                  <span className="text-[11px] font-medium text-gray-400">
+                    {selectedProjectIds.length}개 선택됨
+                  </span>
+                </div>
 
-              <div className="max-h-[220px] overflow-y-auto rounded-[10px] border border-gray-200 bg-white p-1.5">
-                {isProjectsPending ? (
-                  <p className="py-8 text-center text-[13px] font-medium text-gray-400">
-                    불러오는 중
-                  </p>
-                ) : !projects || projects.length === 0 ? (
-                  <p className="py-8 text-center text-[13px] font-medium text-gray-400">
-                    {activeGrade}학년 팀이 없습니다.
-                  </p>
-                ) : (
-                  <ul className="flex flex-col gap-1">
-                    {projects.map((project) => {
-                      const isSelected = selectedProjectIds.includes(
-                        project.id,
-                      );
-                      return (
-                        <li key={project.id}>
-                          <button
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => toggleProject(project.id)}
-                            className={`flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left transition-colors ${
-                              isSelected ? "bg-yellow-50" : "hover:bg-gray-100"
-                            }`}
-                          >
-                            <div className="flex min-w-0 flex-col">
-                              <span className="truncate text-[13px] font-medium text-gray-800">
-                                {project.teamName}
-                              </span>
-                              <span className="truncate text-[11px] text-gray-400">
-                                {project.name}
-                              </span>
-                            </div>
-                            <span
-                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                {/* 학년별 팀 목록 전환 */}
+                <div className="flex items-center gap-1">
+                  {GRADES.map((grade) => (
+                    <button
+                      key={grade}
+                      type="button"
+                      onClick={() => setActiveGrade(grade)}
+                      className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                        activeGrade === grade
+                          ? "bg-yellow-600 text-gray-900"
+                          : "text-gray-400 hover:text-gray-600"
+                      }`}
+                    >
+                      {grade}학년
+                    </button>
+                  ))}
+                </div>
+
+                <div className="max-h-[220px] overflow-y-auto rounded-[10px] border border-gray-200 bg-white p-1.5">
+                  {isProjectsPending ? (
+                    <p className="py-8 text-center text-[13px] font-medium text-gray-400">
+                      불러오는 중
+                    </p>
+                  ) : !projects || projects.length === 0 ? (
+                    <p className="py-8 text-center text-[13px] font-medium text-gray-400">
+                      {activeGrade}학년 팀이 없습니다.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-1">
+                      {projects.map((project) => {
+                        const isSelected = selectedProjectIds.includes(
+                          project.id,
+                        );
+                        return (
+                          <li key={project.id}>
+                            <button
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => toggleProject(project.id)}
+                              className={`flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left transition-colors ${
                                 isSelected
-                                  ? "border-yellow-600 text-yellow-700"
-                                  : "border-gray-200 text-gray-400"
+                                  ? "bg-yellow-50"
+                                  : "hover:bg-gray-100"
                               }`}
                             >
-                              {isSelected ? "선택됨" : "선택"}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                              <div className="flex min-w-0 flex-col">
+                                <span className="truncate text-[13px] font-medium text-gray-800">
+                                  {project.teamName}
+                                </span>
+                                <span className="truncate text-[11px] text-gray-400">
+                                  {project.name}
+                                </span>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                                  isSelected
+                                    ? "border-yellow-600 text-yellow-700"
+                                    : "border-gray-200 text-gray-400"
+                                }`}
+                              >
+                                {isSelected ? "선택됨" : "선택"}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+
+            {/* 선생님 지정 — 받는 선생님을 기존 태그 선택기로 고른다 */}
+            {isTeacherOnly && teacherTagField}
+          </div>
+
+          {/* 학생 대상 공지에서는 선생님 태그가 대상과 별개인 선택 항목이다 */}
+          {!isTeacherOnly && teacherTagField}
         </div>
 
         {/* 액션 */}

@@ -5,4 +5,8 @@ export { useNoticeViewer } from "./hooks/useNoticeViewer";
 export { getNoticeTargetLabels } from "./lib/noticeTarget";
 export { isNoticeVisible } from "./lib/noticeVisibility";
 export type { NoticeViewer } from "./lib/noticeVisibility";
-export type { ListNoticeResponse, DetailNoticeResponse } from "./model/type";
+export type {
+  ListNoticeResponse,
+  DetailNoticeResponse,
+  NoticeTeacher,
+} from "./model/type";

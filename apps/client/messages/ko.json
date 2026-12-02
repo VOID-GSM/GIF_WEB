@@ -783,7 +783,9 @@
       "loading": "불러오는 중",
       "loadError": "공지 내용을 불러오지 못했습니다.",
       "notTarget": "내 학년·팀이 대상이 아닌 공지입니다.",
-      "backToList": "공지사항 목록으로"
+      "backToList": "공지사항 목록으로",
+      "taggedTeachers": "태그",
+      "allTeachers": "선생님 전체"
     },
     "list": {
       "title": "공지사항",
