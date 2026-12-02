@@ -172,6 +172,14 @@ export default function FormSubmitView({ formId }: Props) {
           file instanceof File && !urlSubmittedFieldIds.has(Number(fieldIdStr)),
       ) as [string, File][];
 
+      // usePostFormSubmit 의 my-submit 무효화는 업로드 전에 실행되므로,
+      // 업로드가 끝난 뒤(성공·실패 모두) 목록과 my-submit 을 다시 무효화한다.
+      const invalidateFormQueries = () =>
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: FORM_QUERY_KEY }),
+          queryClient.invalidateQueries({ queryKey: ["form", "my-submit"] }),
+        ]);
+
       if (fileEntries.length > 0) {
         // 제출 건은 이미 만들어졌으므로(서버에 삭제 API 없음) 업로드가 실패하면
         // 필수 파일이 빠진 채 남는다. 하나가 실패해도 나머지는 끝까지 올리고,
@@ -189,14 +197,14 @@ export default function FormSubmitView({ formId }: Props) {
         );
 
         if (results.some((r) => r.status === "rejected")) {
-          await queryClient.invalidateQueries({ queryKey: FORM_QUERY_KEY });
+          await invalidateFormQueries();
           toast.error(t("uploadErrorSubmit"));
           router.push(`/form/${formId}/edit?retry=1`);
           return;
         }
       }
 
-      await queryClient.invalidateQueries({ queryKey: FORM_QUERY_KEY });
+      await invalidateFormQueries();
       toast.success(t("submittedToast"));
       router.push("/form");
     } catch {
