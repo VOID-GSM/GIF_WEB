@@ -173,23 +173,25 @@ export default function FormSubmitView({ formId }: Props) {
       ) as [string, File][];
 
       if (fileEntries.length > 0) {
-        try {
-          await Promise.all(
-            fileEntries.map(([fieldIdStr, file]) => {
-              const fd = new FormData();
-              fd.append("file", file);
-              return uploadFile({
-                formData: fd,
-                fieldId: Number(fieldIdStr),
-                submitId,
-              });
-            }),
-          );
-        } catch {
-          toast.error(
-            t("uploadErrorSubmit"),
-          );
-          router.push(`/form/${formId}/edit`);
+        // 제출 건은 이미 만들어졌으므로(서버에 삭제 API 없음) 업로드가 실패하면
+        // 필수 파일이 빠진 채 남는다. 하나가 실패해도 나머지는 끝까지 올리고,
+        // 수정 화면을 편집 모드로 바로 열어 빠진 파일을 다시 올리게 한다.
+        const results = await Promise.allSettled(
+          fileEntries.map(([fieldIdStr, file]) => {
+            const fd = new FormData();
+            fd.append("file", file);
+            return uploadFile({
+              formData: fd,
+              fieldId: Number(fieldIdStr),
+              submitId,
+            });
+          }),
+        );
+
+        if (results.some((r) => r.status === "rejected")) {
+          await queryClient.invalidateQueries({ queryKey: FORM_QUERY_KEY });
+          toast.error(t("uploadErrorSubmit"));
+          router.push(`/form/${formId}/edit?retry=1`);
           return;
         }
       }

@@ -27,7 +27,7 @@ import {
 } from "@/entities/form";
 import { toast } from "sonner";
 
-type Props = { formId: number };
+type Props = { formId: number; startEditing?: boolean };
 
 const EMPTY_EVENTS: CalendarEvent[] = [];
 
@@ -58,7 +58,10 @@ function toCalendarEvents(
     );
 }
 
-export default function FormMySubmitView({ formId }: Props) {
+export default function FormMySubmitView({
+  formId,
+  startEditing = false,
+}: Props) {
   const t = useTranslations("form.submission");
   const { data: myInfo } = useGetMyInfo();
   const projectId = myInfo?.projectId;
@@ -74,10 +77,11 @@ export default function FormMySubmitView({ formId }: Props) {
   const { mutateAsync: patchSubmit, isPending } = usePatchFormSubmit();
   const { mutateAsync: uploadFile } = usePostFormUpload();
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [editRequested, setEditRequested] = useState(startEditing);
 
   // 마감이 지난 제출 건은 열람만 가능 — 수정 불가
   const deadlinePassed = isDeadlinePassed(formDetail?.deadline ?? "");
+  const isEditing = editRequested && !deadlinePassed;
 
   // fieldId → SubmitAnswerItem lookup (first occurrence wins)
   const answerMap = useMemo(() => {
@@ -178,7 +182,7 @@ export default function FormMySubmitView({ formId }: Props) {
     setFileAnswers({});
     setUrlEdits({});
     setFieldErrors({});
-    setIsEditing(false);
+    setEditRequested(false);
   };
 
   const handlePatch = async () => {
@@ -480,7 +484,7 @@ export default function FormMySubmitView({ formId }: Props) {
             ) : (
               <button
                 className="flex w-full items-center justify-center py-3 font-medium bg-yellow-600 rounded-[10px] cursor-pointer"
-                onClick={() => setIsEditing(true)}
+                onClick={() => setEditRequested(true)}
               >
                 {t("edit")}
               </button>
