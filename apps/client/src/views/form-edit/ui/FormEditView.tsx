@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { splitAllowedExtensions, isValidSubmissionUrl } from "@repo/ui";
@@ -80,6 +80,14 @@ export default function FormMySubmitView({
   const { mutateAsync: uploadFile } = usePostFormUpload();
 
   const [editRequested, setEditRequested] = useState(startEditing);
+
+  // ?retry=1 로 편집 모드를 연 뒤 파라미터를 지워, 새로고침 시 다시 편집 모드로
+  // 열리지 않게 한다. (편집 상태는 이미 state 로 잡혀 있어 유지된다)
+  useEffect(() => {
+    if (startEditing) {
+      router.replace(`/form/${formId}/edit`, { scroll: false });
+    }
+  }, [startEditing, formId, router]);
 
   // 마감이 지난 제출 건은 열람만 가능 — 수정 불가
   const deadlinePassed = isDeadlinePassed(formDetail?.deadline ?? "");
