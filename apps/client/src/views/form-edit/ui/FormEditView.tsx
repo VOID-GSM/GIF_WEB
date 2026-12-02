@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { splitAllowedExtensions, isValidSubmissionUrl } from "@repo/ui";
 import {
   CalendarField,
@@ -67,6 +68,7 @@ export default function FormMySubmitView({
   const projectId = myInfo?.projectId;
 
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { data: formDetail, isLoading: detailLoading } =
     useGetFormDetail(formId);
@@ -357,7 +359,24 @@ export default function FormMySubmitView({
         }),
       );
 
+      // usePatchFormSubmit 의 my-submit 무효화는 업로드 전에 실행되므로,
+      // 결과와 관계없이 업로드 후 다시 받아 방금 올라간 파일을 반영한다.
+      await queryClient.invalidateQueries({ queryKey: ["form", "my-submit"] });
+
       if (results.some((r) => r.status === "rejected")) {
+        // 이미 올라간 파일은 서버 값으로 보여주고, 다시 저장할 때 또 올리지 않는다.
+        const uploadedFieldIds = new Set(
+          fileEntries
+            .filter((_, i) => results[i].status === "fulfilled")
+            .map(([fieldIdStr]) => Number(fieldIdStr)),
+        );
+        setFileAnswers((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).filter(
+              ([fieldIdStr]) => !uploadedFieldIds.has(Number(fieldIdStr)),
+            ),
+          ),
+        );
         toast.error(
           t("uploadErrorEdit"),
         );
