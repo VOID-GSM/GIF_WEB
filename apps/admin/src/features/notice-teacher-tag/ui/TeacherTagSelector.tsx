@@ -117,8 +117,12 @@ export default function TeacherTagSelector({
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (!isOpen) open();
-      setActiveIndex((i) => Math.min(i + 1, options.length - 1));
+      // 닫혀 있었다면 열기만 해서 첫 항목(@선생님 전체)에 머물게 한다.
+      if (!isOpen) {
+        open();
+        return;
+      }
+      setActiveIndex((i) => Math.max(0, Math.min(i + 1, options.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((i) => Math.max(i - 1, 0));
