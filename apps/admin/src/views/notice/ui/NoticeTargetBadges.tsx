@@ -3,13 +3,19 @@ import { getNoticeTargetLabels } from "@/entities/notice";
 interface NoticeTargetBadgesProps {
   targetGrades: number[];
   targetTeamNames: string[];
+  teacherOnly?: boolean;
 }
 
 export default function NoticeTargetBadges({
   targetGrades,
   targetTeamNames,
+  teacherOnly = false,
 }: NoticeTargetBadgesProps) {
-  const labels = getNoticeTargetLabels(targetGrades, targetTeamNames);
+  const labels = getNoticeTargetLabels(
+    targetGrades,
+    targetTeamNames,
+    teacherOnly,
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-1">

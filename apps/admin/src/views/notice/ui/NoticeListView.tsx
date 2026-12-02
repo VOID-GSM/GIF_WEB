@@ -5,6 +5,7 @@ import { Plus } from "@repo/ui";
 
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useGetNotices } from "@/entities/notice";
+import NoticeTaggedTeachers from "./NoticeTaggedTeachers";
 import NoticeTargetBadges from "./NoticeTargetBadges";
 
 export default function NoticeListView() {
@@ -65,10 +66,24 @@ export default function NoticeListView() {
                         {formatTimestamp(notice.createdAt)}
                       </span>
                     </div>
-                    <NoticeTargetBadges
-                      targetGrades={notice.targetGrades}
-                      targetTeamNames={notice.targetTeamNames}
-                    />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <NoticeTargetBadges
+                        targetGrades={notice.targetGrades}
+                        targetTeamNames={notice.targetTeamNames}
+                        teacherOnly={notice.teacherOnly}
+                      />
+                      {(notice.taggedAllTeachers ||
+                        !!notice.taggedTeachers?.length) && (
+                        <>
+                          <span className="h-3 w-px shrink-0 bg-gray-200" />
+                          <NoticeTaggedTeachers
+                            teachers={notice.taggedTeachers}
+                            isAll={notice.taggedAllTeachers}
+                            variant="compact"
+                          />
+                        </>
+                      )}
+                    </div>
                   </button>
                 </li>
               ))}
