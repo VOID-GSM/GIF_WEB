@@ -29,14 +29,22 @@ type AnswerItem = {
   type: "TEXT" | "FILE" | "CALENDAR";
   orderIndex: number;
   required: boolean;
+  /** 필수 항목인데 답이 비어 있음 (서버 missingRequiredFieldIds 기준) */
+  missing: boolean;
   answers: SubmitAnswer[];
 };
 
 function AnswerField({ item }: { item: AnswerItem }) {
   const answer = item.answers[0];
+  // 필수 항목인데 답이 없는 경우 (예: 제출 직후 파일 업로드 실패, GIF_SERVER#303)
+  const missing = item.missing || item.answers.length === 0;
 
   return (
-    <div className="flex flex-col py-6 px-6 sm:py-8 sm:px-12 border-t-5 border-yellow-600 bg-white rounded-[10px] shadow-new">
+    <div
+      className={`flex flex-col py-6 px-6 sm:py-8 sm:px-12 border-t-5 bg-white rounded-[10px] shadow-new ${
+        missing ? "border-red-400" : "border-yellow-600"
+      }`}
+    >
       <span className="text-[20px] font-semibold pb-2 text-gray-900">
         {item.title}
         {item.required ? (
@@ -53,9 +61,16 @@ function AnswerField({ item }: { item: AnswerItem }) {
         </span>
       )}
 
-      {item.type === "FILE" && <FileAnswer answer={answer} />}
-      {item.type === "TEXT" && <TextAnswer answer={answer} />}
-      {item.type === "CALENDAR" && <CalendarAnswer answers={item.answers} />}
+      {missing && (
+        <span className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-[14px] font-medium text-red-600">
+          제출되지 않은 필수 항목입니다.
+        </span>
+      )}
+      {!missing && item.type === "FILE" && <FileAnswer answer={answer} />}
+      {!missing && item.type === "TEXT" && <TextAnswer answer={answer} />}
+      {!missing && item.type === "CALENDAR" && (
+        <CalendarAnswer answers={item.answers} />
+      )}
     </div>
   );
 }
@@ -103,8 +118,11 @@ export default function FormDetailView({ formId, submitId }: Props) {
     grouped.set(a.fieldId, list);
   }
 
-  const items: AnswerItem[] = [...grouped.entries()]
-    .map(([fieldId, answers]) => {
+  // 서버가 계산한 "답이 비어 있는 필수 항목" (GIF_SERVER#303). 구버전 서버면 빈 목록.
+  const missingFieldIds = new Set(submission?.missingRequiredFieldIds ?? []);
+
+  const answeredItems: AnswerItem[] = [...grouped.entries()].map(
+    ([fieldId, answers]) => {
       const meta = fieldMetaById.get(fieldId);
       const type = (meta?.type ?? answers[0].type) as AnswerItem["type"];
       return {
@@ -115,10 +133,30 @@ export default function FormDetailView({ formId, submitId }: Props) {
         orderIndex: meta?.orderIndex ?? Number.MAX_SAFE_INTEGER,
         // required 를 내려주지 않는 구버전 양식은 필수로 간주한다.
         required: meta?.required ?? true,
+        missing: missingFieldIds.has(fieldId),
         answers,
       };
-    })
-    .sort((a, b) => a.orderIndex - b.orderIndex);
+    },
+  );
+
+  // 답 자체가 없는 필수 항목도 양식 정보로 카드를 만들어 빠진 것을 보여준다.
+  const missingItems: AnswerItem[] = (formDetail?.fields ?? [])
+    .filter((f) => missingFieldIds.has(f.id) && !grouped.has(f.id))
+    .map((f) => ({
+      fieldId: f.id,
+      title: f.title,
+      description: f.description,
+      type: f.type,
+      orderIndex: f.orderIndex,
+      required: true,
+      missing: true,
+      answers: [],
+    }));
+
+  const items = [...answeredItems, ...missingItems].sort(
+    (a, b) => a.orderIndex - b.orderIndex,
+  );
+  const missingTitles = items.filter((i) => i.missing).map((i) => i.title);
 
   return (
     <div className="min-h-screen flex flex-col items-center pt-20 px-4 sm:px-8 bg-background">
@@ -195,6 +233,16 @@ export default function FormDetailView({ formId, submitId }: Props) {
               )}
             </div>
           </div>
+
+          {missingTitles.length > 0 && (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-red-300 bg-red-50 px-5 py-4 text-[14px] font-medium text-red-600"
+            >
+              필수 항목 {missingTitles.length}개가 제출되지 않았습니다:{" "}
+              {missingTitles.join(", ")}
+            </div>
+          )}
 
           {submission && summary && <AiSummary summary={summary} />}
 
