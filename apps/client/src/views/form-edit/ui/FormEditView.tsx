@@ -127,6 +127,39 @@ export default function FormMySubmitView({
     return calendars;
   }, [mySubmit]);
 
+  // 서버에 저장된 제출 건 기준으로 비어 있는 필수 항목.
+  // 제출 직후 파일 업로드가 실패하면 서버에는 필수 파일이 빠진 제출 건이 남는다.
+  // 서버가 내려주는 missingRequiredFieldIds 를 우선 쓰고, 구버전 서버면 직접 계산한다.
+  // (GIF_SERVER#303)
+  const missingRequiredFields = useMemo(() => {
+    if (!mySubmit || !formDetail?.fields) return [];
+    const serverMissing = mySubmit.missingRequiredFieldIds;
+    if (serverMissing) {
+      const missing = new Set(serverMissing);
+      return formDetail.fields.filter((field) =>
+        missing.has(field.fieldId ?? field.id ?? 0),
+      );
+    }
+    return formDetail.fields.filter((field) => {
+      if (!isFieldRequired(field)) return false;
+      const fId = field.fieldId ?? field.id ?? 0;
+      const answer = answerMap[fId];
+      const type = field.type?.toUpperCase();
+      if (type === "FILE") {
+        return !answer?.filePath && !answer?.textAnswer?.trim();
+      }
+      if (type === "DATE" || type === "CALENDAR") {
+        return (initialCalendars[fId] ?? []).length === 0;
+      }
+      return !answer?.textAnswer?.trim();
+    });
+  }, [mySubmit, formDetail, answerMap, initialCalendars]);
+
+  const missingFieldIds = useMemo(
+    () => new Set(missingRequiredFields.map((f) => f.fieldId ?? f.id ?? 0)),
+    [missingRequiredFields],
+  );
+
   // User edits: undefined = unchanged, null = deleted, File = new file
   const [textEdits, setTextEdits] = useState<Record<number, string>>({});
   const [calendarEdits, setCalendarEdits] = useState<
@@ -366,6 +399,23 @@ export default function FormMySubmitView({
             </div>
           </div>
 
+          {missingRequiredFields.length > 0 && (
+            <div
+              role="alert"
+              className="flex flex-col gap-1 rounded-[10px] border border-red-300 bg-red-50 px-5 py-4 text-[14px] font-medium text-red-600"
+            >
+              <span>
+                {t("incompleteWarning", {
+                  count: missingRequiredFields.length,
+                  fields: missingRequiredFields.map((f) => f.title).join(", "),
+                })}
+              </span>
+              {!isEditing && !deadlinePassed && (
+                <span className="text-red-500">{t("incompleteHint")}</span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-4">
             {(formDetail.fields ?? [])
               .slice()
@@ -373,7 +423,12 @@ export default function FormMySubmitView({
               .map((field, index) => {
                 const fId = field.fieldId ?? field.id ?? index;
                 const existingAnswer = answerMap[fId];
-                const error = fieldErrors[fId];
+                // 수정 중 검증 오류가 우선, 그 외엔 서버 기준 미제출 필수 항목을 표시한다.
+                const error =
+                  fieldErrors[fId] ||
+                  (!isEditing && missingFieldIds.has(fId)
+                    ? t("missing")
+                    : undefined);
                 const required = isFieldRequired(field);
 
                 // Compute filePath: hide when deleted or replaced with new file
