@@ -30,7 +30,7 @@ export default function NoticeTaggedTeachers({
     return (
       <span
         title={teachers.map((teacher) => `@${teacher.name}`).join(" ")}
-        className="shrink-0 truncate text-[12px] font-medium text-gray-500"
+        className="min-w-0 truncate text-[12px] font-medium text-gray-500"
       >
         @{first.name}
         {rest.length > 0 && (
