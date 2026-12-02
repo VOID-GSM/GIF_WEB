@@ -32,6 +32,10 @@ type Props = { formId: number; startEditing?: boolean };
 
 const EMPTY_EVENTS: CalendarEvent[] = [];
 
+// 검증·전송·렌더가 같은 ID를 쓰도록 대체값을 한곳에서 정한다.
+const getFieldId = (field: { fieldId?: number; id?: number }) =>
+  field.fieldId ?? field.id ?? 0;
+
 function isDateStr(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
@@ -147,12 +151,12 @@ export default function FormMySubmitView({
     if (serverMissing) {
       const missing = new Set(serverMissing);
       return formDetail.fields.filter((field) =>
-        missing.has(field.fieldId ?? field.id ?? 0),
+        missing.has(getFieldId(field)),
       );
     }
     return formDetail.fields.filter((field) => {
       if (!isFieldRequired(field)) return false;
-      const fId = field.fieldId ?? field.id ?? 0;
+      const fId = getFieldId(field);
       const answer = answerMap[fId];
       const type = field.type?.toUpperCase();
       if (type === "FILE") {
@@ -166,7 +170,7 @@ export default function FormMySubmitView({
   }, [mySubmit, formDetail, answerMap, initialCalendars]);
 
   const missingFieldIds = useMemo(
-    () => new Set(missingRequiredFields.map((f) => f.fieldId ?? f.id ?? 0)),
+    () => new Set(missingRequiredFields.map((f) => getFieldId(f))),
     [missingRequiredFields],
   );
 
@@ -234,7 +238,7 @@ export default function FormMySubmitView({
     // Validate — 선택 항목(required=false)은 비워둔 채 저장할 수 있다.
     const errors: Record<number, string> = {};
     formDetail.fields.forEach((field) => {
-      const fId = field.fieldId ?? field.id ?? 0;
+      const fId = getFieldId(field);
       const type = field.type?.toUpperCase();
       if (!isFieldRequired(field)) return;
       if (type === "TEXT" && !getTextValue(fId).trim()) {
@@ -277,7 +281,7 @@ export default function FormMySubmitView({
     // Build answers from formDetail.fields
     const answers = (formDetail.fields ?? []).flatMap(
       (field): FormAnswerItem[] => {
-        const fId = field.fieldId ?? field.id ?? 0;
+        const fId = getFieldId(field);
         const type = field.type?.toUpperCase();
 
         if (type === "FILE") {
@@ -338,7 +342,7 @@ export default function FormMySubmitView({
     // 링크로 제출한 항목은 파일을 골라뒀더라도 업로드하지 않는다.
     const urlSubmittedFieldIds = new Set(
       (formDetail.fields ?? [])
-        .map((field) => [field, field.fieldId ?? field.id ?? 0] as const)
+        .map((field) => [field, getFieldId(field)] as const)
         .filter(
           ([field, fId]) =>
             field.type?.toUpperCase() === "FILE" &&
@@ -448,7 +452,7 @@ export default function FormMySubmitView({
               .slice()
               .sort((a, b) => a.orderIndex - b.orderIndex)
               .map((field, index) => {
-                const fId = field.fieldId ?? field.id ?? index;
+                const fId = getFieldId(field);
                 const existingAnswer = answerMap[fId];
                 // 수정 중 검증 오류가 우선, 그 외엔 서버 기준 미제출 필수 항목을 표시한다.
                 // 편집 중이어도(예: 업로드 실패로 ?retry=1 진입) 새 값을 아직
@@ -475,7 +479,8 @@ export default function FormMySubmitView({
 
                 return (
                   <div
-                    key={fId}
+                    // ID가 없는 항목끼리 key 가 겹치지 않도록 순서로 보완한다.
+                    key={fId || `field-${index}`}
                     className="flex flex-col py-6 px-6 sm:py-8 sm:px-12 border-t-5 border-yellow-600 bg-white rounded-[10px] shadow-new"
                   >
                     <span className="text-[20px] font-semibold pb-2 text-gray-900">
