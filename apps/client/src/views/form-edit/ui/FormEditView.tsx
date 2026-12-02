@@ -443,9 +443,16 @@ export default function FormMySubmitView({
                 const fId = field.fieldId ?? field.id ?? index;
                 const existingAnswer = answerMap[fId];
                 // 수정 중 검증 오류가 우선, 그 외엔 서버 기준 미제출 필수 항목을 표시한다.
+                // 편집 중이어도(예: 업로드 실패로 ?retry=1 진입) 새 값을 아직
+                // 넣지 않은 항목은 "미제출" 표시를 유지한다.
+                const hasNewValue =
+                  fileAnswers[fId] instanceof File ||
+                  !!urlEdits[fId]?.trim() ||
+                  !!textEdits[fId]?.trim() ||
+                  (calendarEdits[fId]?.length ?? 0) > 0;
                 const error =
                   fieldErrors[fId] ||
-                  (!isEditing && missingFieldIds.has(fId)
+                  (missingFieldIds.has(fId) && !hasNewValue
                     ? t("missing")
                     : undefined);
                 const required = isFieldRequired(field);
