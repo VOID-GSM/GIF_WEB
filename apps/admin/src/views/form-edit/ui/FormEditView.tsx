@@ -14,6 +14,8 @@ import AnnouncedSaveConfirmModal from "./AnnouncedSaveConfirmModal";
 
 const FORM_TITLE_MAX_LENGTH = 50;
 
+type FieldType = "TEXT" | "FILE" | "CALENDAR" | "";
+
 type FieldWithId = {
   // UI 렌더링·드래그용 key (새 항목은 임시 UUID)
   id: string;
@@ -21,9 +23,11 @@ type FieldWithId = {
   // 수정 요청에 함께 보내야 서버가 기존 항목을 유지(수정)하고,
   // 빠지면 서버가 기존 항목을 지우고 새 항목으로 다시 만든다.
   serverId?: number;
+  // 기존 항목의 원래 유형 — 유형이 바뀌면 기존 답변과 맞지 않으므로 새 항목으로 보낸다.
+  originalType?: FieldType;
   title: string;
   description: string;
-  type: "TEXT" | "FILE" | "CALENDAR" | "";
+  type: FieldType;
   orderIndex: number;
   required: boolean;
   allowedExtensions: string[];
@@ -33,7 +37,7 @@ type FieldWithId = {
 const DEFAULT_REQUIRED = true;
 
 // API는 "DATE"를 반환하지만 FormCard UI는 "CALENDAR"를 사용
-function toUiType(apiType: string): "TEXT" | "FILE" | "CALENDAR" | "" {
+function toUiType(apiType: string): FieldType {
   if (apiType === "DATE") return "CALENDAR";
   if (apiType === "TEXT" || apiType === "FILE" || apiType === "CALENDAR")
     return apiType;
@@ -64,6 +68,7 @@ function FormEditor({
       .map((f) => ({
         id: String(f.id),
         serverId: f.id,
+        originalType: toUiType(f.type),
         title: f.title,
         description: f.description,
         type: toUiType(f.type),
@@ -117,6 +122,7 @@ function FormEditor({
             .map(
               ({
                 serverId,
+                originalType,
                 title,
                 description,
                 type,
@@ -124,7 +130,10 @@ function FormEditor({
                 required,
                 allowedExtensions,
               }) => ({
-                ...(serverId != null ? { id: serverId } : {}),
+                // 유형을 바꾼 기존 항목은 id 없이 보내 새 항목으로 만든다 (기존 답변이 다른 유형에 붙지 않도록).
+                ...(serverId != null && type === originalType
+                  ? { id: serverId }
+                  : {}),
                 title,
                 description,
                 type: type as UpdateFormField["type"],
