@@ -15,7 +15,12 @@ import AnnouncedSaveConfirmModal from "./AnnouncedSaveConfirmModal";
 const FORM_TITLE_MAX_LENGTH = 50;
 
 type FieldWithId = {
+  // UI 렌더링·드래그용 key (새 항목은 임시 UUID)
   id: string;
+  // 서버에 저장된 기존 항목 ID — 새로 추가한 항목은 없다.
+  // 수정 요청에 함께 보내야 서버가 기존 항목을 유지(수정)하고,
+  // 빠지면 서버가 기존 항목을 지우고 새 항목으로 다시 만든다.
+  serverId?: number;
   title: string;
   description: string;
   type: "TEXT" | "FILE" | "CALENDAR" | "";
@@ -58,6 +63,7 @@ function FormEditor({
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .map((f) => ({
         id: String(f.id),
+        serverId: f.id,
         title: f.title,
         description: f.description,
         type: toUiType(f.type),
@@ -110,6 +116,7 @@ function FormEditor({
             .filter((f) => f.type !== "")
             .map(
               ({
+                serverId,
                 title,
                 description,
                 type,
@@ -117,6 +124,7 @@ function FormEditor({
                 required,
                 allowedExtensions,
               }) => ({
+                ...(serverId != null ? { id: serverId } : {}),
                 title,
                 description,
                 type: type as UpdateFormField["type"],
