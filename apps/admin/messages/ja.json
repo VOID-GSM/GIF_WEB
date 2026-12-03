@@ -1,1 +1,17 @@
-{}
+{
+    "markdownToolbar": {
+        "label": "Markdown書式",
+        "bold": "太字",
+        "italic": "斜体",
+        "underline": "下線",
+        "h1": "見出し1",
+        "h2": "見出し2",
+        "list": "リスト",
+        "quote": "引用",
+        "code": "コードブロック",
+        "link": "リンク",
+        "image": "画像を追加（準備中）",
+        "imageComingSoon": "画像追加機能はまだ準備中です。",
+        "maxLengthExceeded": "文字数制限のため書式を追加できません。"
+    }
+}

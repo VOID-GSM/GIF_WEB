@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input, Markdown, Textarea } from "@repo/ui";
@@ -10,16 +10,20 @@ import type { NoticeTeacher } from "@/entities/notice";
 import TeacherTagSelector, {
   MAX_TAGGED_TEACHERS,
 } from "@/features/notice-teacher-tag/ui/TeacherTagSelector";
+import MarkdownToolbar from "@/features/markdown-toolbar/ui/MarkdownToolbar";
 import { GRADES, useGetFilteredProjects } from "@/entities/project";
 import type { Grade } from "@/entities/project";
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 2000;
 
-// 공지 대상은 전체·학년·팀·선생님 중 하나만 고른다. 학년과 팀을 함께 지정하면
+// 공지 대상은 전체·학년·팀·선생님·없음 중 하나만 고른다. 학년과 팀을 함께 지정하면
 // "1학년 전체 + 특정 팀"처럼 범위가 겹치는 공지가 만들어지기 때문이다.
 // 선생님(teacherOnly)은 학생에게 보이지 않으며, 서버도 학년·팀과 함께 지정하면 400이다.
-type TargetMode = "ALL" | "GRADE" | "TEAM" | "TEACHER";
+// 없음(NONE)은 학년·팀 없이 태그한 선생님에게만 알림이 가고(디스코드도 선생님 역할만 멘션),
+// 사이트에서는 학생도 볼 수 있는 일반 공지다. 서버에는 전체(ALL)와 같은 값으로 전달되므로,
+// 전체에서 선생님을 태그해도 학생 멘션 없이 선생님만 멘션된다(GIF_SERVER#312).
+type TargetMode = "ALL" | "GRADE" | "TEAM" | "TEACHER" | "NONE";
 
 const TARGET_MODES: { mode: TargetMode; label: string; description: string }[] =
   [
@@ -40,6 +44,12 @@ const TARGET_MODES: { mode: TargetMode; label: string; description: string }[] =
       description:
         "학생에게는 보이지 않는 선생님 전용 공지입니다. 디스코드로는 전송되지 않습니다.",
     },
+    {
+      mode: "NONE",
+      label: "없음",
+      description:
+        "받는 대상 없이 태그한 선생님에게만 알림이 전송됩니다. 공지는 학생도 볼 수 있습니다.",
+    },
   ];
 
 export default function NoticeCreateView() {
@@ -49,6 +59,7 @@ export default function NoticeCreateView() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [isPreview, setIsPreview] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
 
   const [targetMode, setTargetMode] = useState<TargetMode>("ALL");
   const [selectedGrades, setSelectedGrades] = useState<number[]>([]);
@@ -101,6 +112,16 @@ export default function NoticeCreateView() {
       return;
     }
 
+    // 대상을 끄고 선생님도 태그하지 않으면 전체 공지와 같아지므로 막는다.
+    if (
+      targetMode === "NONE" &&
+      !isAllTeachersTagged &&
+      taggedTeachers.length === 0
+    ) {
+      toast.error("받는 대상이 없으면 알림을 받을 선생님을 태그해주세요.");
+      return;
+    }
+
     mutate(
       {
         title: trimmedTitle,
@@ -121,6 +142,7 @@ export default function NoticeCreateView() {
   };
 
   const isTeacherOnly = targetMode === "TEACHER";
+  const isTeacherTagged = isAllTeachersTagged || taggedTeachers.length > 0;
 
   // 선생님 태그 입력 — 선생님 전용 공지에서는 "받는 선생님"으로, 그 외에는 "선생님 태그"로 쓴다.
   const teacherTagField = (
@@ -143,7 +165,9 @@ export default function NoticeCreateView() {
       <p className="text-[12px] text-gray-400">
         {isTeacherOnly
           ? "선택한 선생님에게 알림이 전송됩니다. 선택하지 않으면 알림 없이 게시만 됩니다."
-          : "태그한 선생님에게 알림이 전송됩니다."}
+          : targetMode === "NONE"
+            ? "받는 대상이 없으므로 알림을 받을 선생님을 한 명 이상 태그해야 합니다."
+            : "태그한 선생님에게 알림이 전송됩니다."}
       </p>
       <TeacherTagSelector
         selectedTeachers={taggedTeachers}
@@ -244,17 +268,26 @@ export default function NoticeCreateView() {
                 )}
               </div>
             ) : (
-              <Textarea
-                title="공지 내용을 입력해주세요 (마크다운 문법 지원)"
-                value={content}
-                onChange={(e) =>
-                  setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH))
-                }
-                rows={8}
-                maxLength={MAX_CONTENT_LENGTH}
-                textClassName="text-[13px] leading-relaxed text-gray-700"
-                className="h-[200px]"
-              />
+              <>
+                <MarkdownToolbar
+                  textareaRef={contentRef}
+                  value={content}
+                  onChange={setContent}
+                  maxLength={MAX_CONTENT_LENGTH}
+                />
+                <Textarea
+                  ref={contentRef}
+                  title="공지 내용을 입력해주세요 (마크다운 문법 지원)"
+                  value={content}
+                  onChange={(e) =>
+                    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH))
+                  }
+                  rows={8}
+                  maxLength={MAX_CONTENT_LENGTH}
+                  textClassName="text-[13px] leading-relaxed text-gray-700"
+                  className="h-[200px]"
+                />
+              </>
             )}
           </div>
         </div>
@@ -290,6 +323,13 @@ export default function NoticeCreateView() {
                     ?.description
                 }
               </p>
+              {/* 서버가 전체와 없음을 구분하지 못해, 전체에서 선생님을 태그하면 학생은 멘션되지 않는다 */}
+              {targetMode === "ALL" && isTeacherTagged && (
+                <p className="text-[12px] font-medium text-yellow-700">
+                  선생님을 태그하면 디스코드에서는 선생님 역할만 멘션되고,
+                  학생에게는 알림이 가지 않습니다.
+                </p>
+              )}
             </div>
 
             {/* 학년 지정 */}
