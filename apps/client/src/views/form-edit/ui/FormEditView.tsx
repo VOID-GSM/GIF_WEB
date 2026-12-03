@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   LinkifiedText,
   splitAllowedExtensions,
@@ -31,9 +32,13 @@ import {
 } from "@/entities/form";
 import { toast } from "sonner";
 
-type Props = { formId: number };
+type Props = { formId: number; startEditing?: boolean };
 
 const EMPTY_EVENTS: CalendarEvent[] = [];
+
+// 검증·전송·렌더가 같은 ID를 쓰도록 대체값을 한곳에서 정한다.
+const getFieldId = (field: { fieldId?: number; id?: number }) =>
+  field.fieldId ?? field.id ?? 0;
 
 function isDateStr(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
@@ -62,12 +67,16 @@ function toCalendarEvents(
     );
 }
 
-export default function FormMySubmitView({ formId }: Props) {
+export default function FormMySubmitView({
+  formId,
+  startEditing = false,
+}: Props) {
   const t = useTranslations("form.submission");
   const { data: myInfo } = useGetMyInfo();
   const projectId = myInfo?.projectId;
 
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { data: formDetail, isLoading: detailLoading } =
     useGetFormDetail(formId);
@@ -78,10 +87,19 @@ export default function FormMySubmitView({ formId }: Props) {
   const { mutateAsync: patchSubmit, isPending } = usePatchFormSubmit();
   const { mutateAsync: uploadFile } = usePostFormUpload();
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [editRequested, setEditRequested] = useState(startEditing);
+
+  // ?retry=1 로 편집 모드를 연 뒤 파라미터를 지워, 새로고침 시 다시 편집 모드로
+  // 열리지 않게 한다. (편집 상태는 이미 state 로 잡혀 있어 유지된다)
+  useEffect(() => {
+    if (startEditing) {
+      router.replace(`/form/${formId}/edit`, { scroll: false });
+    }
+  }, [startEditing, formId, router]);
 
   // 마감이 지난 제출 건은 열람만 가능 — 수정 불가
   const deadlinePassed = isDeadlinePassed(formDetail?.deadline ?? "");
+  const isEditing = editRequested && !deadlinePassed;
 
   // fieldId → SubmitAnswerItem lookup (first occurrence wins)
   const answerMap = useMemo(() => {
@@ -126,6 +144,39 @@ export default function FormMySubmitView({ formId }: Props) {
     });
     return calendars;
   }, [mySubmit]);
+
+  // 서버에 저장된 제출 건 기준으로 비어 있는 필수 항목.
+  // 제출 직후 파일 업로드가 실패하면 서버에는 필수 파일이 빠진 제출 건이 남는다.
+  // 서버가 내려주는 missingRequiredFieldIds 를 우선 쓰고, 구버전 서버면 직접 계산한다.
+  // (GIF_SERVER#303)
+  const missingRequiredFields = useMemo(() => {
+    if (!mySubmit || !formDetail?.fields) return [];
+    const serverMissing = mySubmit.missingRequiredFieldIds;
+    if (serverMissing) {
+      const missing = new Set(serverMissing);
+      return formDetail.fields.filter((field) =>
+        missing.has(getFieldId(field)),
+      );
+    }
+    return formDetail.fields.filter((field) => {
+      if (!isFieldRequired(field)) return false;
+      const fId = getFieldId(field);
+      const answer = answerMap[fId];
+      const type = field.type?.toUpperCase();
+      if (type === "FILE") {
+        return !answer?.filePath && !answer?.textAnswer?.trim();
+      }
+      if (type === "DATE" || type === "CALENDAR") {
+        return (initialCalendars[fId] ?? []).length === 0;
+      }
+      return !answer?.textAnswer?.trim();
+    });
+  }, [mySubmit, formDetail, answerMap, initialCalendars]);
+
+  const missingFieldIds = useMemo(
+    () => new Set(missingRequiredFields.map((f) => getFieldId(f))),
+    [missingRequiredFields],
+  );
 
   // User edits: undefined = unchanged, null = deleted, File = new file
   const [textEdits, setTextEdits] = useState<Record<number, string>>({});
@@ -182,7 +233,7 @@ export default function FormMySubmitView({ formId }: Props) {
     setFileAnswers({});
     setUrlEdits({});
     setFieldErrors({});
-    setIsEditing(false);
+    setEditRequested(false);
   };
 
   const handlePatch = async () => {
@@ -191,7 +242,7 @@ export default function FormMySubmitView({ formId }: Props) {
     // Validate — 선택 항목(required=false)은 비워둔 채 저장할 수 있다.
     const errors: Record<number, string> = {};
     formDetail.fields.forEach((field) => {
-      const fId = field.fieldId ?? field.id ?? 0;
+      const fId = getFieldId(field);
       const type = field.type?.toUpperCase();
       if (!isFieldRequired(field)) return;
       if (type === "TEXT" && !getTextValue(fId).trim()) {
@@ -234,7 +285,7 @@ export default function FormMySubmitView({ formId }: Props) {
     // Build answers from formDetail.fields
     const answers = (formDetail.fields ?? []).flatMap(
       (field): FormAnswerItem[] => {
-        const fId = field.fieldId ?? field.id ?? 0;
+        const fId = getFieldId(field);
         const type = field.type?.toUpperCase();
 
         if (type === "FILE") {
@@ -295,7 +346,7 @@ export default function FormMySubmitView({ formId }: Props) {
     // 링크로 제출한 항목은 파일을 골라뒀더라도 업로드하지 않는다.
     const urlSubmittedFieldIds = new Set(
       (formDetail.fields ?? [])
-        .map((field) => [field, field.fieldId ?? field.id ?? 0] as const)
+        .map((field) => [field, getFieldId(field)] as const)
         .filter(
           ([field, fId]) =>
             field.type?.toUpperCase() === "FILE" &&
@@ -324,7 +375,24 @@ export default function FormMySubmitView({ formId }: Props) {
         }),
       );
 
+      // usePatchFormSubmit 의 my-submit 무효화는 업로드 전에 실행되므로,
+      // 결과와 관계없이 업로드 후 다시 받아 방금 올라간 파일을 반영한다.
+      await queryClient.invalidateQueries({ queryKey: ["form", "my-submit"] });
+
       if (results.some((r) => r.status === "rejected")) {
+        // 이미 올라간 파일은 서버 값으로 보여주고, 다시 저장할 때 또 올리지 않는다.
+        const uploadedFieldIds = new Set(
+          fileEntries
+            .filter((_, i) => results[i].status === "fulfilled")
+            .map(([fieldIdStr]) => Number(fieldIdStr)),
+        );
+        setFileAnswers((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).filter(
+              ([fieldIdStr]) => !uploadedFieldIds.has(Number(fieldIdStr)),
+            ),
+          ),
+        );
         toast.error(
           t("uploadErrorEdit"),
         );
@@ -366,14 +434,43 @@ export default function FormMySubmitView({ formId }: Props) {
             </div>
           </div>
 
+          {missingRequiredFields.length > 0 && (
+            <div
+              role="alert"
+              className="flex flex-col gap-1 rounded-[10px] border border-red-300 bg-red-50 px-5 py-4 text-[14px] font-medium text-red-600"
+            >
+              <span>
+                {t("incompleteWarning", {
+                  count: missingRequiredFields.length,
+                  fields: missingRequiredFields.map((f) => f.title).join(", "),
+                })}
+              </span>
+              {!isEditing && !deadlinePassed && (
+                <span className="text-red-500">{t("incompleteHint")}</span>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-4">
             {(formDetail.fields ?? [])
               .slice()
               .sort((a, b) => a.orderIndex - b.orderIndex)
               .map((field, index) => {
-                const fId = field.fieldId ?? field.id ?? index;
+                const fId = getFieldId(field);
                 const existingAnswer = answerMap[fId];
-                const error = fieldErrors[fId];
+                // 수정 중 검증 오류가 우선, 그 외엔 서버 기준 미제출 필수 항목을 표시한다.
+                // 편집 중이어도(예: 업로드 실패로 ?retry=1 진입) 새 값을 아직
+                // 넣지 않은 항목은 "미제출" 표시를 유지한다.
+                const hasNewValue =
+                  fileAnswers[fId] instanceof File ||
+                  !!urlEdits[fId]?.trim() ||
+                  !!textEdits[fId]?.trim() ||
+                  (calendarEdits[fId]?.length ?? 0) > 0;
+                const error =
+                  fieldErrors[fId] ||
+                  (missingFieldIds.has(fId) && !hasNewValue
+                    ? t("missing")
+                    : undefined);
                 const required = isFieldRequired(field);
 
                 // Compute filePath: hide when deleted or replaced with new file
@@ -386,7 +483,8 @@ export default function FormMySubmitView({ formId }: Props) {
 
                 return (
                   <div
-                    key={fId}
+                    // ID가 없는 항목끼리 key 가 겹치지 않도록 순서로 보완한다.
+                    key={fId || `field-${index}`}
                     className="flex flex-col py-6 px-6 sm:py-8 sm:px-12 border-t-5 border-yellow-600 bg-white rounded-[10px] shadow-new"
                   >
                     <span className="text-[20px] font-semibold pb-2 text-gray-900">
@@ -484,7 +582,7 @@ export default function FormMySubmitView({ formId }: Props) {
             ) : (
               <button
                 className="flex w-full items-center justify-center py-3 font-medium bg-yellow-600 rounded-[10px] cursor-pointer"
-                onClick={() => setIsEditing(true)}
+                onClick={() => setEditRequested(true)}
               >
                 {t("edit")}
               </button>

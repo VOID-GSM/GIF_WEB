@@ -104,5 +104,9 @@ export interface GetFormMySubmitResponse {
   submittedByStudentNumber: string;
   submittedAt: string;
   deadlineComplied: boolean;
+  /** 필수 항목을 모두 채웠는지 — 구버전 서버는 내려주지 않는다 (GIF_SERVER#303) */
+  complete?: boolean;
+  /** 답이 비어 있는 필수 항목 ID (항목 순서대로) */
+  missingRequiredFieldIds?: number[];
   answers: SubmitAnswerItem[];
 }
