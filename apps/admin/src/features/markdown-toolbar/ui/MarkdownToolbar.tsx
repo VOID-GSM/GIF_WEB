@@ -97,11 +97,12 @@ export default function MarkdownToolbar({
     let cursor: number;
 
     if (item.prefix) {
-      // 줄 시작 위치를 찾아 접두어를 붙인다
+      // 줄 시작 위치를 찾아 접두어를 붙인다.
+      // [lineStart, end] 구간을 통째로 바꿔야 Ctrl+Z 시 원래 선택 영역이 다시 선택된다.
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
       insertStart = lineStart;
-      insertEnd = lineStart;
-      text = item.prefix;
+      insertEnd = end;
+      text = `${item.prefix}${value.slice(lineStart, end)}`;
       cursor = end + item.prefix.length;
     } else if (item.wrap) {
       const [open, close] = item.wrap;

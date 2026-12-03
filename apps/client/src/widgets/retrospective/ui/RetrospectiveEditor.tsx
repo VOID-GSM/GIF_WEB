@@ -51,12 +51,13 @@ export default function RetrospectiveEditor({
     // 값을 통째로 바꾸지 않고 해당 구간에만 넣어 Ctrl+Z 실행 취소 기록을 유지한다.
     // 삽입 시 input 이벤트가 발생해 textarea의 onChange로 값이 반영된다.
     if (item.prefix) {
-      // 줄 시작 위치를 찾아 접두어를 붙인다
+      // 줄 시작 위치를 찾아 접두어를 붙인다.
+      // [lineStart, end] 구간을 통째로 바꿔야 Ctrl+Z 시 원래 선택 영역이 다시 선택된다.
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
       insertTextareaText(textarea, {
         start: lineStart,
-        end: lineStart,
-        text: item.prefix,
+        end,
+        text: `${item.prefix}${value.slice(lineStart, end)}`,
         cursor: end + item.prefix.length,
       });
     } else if (item.wrap) {
