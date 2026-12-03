@@ -25,6 +25,8 @@ type FieldWithId = {
   serverId?: number;
   // 기존 항목의 원래 유형 — 유형이 바뀌면 기존 답변과 맞지 않으므로 새 항목으로 보낸다.
   originalType?: FieldType;
+  // 서버가 내려준 원래 유형 — UI가 모르는 유형("")이어도 그대로 보내 항목이 지워지지 않게 한다.
+  originalApiType?: string;
   title: string;
   description: string;
   type: FieldType;
@@ -69,6 +71,7 @@ function FormEditor({
         id: String(f.id),
         serverId: f.id,
         originalType: toUiType(f.type),
+        originalApiType: f.type,
         title: f.title,
         description: f.description,
         type: toUiType(f.type),
@@ -118,11 +121,16 @@ function FormEditor({
           title: formTitle,
           deadline,
           fields: fields
-            .filter((f) => f.type !== "")
+            // 유형 미선택 새 항목은 빼되, UI가 모르는 유형의 기존 항목은 보존한다.
+            .filter(
+              (f) =>
+                f.type !== "" || (f.serverId != null && f.originalType === ""),
+            )
             .map(
               ({
                 serverId,
                 originalType,
+                originalApiType,
                 title,
                 description,
                 type,
@@ -136,7 +144,9 @@ function FormEditor({
                   : {}),
                 title,
                 description,
-                type: type as UpdateFormField["type"],
+                type: (type === ""
+                  ? originalApiType
+                  : type) as UpdateFormField["type"],
                 orderIndex,
                 required,
                 ...(type === "FILE" ? { allowedExtensions } : {}),
