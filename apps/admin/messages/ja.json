@@ -11,6 +11,7 @@
         "code": "コードブロック",
         "link": "リンク",
         "image": "画像を追加（準備中）",
-        "imageComingSoon": "画像追加機能はまだ準備中です。"
+        "imageComingSoon": "画像追加機能はまだ準備中です。",
+        "maxLengthExceeded": "文字数制限のため書式を追加できません。"
     }
 }

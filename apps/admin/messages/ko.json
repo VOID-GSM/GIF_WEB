@@ -11,6 +11,7 @@
         "code": "코드 블록",
         "link": "링크",
         "image": "이미지 추가 (준비 중)",
-        "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요."
+        "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
+        "maxLengthExceeded": "글자 수 제한으로 서식을 추가할 수 없습니다."
     }
 }

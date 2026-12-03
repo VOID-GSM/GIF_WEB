@@ -108,8 +108,11 @@ export default function MarkdownToolbar({
       return;
     }
 
-    // 공지는 글자 수 제한이 있어, 넘치면 잘리지 않도록 아예 넣지 않는다.
-    if (maxLength !== undefined && next.length > maxLength) return;
+    // 공지는 글자 수 제한이 있어, 넘치면 잘리지 않도록 아예 넣지 않고 안내한다.
+    if (maxLength !== undefined && next.length > maxLength) {
+      toast.info(t("maxLengthExceeded"));
+      return;
+    }
 
     onChange(next);
 
