@@ -17,7 +17,7 @@ export const isPublicPath = (pathname: string) =>
   matchesPathPrefix(pathname, PUBLIC_PATH_PREFIXES) ||
   PUBLIC_PATH_PATTERNS.some((pattern) => pattern.test(pathname));
 
-// 외부 사용자(Google 로그인)가 공개 페이지 외에 추가로 쓸 수 있는 기능 — 역량검사·Thyn 꾸미기
+// 외부 사용자(Google 로그인)가 공개 페이지 외에 추가로 쓸 수 있는 기능 — 역량검사·띤 꾸미기
 const EXTERNAL_PATH_PREFIXES = ["/assessment", "/thyn"];
 
 // GitHub 연동은 재학생 전용이라 역량검사 하위라도 막는다.

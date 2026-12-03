@@ -17,6 +17,11 @@ export interface CurrentUserResponse {
   coinBalance: number;
 }
 
+// POST /api/users/me/github/sync 응답. 내 정보 필드가 그대로 펼쳐지고 이번 동기화로 얻은 코인이 더해진다.
+export interface GithubSyncResponse extends CurrentUserResponse {
+  earnedCoin: number;
+}
+
 export interface GithubConnectRequest {
   code: string;
 }

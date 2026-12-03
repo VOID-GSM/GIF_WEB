@@ -4,7 +4,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { splitAllowedExtensions, isValidSubmissionUrl } from "@repo/ui";
+import {
+  LinkifiedText,
+  splitAllowedExtensions,
+  isValidSubmissionUrl,
+} from "@repo/ui";
 import {
   CalendarField,
   FileField,
@@ -275,7 +279,7 @@ export default function FormSubmitView({ formId }: Props) {
                     </span>
                     {field.description && (
                       <span className="font-medium text-gray-500 pb-4 whitespace-pre-wrap">
-                        {field.description}
+                        <LinkifiedText text={field.description} />
                       </span>
                     )}
 

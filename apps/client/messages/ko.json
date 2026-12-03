@@ -353,6 +353,7 @@
       "nameRequired": "프로젝트명을 입력해주세요",
       "teamName": "팀명",
       "teamNameRequired": "팀명을 입력해주세요",
+      "teamNameLocked": "이미 서류로 제출한 팀명이라 변경할 수 없어요.",
       "description": "프로젝트 설명",
       "descriptionLimit": "500자 이내로 작성해주세요",
       "descriptionRequired": "프로젝트 설명을 입력해주세요",
@@ -547,6 +548,7 @@
       "edit": "수정",
       "unbookmark": "북마크 취소",
       "bookmark": "북마크에 추가",
+      "bookmarkCount": "북마크 {count}개",
       "relatedWork": "관련 작업",
       "untitled": "제목 없음",
       "grade": "{grade}학년",
@@ -619,7 +621,7 @@
         "closet": "옷장",
         "shop": "상점"
       },
-      "title": "Thyn 꾸미기",
+      "title": "띤 꾸미기",
       "description": "커밋 1회당 10코인씩 얻을 수 있어요!",
       "loadError": "아이템을 불러오지 못했어요.",
       "coin": "코인"
@@ -633,7 +635,9 @@
       "disconnectError": "연동 해제에 실패했습니다. 다시 시도해주세요.",
       "synced": "커밋 보상으로 {earned}코인을 받았어요!",
       "noNewCommits": "새로 반영된 커밋이 없어요.",
-      "syncError": "커밋 동기화에 실패했습니다. 잠시 후 다시 시도해주세요."
+      "syncError": "커밋 동기화에 실패했습니다. 잠시 후 다시 시도해주세요.",
+      "syncTokenExpired": "GitHub 연동이 만료되었어요. 다시 연동해주세요. 다시 연동하기 전에 올린 커밋은 코인으로 받을 수 없어요.",
+      "syncNoResponse": "동기화 응답이 늦어지고 있어요. 잠시 후 코인 잔액을 확인해주세요."
     }
   },
   "auth": {
@@ -894,7 +898,7 @@
         "retrospective": "내 회고록",
         "bookmark": "북마크",
         "assessment": "역량검사",
-        "thyn": "Thyn 꾸미기",
+        "thyn": "띤 꾸미기",
         "comment": "작성한 댓글",
         "like": "좋아요"
       },
@@ -910,7 +914,7 @@
       "inProgress": "진행 중",
       "earnedCoin": "+{coin}코인",
       "stopped": "중단",
-      "thynError": "Thyn 아이템을 불러오지 못했어요.",
+      "thynError": "띤 아이템을 불러오지 못했어요.",
       "goDecorate": "꾸미러 가기",
       "ownedCount": "구매한 아이템 {count}개",
       "noOwned": "아직 구매한 아이템이 없어요.",

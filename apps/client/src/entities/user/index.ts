@@ -7,4 +7,8 @@ export {
   useDisconnectGithub,
   useSyncGithub,
 } from "./hooks/useGithub";
-export type { CurrentUserResponse, GithubConnectRequest } from "./model/types";
+export type {
+  CurrentUserResponse,
+  GithubConnectRequest,
+  GithubSyncResponse,
+} from "./model/types";
