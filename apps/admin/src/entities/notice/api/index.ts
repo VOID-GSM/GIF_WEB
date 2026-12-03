@@ -3,6 +3,7 @@ import { apiClient } from "@repo/lib";
 import type {
   DetailNoticeResponse,
   ListNoticeResponse,
+  NoticeTeacher,
   PostNoticeRequest,
 } from "../model/type";
 
@@ -17,6 +18,12 @@ export const getNoticeDetail = async (
   const { data } = await apiClient.get<DetailNoticeResponse>(
     `/api/notice/${noticeId}`,
   );
+  return data;
+};
+
+// 태그할 수 있는 선생님 목록 (본인·운영 계정 제외, 이름순)
+export const getNoticeTeachers = async (): Promise<NoticeTeacher[]> => {
+  const { data } = await apiClient.get<NoticeTeacher[]>("/api/notice/teachers");
   return data;
 };
 

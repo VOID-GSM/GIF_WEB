@@ -1,10 +1,22 @@
+// 공지에 태그된(또는 태그할 수 있는) 선생님 — GetNoticeTeacherResponse
+export interface NoticeTeacher {
+  userId: number;
+  name: string;
+}
+
 // POST /api/notice — 공지 등록 (모든 선생님이 작성 가능)
 // targetGrades·targetProjectIds가 모두 비어 있으면 전체 공지로 처리된다.
+// taggedTeacherIds는 공지 대상과 별개로, 태그된 선생님에게 알림을 보낸다(최대 20명, 본인 제외).
+// tagAllTeachers가 true면 선생님 전원을 태그하며, taggedTeacherIds와 함께 지정하면 400이다.
+// teacherOnly가 true면 학생에게 보이지 않는 선생님 전용 공지다(학년·팀과 함께 지정하면 400, 디스코드 미전송).
 export interface PostNoticeRequest {
   title: string;
   content: string;
   targetGrades: number[];
   targetProjectIds: number[];
+  taggedTeacherIds: number[];
+  tagAllTeachers: boolean;
+  teacherOnly: boolean;
 }
 
 // GET /api/notice — 공지 목록
@@ -13,6 +25,12 @@ export interface ListNoticeResponse {
   title: string;
   targetGrades: number[];
   targetTeamNames: string[];
+  // 서버 배포 전 응답에는 없을 수 있어 optional로 둔다.
+  taggedTeachers?: NoticeTeacher[];
+  // true면 선생님 전체 태그 — 이때 taggedTeachers는 빈 배열이다.
+  taggedAllTeachers?: boolean;
+  // 선생님 전용 공지 — 학생에게는 서버가 목록에서 빼고 상세는 404로 응답한다.
+  teacherOnly?: boolean;
   createdAt: string;
 }
 
@@ -23,5 +41,10 @@ export interface DetailNoticeResponse {
   content: string;
   targetGrades: number[];
   targetTeamNames: string[];
+  taggedTeachers?: NoticeTeacher[];
+  // true면 선생님 전체 태그 — 이때 taggedTeachers는 빈 배열이다.
+  taggedAllTeachers?: boolean;
+  // 선생님 전용 공지 — 학생에게는 서버가 목록에서 빼고 상세는 404로 응답한다.
+  teacherOnly?: boolean;
   createdAt: string;
 }

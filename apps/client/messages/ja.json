@@ -749,7 +749,10 @@
       "complete": "完了する",
       "closed": "締め切られたフォームです。閲覧のみ可能です。",
       "edit": "編集する",
-      "uploadErrorSubmit": "ファイルのアップロードに失敗しました。編集ページでファイルを再アップロードしてください。",
+      "uploadErrorSubmit": "一部のファイルのアップロードに失敗したため、提出はまだ完了していません。不足しているファイルを再アップロードしてください。",
+      "incompleteWarning": "必須項目 {count}件がまだ提出されていません: {fields}",
+      "incompleteHint": "「編集する」を押して、不足している項目を提出してください。",
+      "missing": "まだ提出されていない必須項目です。",
       "submittedToast": "回答を提出しました。",
       "submitError": "提出に失敗しました。もう一度お試しください。",
       "back": "← 戻る",
@@ -783,7 +786,9 @@
       "loading": "読み込み中",
       "loadError": "お知らせの内容を読み込めませんでした。",
       "notTarget": "自分の学年・チームが対象ではないお知らせです。",
-      "backToList": "お知らせ一覧へ"
+      "backToList": "お知らせ一覧へ",
+      "taggedTeachers": "タグ",
+      "allTeachers": "先生全員"
     },
     "list": {
       "title": "お知らせ",

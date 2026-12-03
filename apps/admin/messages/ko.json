@@ -1,1 +1,17 @@
-{}
+{
+    "markdownToolbar": {
+        "label": "마크다운 서식",
+        "bold": "굵게",
+        "italic": "기울임",
+        "underline": "밑줄",
+        "h1": "제목 1",
+        "h2": "제목 2",
+        "list": "목록",
+        "quote": "인용",
+        "code": "코드 블록",
+        "link": "링크",
+        "image": "이미지 추가 (준비 중)",
+        "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
+        "maxLengthExceeded": "글자 수 제한으로 서식을 추가할 수 없습니다."
+    }
+}

@@ -64,5 +64,9 @@ export interface AdminSubmitDetail {
   submittedAt: string;
   /** 기한 내 제출 여부 — 담당(MASTER)·VOID 계정이 준수/미준수를 직접 바꿀 수 있다 */
   deadlineComplied: boolean;
+  /** 필수 항목을 모두 채웠는지 — 파일 업로드가 실패하면 false. 구버전 서버는 내려주지 않는다 (GIF_SERVER#303) */
+  complete?: boolean;
+  /** 답이 비어 있는 필수 항목 ID (항목 순서대로). 모두 채웠으면 빈 배열 */
+  missingRequiredFieldIds?: number[];
   answers: SubmitAnswer[];
 }
