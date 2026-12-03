@@ -17,15 +17,13 @@ import type { Grade } from "@/entities/project";
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 2000;
 
-// 공지 대상은 전체·학년·팀·선생님 중 하나만 고른다. 학년과 팀을 함께 지정하면
+// 공지 대상은 전체·학년·팀·선생님·없음 중 하나만 고른다. 학년과 팀을 함께 지정하면
 // "1학년 전체 + 특정 팀"처럼 범위가 겹치는 공지가 만들어지기 때문이다.
 // 선생님(teacherOnly)은 학생에게 보이지 않으며, 서버도 학년·팀과 함께 지정하면 400이다.
-// 선택한 대상을 다시 누르면 대상을 끈다(null). 이때는 학년·팀 없이 태그한 선생님에게만
-// 알림이 가고(디스코드도 선생님 역할만 멘션), 사이트에서는 학생도 볼 수 있는 일반 공지다.
-type TargetMode = "ALL" | "GRADE" | "TEAM" | "TEACHER";
-
-const TARGET_OFF_DESCRIPTION =
-  "받는 대상 없이 태그한 선생님에게만 알림이 전송됩니다. 공지는 학생도 볼 수 있습니다.";
+// 없음(NONE)은 학년·팀 없이 태그한 선생님에게만 알림이 가고(디스코드도 선생님 역할만 멘션),
+// 사이트에서는 학생도 볼 수 있는 일반 공지다. 서버에는 전체(ALL)와 같은 값으로 전달되므로,
+// 전체에서 선생님을 태그해도 학생 멘션 없이 선생님만 멘션된다(GIF_SERVER#312).
+type TargetMode = "ALL" | "GRADE" | "TEAM" | "TEACHER" | "NONE";
 
 const TARGET_MODES: { mode: TargetMode; label: string; description: string }[] =
   [
@@ -46,6 +44,12 @@ const TARGET_MODES: { mode: TargetMode; label: string; description: string }[] =
       description:
         "학생에게는 보이지 않는 선생님 전용 공지입니다. 디스코드로는 전송되지 않습니다.",
     },
+    {
+      mode: "NONE",
+      label: "없음",
+      description:
+        "받는 대상 없이 태그한 선생님에게만 알림이 전송됩니다. 공지는 학생도 볼 수 있습니다.",
+    },
   ];
 
 export default function NoticeCreateView() {
@@ -57,7 +61,7 @@ export default function NoticeCreateView() {
   const [isPreview, setIsPreview] = useState(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
-  const [targetMode, setTargetMode] = useState<TargetMode | null>("ALL");
+  const [targetMode, setTargetMode] = useState<TargetMode>("ALL");
   const [selectedGrades, setSelectedGrades] = useState<number[]>([]);
   const [selectedProjectIds, setSelectedProjectIds] = useState<number[]>([]);
   const [activeGrade, setActiveGrade] = useState<Grade>(GRADES[0]);
@@ -81,9 +85,8 @@ export default function NoticeCreateView() {
     );
 
   // 모드를 바꾸면 이전 모드에서 고른 대상은 전송되지 않으므로 함께 비운다.
-  // 이미 선택된 모드를 다시 누르면 받는 대상을 끈다.
   const handleTargetModeChange = (mode: TargetMode) => {
-    setTargetMode((prev) => (prev === mode ? null : mode));
+    setTargetMode(mode);
     setSelectedGrades([]);
     setSelectedProjectIds([]);
   };
@@ -111,11 +114,11 @@ export default function NoticeCreateView() {
 
     // 대상을 끄고 선생님도 태그하지 않으면 전체 공지와 같아지므로 막는다.
     if (
-      targetMode === null &&
+      targetMode === "NONE" &&
       !isAllTeachersTagged &&
       taggedTeachers.length === 0
     ) {
-      toast.error("받는 대상을 끄려면 알림을 받을 선생님을 태그해주세요.");
+      toast.error("받는 대상이 없으면 알림을 받을 선생님을 태그해주세요.");
       return;
     }
 
@@ -161,8 +164,8 @@ export default function NoticeCreateView() {
       <p className="text-[12px] text-gray-400">
         {isTeacherOnly
           ? "선택한 선생님에게 알림이 전송됩니다. 선택하지 않으면 알림 없이 게시만 됩니다."
-          : targetMode === null
-            ? "받는 대상을 껐으므로 알림을 받을 선생님을 한 명 이상 태그해야 합니다."
+          : targetMode === "NONE"
+            ? "받는 대상이 없으므로 알림을 받을 선생님을 한 명 이상 태그해야 합니다."
             : "태그한 선생님에게 알림이 전송됩니다."}
       </p>
       <TeacherTagSelector
@@ -293,14 +296,9 @@ export default function NoticeCreateView() {
           {/* 공지 대상 — 하위 학년·팀 선택까지 한 묶음 */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-[13px] font-medium text-gray-700">
-                  받는 대상
-                </label>
-                <span className="text-[11px] font-medium text-gray-400">
-                  선택한 대상을 다시 누르면 끌 수 있습니다
-                </span>
-              </div>
+              <label className="text-[13px] font-medium text-gray-700">
+                받는 대상
+              </label>
               <div className="flex items-center gap-1.5">
                 {TARGET_MODES.map(({ mode, label }) => (
                   <button
@@ -319,10 +317,10 @@ export default function NoticeCreateView() {
                 ))}
               </div>
               <p className="text-[12px] text-gray-400">
-                {targetMode === null
-                  ? TARGET_OFF_DESCRIPTION
-                  : TARGET_MODES.find(({ mode }) => mode === targetMode)
-                      ?.description}
+                {
+                  TARGET_MODES.find(({ mode }) => mode === targetMode)
+                    ?.description
+                }
               </p>
             </div>
 
