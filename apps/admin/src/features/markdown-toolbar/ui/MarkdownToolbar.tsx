@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode, RefObject } from "react";
 import { toast } from "sonner";
+import { insertTextareaText } from "@repo/ui";
 
 import {
   BoldIcon,
@@ -67,14 +68,12 @@ const TOOLBAR_ITEMS: ToolbarItem[] = [
 interface MarkdownToolbarProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   value: string;
-  onChange: (value: string) => void;
   maxLength?: number;
 }
 
 export default function MarkdownToolbar({
   textareaRef,
   value,
-  onChange,
   maxLength,
 }: MarkdownToolbarProps) {
   const t = useTranslations("markdownToolbar");
@@ -92,34 +91,42 @@ export default function MarkdownToolbar({
     const end = textarea.selectionEnd;
     const selected = value.slice(start, end);
 
-    let next: string;
+    let insertStart: number;
+    let insertEnd: number;
+    let text: string;
     let cursor: number;
 
     if (item.prefix) {
       // 줄 시작 위치를 찾아 접두어를 붙인다
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      next = `${value.slice(0, lineStart)}${item.prefix}${value.slice(lineStart)}`;
+      insertStart = lineStart;
+      insertEnd = lineStart;
+      text = item.prefix;
       cursor = end + item.prefix.length;
     } else if (item.wrap) {
       const [open, close] = item.wrap;
-      next = `${value.slice(0, start)}${open}${selected}${close}${value.slice(end)}`;
+      insertStart = start;
+      insertEnd = end;
+      text = `${open}${selected}${close}`;
       cursor = start + open.length + selected.length;
     } else {
       return;
     }
 
     // 공지는 글자 수 제한이 있어, 넘치면 잘리지 않도록 아예 넣지 않고 안내한다.
-    if (maxLength !== undefined && next.length > maxLength) {
+    const nextLength = value.length - (insertEnd - insertStart) + text.length;
+    if (maxLength !== undefined && nextLength > maxLength) {
       toast.info(t("maxLengthExceeded"));
       return;
     }
 
-    onChange(next);
-
-    // 값 반영 후 커서를 되돌려 놓는다
-    requestAnimationFrame(() => {
-      textarea.focus();
-      textarea.setSelectionRange(cursor, cursor);
+    // 값을 통째로 바꾸지 않고 해당 구간에만 넣어 Ctrl+Z 실행 취소 기록을 유지한다.
+    // 삽입 시 input 이벤트가 발생해 textarea의 onChange로 값이 반영된다.
+    insertTextareaText(textarea, {
+      start: insertStart,
+      end: insertEnd,
+      text,
+      cursor,
     });
   };
 
