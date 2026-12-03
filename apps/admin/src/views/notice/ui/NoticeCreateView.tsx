@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input, Markdown, Textarea } from "@repo/ui";
@@ -10,6 +10,7 @@ import type { NoticeTeacher } from "@/entities/notice";
 import TeacherTagSelector, {
   MAX_TAGGED_TEACHERS,
 } from "@/features/notice-teacher-tag/ui/TeacherTagSelector";
+import MarkdownToolbar from "@/features/markdown-toolbar/ui/MarkdownToolbar";
 import { GRADES, useGetFilteredProjects } from "@/entities/project";
 import type { Grade } from "@/entities/project";
 
@@ -54,6 +55,7 @@ export default function NoticeCreateView() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [isPreview, setIsPreview] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
 
   const [targetMode, setTargetMode] = useState<TargetMode | null>("ALL");
   const [selectedGrades, setSelectedGrades] = useState<number[]>([]);
@@ -262,17 +264,26 @@ export default function NoticeCreateView() {
                 )}
               </div>
             ) : (
-              <Textarea
-                title="공지 내용을 입력해주세요 (마크다운 문법 지원)"
-                value={content}
-                onChange={(e) =>
-                  setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH))
-                }
-                rows={8}
-                maxLength={MAX_CONTENT_LENGTH}
-                textClassName="text-[13px] leading-relaxed text-gray-700"
-                className="h-[200px]"
-              />
+              <>
+                <MarkdownToolbar
+                  textareaRef={contentRef}
+                  value={content}
+                  onChange={setContent}
+                  maxLength={MAX_CONTENT_LENGTH}
+                />
+                <Textarea
+                  ref={contentRef}
+                  title="공지 내용을 입력해주세요 (마크다운 문법 지원)"
+                  value={content}
+                  onChange={(e) =>
+                    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH))
+                  }
+                  rows={8}
+                  maxLength={MAX_CONTENT_LENGTH}
+                  textClassName="text-[13px] leading-relaxed text-gray-700"
+                  className="h-[200px]"
+                />
+              </>
             )}
           </div>
         </div>
