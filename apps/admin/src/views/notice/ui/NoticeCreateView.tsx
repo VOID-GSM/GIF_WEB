@@ -272,7 +272,6 @@ export default function NoticeCreateView() {
                 <MarkdownToolbar
                   textareaRef={contentRef}
                   value={content}
-                  onChange={setContent}
                   maxLength={MAX_CONTENT_LENGTH}
                 />
                 <Textarea

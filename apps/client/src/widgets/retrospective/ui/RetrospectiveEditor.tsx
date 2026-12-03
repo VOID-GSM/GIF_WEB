@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Markdown } from "@repo/ui";
+import { Markdown, insertTextareaText } from "@repo/ui";
 
 import type { EditorMode } from "../lib/editorMode";
 import EditorModeTabs from "./EditorModeTabs";
@@ -48,29 +48,27 @@ export default function RetrospectiveEditor({
     const end = textarea.selectionEnd;
     const selected = value.slice(start, end);
 
-    let next: string;
-    let cursor: number;
-
+    // 값을 통째로 바꾸지 않고 해당 구간에만 넣어 Ctrl+Z 실행 취소 기록을 유지한다.
+    // 삽입 시 input 이벤트가 발생해 textarea의 onChange로 값이 반영된다.
     if (item.prefix) {
-      // 줄 시작 위치를 찾아 접두어를 붙인다
+      // 줄 시작 위치를 찾아 접두어를 붙인다.
+      // [lineStart, end] 구간을 통째로 바꿔야 Ctrl+Z 시 원래 선택 영역이 다시 선택된다.
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      next = `${value.slice(0, lineStart)}${item.prefix}${value.slice(lineStart)}`;
-      cursor = end + item.prefix.length;
+      insertTextareaText(textarea, {
+        start: lineStart,
+        end,
+        text: `${item.prefix}${value.slice(lineStart, end)}`,
+        cursor: end + item.prefix.length,
+      });
     } else if (item.wrap) {
       const [open, close] = item.wrap;
-      next = `${value.slice(0, start)}${open}${selected}${close}${value.slice(end)}`;
-      cursor = start + open.length + selected.length;
-    } else {
-      return;
+      insertTextareaText(textarea, {
+        start,
+        end,
+        text: `${open}${selected}${close}`,
+        cursor: start + open.length + selected.length,
+      });
     }
-
-    onChange(next);
-
-    // 값 반영 후 커서를 되돌려 놓는다
-    requestAnimationFrame(() => {
-      textarea.focus();
-      textarea.setSelectionRange(cursor, cursor);
-    });
   };
 
   return (
