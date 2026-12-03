@@ -253,7 +253,11 @@ function FormEditor({
 
 export default function FormEditView({ formId }: { formId: number }) {
   const router = useRouter();
-  const { data: formDetail, isLoading, isError } = useGetFormById(formId);
+  const {
+    data: formDetail,
+    isError,
+    isFetchedAfterMount,
+  } = useGetFormById(formId);
 
   // 양식 수정은 아이디어페스티벌 담당(MASTER)만 가능 — 그 외 역할·에러는 목록으로 돌려보낸다.
   const {
@@ -290,7 +294,8 @@ export default function FormEditView({ formId }: { formId: number }) {
     );
   }
 
-  if (isLoading) {
+  // 캐시 데이터로 FormEditor 상태가 초기화되지 않도록 마운트 후 새로 받은 데이터를 기다린다.
+  if (!isFetchedAfterMount && !isError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <p className="text-gray-500">불러오는 중...</p>
