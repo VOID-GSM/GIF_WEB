@@ -9,8 +9,9 @@ import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "GIF",
-  description: "광주소프트웨어마이스터고등학교 아이디어 페스티벌 관리 서비스",
+  title: { default: "GIF Admin", template: "%s | GIF Admin" },
+  description:
+    "광주소프트웨어마이스터고등학교 아이디어 페스티벌 운영·평가 관리 서비스",
 };
 
 export default async function RootLayout({
