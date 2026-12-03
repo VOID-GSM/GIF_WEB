@@ -86,6 +86,7 @@ export {
 } from "./lib/formFieldOptions";
 
 export { stripInvisibleChars } from "./lib/sanitizeText";
+export { insertTextareaText } from "./lib/insertTextareaText";
 
 export type { NavItem } from "./widgets/Navbar/model/type";
 export type { NavbarProps } from "./widgets/Navbar/model/type";
