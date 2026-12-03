@@ -142,6 +142,7 @@ export default function NoticeCreateView() {
   };
 
   const isTeacherOnly = targetMode === "TEACHER";
+  const isTeacherTagged = isAllTeachersTagged || taggedTeachers.length > 0;
 
   // 선생님 태그 입력 — 선생님 전용 공지에서는 "받는 선생님"으로, 그 외에는 "선생님 태그"로 쓴다.
   const teacherTagField = (
@@ -322,6 +323,13 @@ export default function NoticeCreateView() {
                     ?.description
                 }
               </p>
+              {/* 서버가 전체와 없음을 구분하지 못해, 전체에서 선생님을 태그하면 학생은 멘션되지 않는다 */}
+              {targetMode === "ALL" && isTeacherTagged && (
+                <p className="text-[12px] font-medium text-yellow-700">
+                  선생님을 태그하면 디스코드에서는 선생님 역할만 멘션되고,
+                  학생에게는 알림이 가지 않습니다.
+                </p>
+              )}
             </div>
 
             {/* 학년 지정 */}
