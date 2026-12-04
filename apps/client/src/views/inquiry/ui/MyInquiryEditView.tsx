@@ -9,20 +9,14 @@ import {
   Input,
   Textarea,
   Markdown,
-  File as FileIcon,
   Upload,
-  Close,
+  AttachmentCard,
 } from "@repo/ui";
 import { useGetMyInquiryDetail, useUpdateInquiry } from "@/entities/inquiry";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 1000;
-
-const formatFileSize = (bytes: number) => {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-};
 
 interface MyInquiryEditViewProps {
   inquiryId: number;
@@ -234,40 +228,31 @@ export default function MyInquiryEditView({
                     {t("optional")}
                   </span>
                 </label>
-                {/* 기존 첨부파일 안내 (새 파일을 고르지 않은 경우) */}
+                {/* 기존 첨부파일 (새 파일을 고르지 않은 경우) — 교체 전에 무엇이 올라가 있는지 미리보기로 확인한다. */}
                 {!file && data.filePath && (
-                  <p className="text-[12px] text-gray-500">
-                    {t("existingAttachment")}{" "}
-                    <span className="font-medium text-gray-700">
-                      {data.originalFileName ??
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-[12px] text-gray-500">
+                      {t("existingAttachment")}
+                    </p>
+                    <AttachmentCard
+                      filePath={data.filePath}
+                      fileName={
+                        data.originalFileName ??
                         data.filePath.split("/").pop() ??
-                        t("attachment")}
-                    </span>
-                  </p>
+                        t("attachment")
+                      }
+                      fileSize={data.fileSize}
+                    />
+                  </div>
                 )}
                 {file ? (
-                  <div className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 bg-white px-3.5 py-2.5">
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <FileIcon className="h-[18px] w-[15px] shrink-0" />
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-[13px] font-medium text-gray-700">
-                          {file.name}
-                        </span>
-                        <span className="text-[11px] text-gray-500">
-                          {formatFileSize(file.size)}
-                        </span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setFile(null)}
-                      disabled={isPending}
-                      aria-label={t("removeAttachment")}
-                      className="shrink-0 cursor-pointer text-gray-400 transition-colors hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Close width={13} height={13} />
-                    </button>
-                  </div>
+                  <AttachmentCard
+                    file={file}
+                    fileName={file.name}
+                    fileSize={file.size}
+                    onRemove={() => setFile(null)}
+                    disabled={isPending}
+                  />
                 ) : (
                   <label
                     className={`group flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-gray-300 bg-white py-3.5 transition-colors ${
