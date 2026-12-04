@@ -30,6 +30,7 @@ export {
   canAttemptPreview,
 } from "./components/FilePreview/lib";
 export { useFileObjectUrl } from "./components/FilePreview/useFileObjectUrl";
+export { default as AttachmentCard } from "./components/Attachment/AttachmentCard";
 export { default as ProjectLogo } from "./components/ProjectLogo/ProjectLogo";
 export { default as ProjectLinkChip } from "./components/ProjectLink/ProjectLinkChip";
 export { default as SubmittedLinkCard } from "./components/SubmittedLink/SubmittedLinkCard";
