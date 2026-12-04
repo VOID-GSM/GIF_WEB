@@ -3,25 +3,13 @@
 import { ChangeEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import {
-  Input,
-  Textarea,
-  Markdown,
-  File as FileIcon,
-  Upload,
-  Close,
-} from "@repo/ui";
+import { Input, Textarea, Markdown, Upload, AttachmentCard } from "@repo/ui";
 import { usePostInquiry } from "@/entities/inquiry";
 import InquiryTabs from "./InquiryTabs";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 1000;
-
-const formatFileSize = (bytes: number) => {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-};
 
 export default function InquiryView() {
   const router = useRouter();
@@ -184,28 +172,13 @@ export default function InquiryView() {
               </span>
             </label>
             {file ? (
-              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 bg-white px-3.5 py-2.5">
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <FileIcon className="h-[18px] w-[15px] shrink-0" />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-[13px] font-medium text-gray-700">
-                      {file.name}
-                    </span>
-                    <span className="text-[11px] text-gray-500">
-                      {formatFileSize(file.size)}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  disabled={isPending}
-                  aria-label="첨부파일 제거"
-                  className="shrink-0 cursor-pointer text-gray-400 transition-colors hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Close width={13} height={13} />
-                </button>
-              </div>
+              <AttachmentCard
+                file={file}
+                fileName={file.name}
+                fileSize={file.size}
+                onRemove={() => setFile(null)}
+                disabled={isPending}
+              />
             ) : (
               <label
                 className={`group flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-dashed border-gray-300 bg-white py-3.5 transition-colors ${

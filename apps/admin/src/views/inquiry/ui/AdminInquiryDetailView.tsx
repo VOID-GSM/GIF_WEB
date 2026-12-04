@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Chevron, File as FileIcon, Markdown, Textarea } from "@repo/ui";
+import { AttachmentCard, Chevron, Markdown, Textarea } from "@repo/ui";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useGetMyInfo } from "@/entities/mypage";
 import {
@@ -31,11 +31,6 @@ const STATUS_META: Record<
   },
 };
 
-const formatFileSize = (bytes: number) => {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-};
-
 interface AdminInquiryDetailViewProps {
   inquiryId: number;
 }
@@ -48,6 +43,10 @@ export default function AdminInquiryDetailView({
   const { data: myInfo, isLoading: isMyInfoLoading } = useGetMyInfo();
   const { mutate: answer, isPending: isAnswering } = useAnswerInquiry();
   const { mutate: download, isPending: isDownloading } = useDownloadInquiryFile();
+
+  // 원본 파일명이 없으면 경로 마지막(UUID)을 이름으로 쓴다.
+  const attachmentName =
+    data?.originalFileName ?? data?.filePath?.split("/").pop() ?? "첨부파일";
 
   const [answerContent, setAnswerContent] = useState("");
   const [isPreview, setIsPreview] = useState(false);
@@ -144,37 +143,19 @@ export default function AdminInquiryDetailView({
                   <span className="text-[13px] font-medium text-gray-700">
                     첨부파일
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isDownloading || !data.filePath) return;
+                  <AttachmentCard
+                    filePath={data.filePath}
+                    fileName={attachmentName}
+                    fileSize={data.fileSize}
+                    onDownload={() => {
+                      if (!data.filePath) return;
                       download({
                         fileUrl: data.filePath,
-                        fileName:
-                          data.originalFileName ??
-                          data.filePath.split("/").pop() ??
-                          "첨부파일",
+                        fileName: attachmentName,
                       });
                     }}
-                    disabled={isDownloading}
-                    className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-yellow-600 hover:bg-yellow-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <FileIcon className="h-[18px] w-[15px] shrink-0" />
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-[13px] font-medium text-gray-700">
-                          {data.originalFileName ??
-                            data.filePath.split("/").pop() ??
-                            "첨부파일"}
-                        </span>
-                        {typeof data.fileSize === "number" && (
-                          <span className="text-[11px] text-gray-500">
-                            {formatFileSize(data.fileSize)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                    isDownloading={isDownloading}
+                  />
                 </div>
               )}
 
