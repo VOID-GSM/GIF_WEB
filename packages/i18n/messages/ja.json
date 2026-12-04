@@ -71,7 +71,12 @@
     "error": "プレビューを読み込めませんでした。ダウンロードして確認してください。",
     "loading": "プレビューを読み込み中",
     "openOriginal": "{fileName} を元のサイズで表示",
-    "title": "{fileName} のプレビュー"
+    "title": "{fileName} のプレビュー",
+    "expand": "{fileName} を拡大表示",
+    "close": "閉じる",
+    "remove": "{fileName} の添付を削除",
+    "download": "ダウンロード",
+    "downloading": "ダウンロード中..."
   },
   "signin": {
     "title": "ログイン",
