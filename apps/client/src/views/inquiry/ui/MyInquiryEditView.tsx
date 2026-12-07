@@ -12,6 +12,7 @@ import {
   Upload,
   AttachmentCard,
 } from "@repo/ui";
+import { useDownloadFile } from "@/entities/form-submissions/hooks/useDownloadFile";
 import { useGetMyInquiryDetail, useUpdateInquiry } from "@/entities/inquiry";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -30,6 +31,13 @@ export default function MyInquiryEditView({
   const { data, isPending: isLoading, isError } =
     useGetMyInquiryDetail(inquiryId);
   const { mutate, isPending } = useUpdateInquiry();
+  const { mutate: download, isPending: isDownloading } = useDownloadFile();
+
+  // 원본 파일명이 없으면 경로 마지막(UUID)을 이름으로 쓴다.
+  const existingAttachmentName =
+    data?.originalFileName ??
+    data?.filePath?.split("/").pop() ??
+    t("attachment");
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -236,12 +244,17 @@ export default function MyInquiryEditView({
                     </p>
                     <AttachmentCard
                       filePath={data.filePath}
-                      fileName={
-                        data.originalFileName ??
-                        data.filePath.split("/").pop() ??
-                        t("attachment")
-                      }
+                      fileName={existingAttachmentName}
                       fileSize={data.fileSize}
+                      // 미리보기를 못 불러왔을 때도 원본을 확인할 수 있게 내려받기를 둔다.
+                      onDownload={() => {
+                        if (!data.filePath) return;
+                        download({
+                          fileUrl: data.filePath,
+                          fileName: existingAttachmentName,
+                        });
+                      }}
+                      isDownloading={isDownloading}
                     />
                   </div>
                 )}
