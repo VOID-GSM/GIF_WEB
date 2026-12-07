@@ -10,12 +10,18 @@ import type { FormSummary } from "../model/types";
 export const FORM_TABLE_GRID =
   "grid grid-cols-[1fr_130px_84px_96px_100px_88px] gap-4 items-center min-w-[740px]";
 
+// 학생회 — 마지막에 제출 현황 컬럼이 하나 더 붙는다
+export const FORM_TABLE_GRID_COUNCIL =
+  "grid grid-cols-[1fr_130px_84px_96px_100px_88px_96px] gap-4 items-center min-w-[852px]";
+
 interface FormCardProps {
   form: FormSummary;
   /** 우리 팀에서 이 양식을 제출한 팀원 이름 (미제출이면 undefined) */
   submitterName?: string;
   onSubmit: (id: number) => void;
   onEdit: (id: number) => void;
+  /** 학생회만 전달 — 전체 팀 제출 현황으로 이동 */
+  onViewSubmissions?: (id: number) => void;
 }
 
 export default function FormCard({
@@ -23,6 +29,7 @@ export default function FormCard({
   submitterName,
   onSubmit,
   onEdit,
+  onViewSubmissions,
 }: FormCardProps) {
   const t = useTranslations("form.card");
   const { id, title, deadline, submitted } = form;
@@ -31,7 +38,7 @@ export default function FormCard({
   const editLocked = submitted && isDeadlinePassed(deadline);
 
   return (
-    <div className={`${FORM_TABLE_GRID} border-b border-gray-100 bg-white px-4 py-4 transition-colors hover:bg-yellow-50`}>
+    <div className={`${onViewSubmissions ? FORM_TABLE_GRID_COUNCIL : FORM_TABLE_GRID} border-b border-gray-100 bg-white px-4 py-4 transition-colors hover:bg-yellow-50`}>
       {/* 제목 */}
       <span className="min-w-0 truncate text-base font-medium text-gray-900 sm:text-lg">
         {title}
@@ -77,6 +84,19 @@ export default function FormCard({
           {editLocked ? t("view") : submitted ? t("edit") : t("write")}
         </button>
       </div>
+
+      {/* 제출 현황 (학생회 전용) */}
+      {onViewSubmissions && (
+        <div className="flex justify-start">
+          <button
+            type="button"
+            onClick={() => onViewSubmissions(id)}
+            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600/50"
+          >
+            {t("submissions")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
