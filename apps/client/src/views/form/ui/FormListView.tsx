@@ -3,9 +3,15 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
-import { FormCard, FORM_TABLE_GRID, useGetFormList } from "@/entities/form";
+import {
+  FormCard,
+  FORM_TABLE_GRID,
+  FORM_TABLE_GRID_COUNCIL,
+  useGetFormList,
+} from "@/entities/form";
 import { useGetMyProject } from "@/entities/project";
 import { useGetFormSubmitters } from "@/entities/form-submissions";
+import { useGetCurrentUser } from "@/entities/user";
 
 export default function FormListView() {
   const t = useTranslations("form.list");
@@ -33,6 +39,12 @@ export default function FormListView() {
 
   const handleSubmit = (id: number) => router.push(`/form/${id}/submit`);
   const handleEdit = (id: number) => router.push(`/form/${id}/edit`);
+
+  // 학생회는 양식별 전체 팀 제출 현황을 볼 수 있다
+  const { data: me } = useGetCurrentUser();
+  const isStudentCouncil = me?.studentCouncil === true;
+  const handleViewSubmissions = (id: number) =>
+    router.push(`/form/${id}/submissions`);
 
   const isLoading = isProjectsLoading || (!!projectId && isFormsLoading);
   const isError = isProjectsError || isFormsError;
@@ -69,7 +81,7 @@ export default function FormListView() {
           <div className="overflow-x-auto rounded-xl bg-white shadow [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {/* 헤더 행 — 각 컬럼이 무엇인지 명시 */}
             <div
-              className={`${FORM_TABLE_GRID} border-b border-orange-400 bg-orange-50 px-4 py-2.5`}
+              className={`${isStudentCouncil ? FORM_TABLE_GRID_COUNCIL : FORM_TABLE_GRID} border-b border-orange-400 bg-orange-50 px-4 py-2.5`}
             >
               <span className="text-sm font-semibold text-gray-700">{t("title")}</span>
               <span className="text-sm font-semibold text-gray-700">{t("deadlineDate")}</span>
@@ -77,6 +89,9 @@ export default function FormListView() {
               <span className="text-sm font-semibold text-gray-700">{t("submitted")}</span>
               <span className="text-sm font-semibold text-gray-700">{t("submitter")}</span>
               <span className="text-sm font-semibold text-gray-700">{t("action")}</span>
+              {isStudentCouncil && (
+                <span className="text-sm font-semibold text-gray-700">{t("submissions")}</span>
+              )}
             </div>
 
             {forms.map((form) => (
@@ -86,6 +101,9 @@ export default function FormListView() {
                 submitterName={getSubmitterName(form.id)}
                 onSubmit={handleSubmit}
                 onEdit={handleEdit}
+                onViewSubmissions={
+                  isStudentCouncil ? handleViewSubmissions : undefined
+                }
               />
             ))}
           </div>

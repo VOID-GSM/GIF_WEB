@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Chevron } from "@repo/ui";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useGetAdminInquiries } from "@/entities/inquiry";
 import type { InquiryStatus } from "@/entities/inquiry";
-import { useGetMyInfo } from "@/entities/mypage";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+import { canManageInquiry, useGetMyInfo } from "@/entities/mypage";
+import InquiryTabs from "./InquiryTabs";
 
 const PAGE_SIZE = 10;
 
@@ -49,7 +48,7 @@ export default function AdminInquiryListView() {
 
   // 문의 관리 페이지는 답변 권한 계정만 접근할 수 있다. 그 외 계정은 홈으로 돌려보낸다.
   const { data: myInfo, isLoading: isMyInfoLoading } = useGetMyInfo();
-  const isPermitted = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const isPermitted = canManageInquiry(myInfo);
 
   useEffect(() => {
     if (!isMyInfoLoading && !isPermitted) router.replace("/");
@@ -66,18 +65,8 @@ export default function AdminInquiryListView() {
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-[600px]">
-        {/* 상단 이동 */}
-        <button
-          type="button"
-          onClick={() => router.push("/")}
-          className="group -ml-1 flex items-center gap-1 text-[13px] font-medium text-gray-400 transition-colors hover:text-gray-600"
-        >
-          <Chevron
-            direction="left"
-            className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
-          />
-          메인
-        </button>
+        {/* 문의하기 · 내 문의 내역 · 문의 관리 탭 (사이드바의 "문의" 메뉴 하나로 통합) */}
+        <InquiryTabs />
 
         {/* 헤더 */}
         <div className="mt-2.5 border-b border-gray-200 pb-4">

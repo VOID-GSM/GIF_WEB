@@ -1,4 +1,7 @@
 {
+  "metadata": {
+    "description": "광주소프트웨어마이스터고등학교 아이디어 페스티벌 팀 프로젝트 관리 및 자료 제출 서비스"
+  },
   "assessment": {
     "toast": {
       "startError": "검사를 시작하지 못했어요. 잠시 후 다시 시도해주세요."
@@ -686,7 +689,8 @@
       "notSubmitted": "미제출",
       "view": "보기",
       "edit": "수정",
-      "write": "작성"
+      "write": "작성",
+      "submissions": "제출 현황"
     },
     "calendar": {
       "month": "{month}월",
@@ -727,7 +731,8 @@
       "deadlineTime": "마감 시간",
       "submitted": "제출 여부",
       "submitter": "제출자",
-      "action": "작업"
+      "action": "작업",
+      "submissions": "제출 현황"
     },
     "submission": {
       "required": "필수 항목입니다.",
@@ -778,6 +783,48 @@
       "method": "제출 방식",
       "tabFile": "파일 업로드",
       "tabLink": "링크 제출"
+    },
+    "councilSubmissions": {
+      "back": "← 뒤로",
+      "deadline": "마감 {date}",
+      "loading": "불러오는 중...",
+      "forbidden": "학생회만 볼 수 있는 페이지입니다.",
+      "loadError": "제출 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "reloginRequired": "학생회 권한이 아직 반영되지 않았습니다. 로그아웃 후 다시 로그인해 주세요.",
+      "empty": "아직 제출한 팀이 없습니다.",
+      "team": "팀명",
+      "submitter": "제출자",
+      "submittedAt": "제출 일시",
+      "compliance": "마감 준수",
+      "change": "변경",
+      "ownTeam": "우리 팀",
+      "ownTeamLocked": "자기 팀 제출의 마감 준수 여부는 변경할 수 없습니다.",
+      "met": "준수",
+      "notMet": "미준수",
+      "toMet": "준수로 변경",
+      "toNotMet": "미준수로 변경",
+      "changing": "변경 중...",
+      "noAnswers": "제출된 답변이 없습니다.",
+      "answer": {
+        "noFile": "파일 없음",
+        "downloading": "내려받는 중...",
+        "empty": "답변 없음"
+      },
+      "toast": {
+        "changedToMet": "마감 준수로 변경했습니다.",
+        "changedToNotMet": "마감 미준수로 변경했습니다.",
+        "forbidden": "자기 팀 제출의 마감 준수 여부는 변경할 수 없습니다.",
+        "changeError": "마감 준수 여부 변경에 실패했습니다."
+      },
+      "confirm": {
+        "title": "마감 준수 여부 변경",
+        "message": "<strong>{team}</strong> 팀의 제출을 <strong>{status}</strong>(으)로 변경할까요?",
+        "met": "준수",
+        "notMet": "미준수",
+        "cancel": "취소",
+        "confirm": "변경",
+        "changing": "변경 중..."
+      }
     }
   },
   "notice": {
