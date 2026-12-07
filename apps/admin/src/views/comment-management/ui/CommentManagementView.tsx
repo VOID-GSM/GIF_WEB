@@ -11,9 +11,10 @@ import {
   useUnhideComment,
   type AdminComment,
 } from "@/entities/comment";
-import { useGetMyInfo } from "@/entities/mypage";
+import { canManageComments, useGetMyInfo } from "@/entities/mypage";
 import { useGetProjectStats } from "@/entities/project-stats";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+
+import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
 
 import CommentRow from "./CommentRow";
 import DeleteCommentConfirmModal from "./DeleteCommentConfirmModal";
@@ -31,8 +32,7 @@ export default function CommentManagementView() {
     refetch: refetchMyInfo,
   } = useGetMyInfo();
   // 댓글 관리는 VOID 권한 계정(또는 운영 계정)만 사용한다.
-  const isVoid =
-    myInfo?.adminRole === "VOID" || myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const isVoid = canManageComments(myInfo);
 
   const [projectId, setProjectId] = useState<number | undefined>();
   const [author, setAuthor] = useState<{ userId: number; name: string }>();
@@ -133,7 +133,8 @@ export default function CommentManagementView() {
 
   return (
     <div className="flex h-dvh w-full justify-center bg-background">
-      <div className="flex h-full w-full max-w-[720px] flex-col px-4 py-8">
+      <div className="flex h-full w-full max-w-4xl flex-col px-4 py-8">
+        <StatsTabs />
         <div className="shrink-0 border-b border-gray-200 pb-4">
           <h1 className="text-[19px] font-semibold tracking-[-0.3px] text-gray-900">
             댓글 관리
