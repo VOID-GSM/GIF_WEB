@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useGetFormList, formatDeadline } from "@/entities/form";
@@ -60,8 +61,8 @@ export default function DeadlineCountdownCard() {
     return () => clearInterval(timer);
   }, [hasActiveCountdown]);
 
-  return (
-    <section className="w-full rounded-xl bg-yellow-100 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
+  const content = (
+    <>
       <span className="text-[13px] font-medium text-gray-500">
         제출 마감까지
       </span>
@@ -82,6 +83,23 @@ export default function DeadlineCountdownCard() {
           </p>
         </>
       )}
-    </section>
+    </>
+  );
+
+  const cardClassName =
+    "block w-full rounded-xl bg-yellow-100 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]";
+
+  // 로딩 중이거나 예정된 양식이 없으면 이동할 곳이 없으므로 클릭할 수 없는 카드로 둔다.
+  if (isLoading || !nextForm) {
+    return <section className={cardClassName}>{content}</section>;
+  }
+
+  return (
+    <Link
+      href={`/form/submissions/${nextForm.id}`}
+      className={`${cardClassName} cursor-pointer transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg`}
+    >
+      {content}
+    </Link>
   );
 }
