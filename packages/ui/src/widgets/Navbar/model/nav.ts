@@ -9,9 +9,8 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { labelKey: "score", path: "/score" },
   { labelKey: "stats", path: "/stats" },
   { labelKey: "teachers", path: "/teachers" },
-  { labelKey: "comments", path: "/comments" },
+  // 댓글 관리는 통계(/stats/comments) 탭으로, 문의 관리는 문의(/inquiry/admin) 탭으로 옮겼다.
   { labelKey: "inquiry", path: "/inquiry" },
-  { labelKey: "inquiryAdmin", path: "/inquiry/admin" },
 ];
 
 export const CLIENT_NAV_ITEMS: NavItem[] = [
