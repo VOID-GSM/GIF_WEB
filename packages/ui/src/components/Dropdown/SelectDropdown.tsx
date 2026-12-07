@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useTranslations } from "next-intl";
 
 import Chevron from "../../svg/Chevron";
 
@@ -45,12 +46,13 @@ export default function SelectDropdown<T extends string | number>({
   onChange,
   ariaLabel,
   allLabel,
-  placeholder = "선택",
+  placeholder,
   searchable = false,
-  searchPlaceholder = "검색",
+  searchPlaceholder,
   className = "",
   menuClassName = "",
 }: SelectDropdownProps<T>) {
+  const t = useTranslations("selectDropdown");
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -75,7 +77,7 @@ export default function SelectDropdown<T extends string | number>({
   }, [options, query, allLabel]);
 
   const selected = options.find((o) => o.value === value);
-  const triggerLabel = selected?.label ?? allLabel ?? placeholder;
+  const triggerLabel = selected?.label ?? allLabel ?? placeholder ?? t("placeholder");
 
   const close = (restoreFocus = true) => {
     setIsOpen(false);
@@ -232,8 +234,8 @@ export default function SelectDropdown<T extends string | number>({
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder={searchPlaceholder}
-                aria-label={`${ariaLabel} 검색`}
+                placeholder={searchPlaceholder ?? t("searchPlaceholder")}
+                aria-label={t("searchLabel", { label: ariaLabel })}
                 role="combobox"
                 aria-expanded
                 aria-controls={listboxId}
@@ -298,7 +300,7 @@ export default function SelectDropdown<T extends string | number>({
           </ul>
           {items.length === 0 && (
             <p className="px-2.5 pb-3 pt-2 text-center text-[12px] text-gray-400">
-              검색 결과가 없습니다.
+              {t("empty")}
             </p>
           )}
         </div>
