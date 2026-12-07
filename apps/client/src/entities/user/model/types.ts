@@ -15,6 +15,8 @@ export interface CurrentUserResponse {
   githubUsername: string | null;
   githubAvatarUrl: string | null;
   coinBalance: number;
+  /** 학생회 여부 (학생이 아니면 항상 false). 서버 배포 전 응답에는 없을 수 있다 */
+  studentCouncil?: boolean;
 }
 
 // POST /api/users/me/github/sync 응답. 내 정보 필드가 그대로 펼쳐지고 이번 동기화로 얻은 코인이 더해진다.
