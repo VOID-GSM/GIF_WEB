@@ -4,14 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AttachmentCard, Chevron, Markdown, Textarea } from "@repo/ui";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
-import { useGetMyInfo } from "@/entities/mypage";
+import { canManageInquiry, useGetMyInfo } from "@/entities/mypage";
 import {
   useAnswerInquiry,
   useDownloadInquiryFile,
   useGetAdminInquiryDetail,
 } from "@/entities/inquiry";
 import type { InquiryStatus } from "@/entities/inquiry";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
 const MAX_ANSWER_LENGTH = 2000;
 
@@ -58,7 +57,7 @@ export default function AdminInquiryDetailView({
     setIsPreview(false);
   }
 
-  const canAnswer = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const canAnswer = canManageInquiry(myInfo);
 
   // 문의 관리 페이지는 답변 권한 계정만 접근할 수 있다. 그 외 계정은 홈으로 돌려보낸다.
   useEffect(() => {

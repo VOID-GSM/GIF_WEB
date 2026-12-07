@@ -10,9 +10,7 @@
     "score": "점수",
     "stats": "통계",
     "teachers": "선생님 관리",
-    "comments": "댓글 관리",
     "inquiry": "문의",
-    "inquiryAdmin": "문의 관리",
     "retrospective": "회고록",
     "assessment": "역량검사",
     "thyn": "띤 꾸미기",
@@ -66,6 +64,12 @@
     "text": "줄 글",
     "calendar": "캘린더",
     "placeholder": "스타일을 선택하세요"
+  },
+  "selectDropdown": {
+    "placeholder": "선택",
+    "searchPlaceholder": "검색",
+    "searchLabel": "{label} 검색",
+    "empty": "검색 결과가 없습니다."
   },
   "filePreview": {
     "error": "미리보기를 불러오지 못했어요. 내려받아서 확인해주세요.",

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useGetFormList, formatDeadline } from "@/entities/form";
@@ -43,9 +44,13 @@ export default function DeadlineCountdownCard() {
 
   const todayStr = new Date(now).toLocaleDateString("sv-SE");
   // deadline이 문자열이 아닌 값(null 등)으로 오면 문자열 비교·localeCompare가 깨지므로 제외한다.
+  // 미공지 양식은 학생이 아직 제출할 수 없고 일반 선생님 목록에도 보이지 않으므로 제외한다.
   const nextForm = (forms ?? [])
     .filter(
-      (form) => typeof form.deadline === "string" && form.deadline >= todayStr,
+      (form) =>
+        form.announced &&
+        typeof form.deadline === "string" &&
+        form.deadline >= todayStr,
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
 
@@ -60,8 +65,8 @@ export default function DeadlineCountdownCard() {
     return () => clearInterval(timer);
   }, [hasActiveCountdown]);
 
-  return (
-    <section className="w-full rounded-xl bg-yellow-100 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
+  const content = (
+    <>
       <span className="text-[13px] font-medium text-gray-500">
         제출 마감까지
       </span>
@@ -82,6 +87,23 @@ export default function DeadlineCountdownCard() {
           </p>
         </>
       )}
-    </section>
+    </>
+  );
+
+  const cardClassName =
+    "block w-full rounded-xl bg-yellow-100 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]";
+
+  // 로딩 중이거나 예정된 양식이 없으면 이동할 곳이 없으므로 클릭할 수 없는 카드로 둔다.
+  if (isLoading || !nextForm) {
+    return <section className={cardClassName}>{content}</section>;
+  }
+
+  return (
+    <Link
+      href={`/form/submissions/${nextForm.id}`}
+      className={`${cardClassName} cursor-pointer transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600`}
+    >
+      {content}
+    </Link>
   );
 }

@@ -1,4 +1,7 @@
 {
+  "metadata": {
+    "description": "光州ソフトウェアマイスター高等学校アイデアフェスティバルのチームプロジェクト管理・資料提出サービス"
+  },
   "assessment": {
     "toast": {
       "startError": "検査を開始できませんでした。しばらくしてからもう一度お試しください。"
@@ -685,7 +688,8 @@
       "notSubmitted": "未提出",
       "view": "見る",
       "edit": "編集",
-      "write": "作成"
+      "write": "作成",
+      "submissions": "提出状況"
     },
     "calendar": {
       "month": "{month}月",
@@ -726,7 +730,8 @@
       "deadlineTime": "締切時間",
       "submitted": "提出状況",
       "submitter": "提出者",
-      "action": "操作"
+      "action": "操作",
+      "submissions": "提出状況"
     },
     "submission": {
       "required": "必須項目です。",
@@ -777,6 +782,48 @@
       "method": "提出方法",
       "tabFile": "ファイルアップロード",
       "tabLink": "リンク提出"
+    },
+    "councilSubmissions": {
+      "back": "← 戻る",
+      "deadline": "締切 {date}",
+      "loading": "読み込み中...",
+      "forbidden": "生徒会のみ閲覧できるページです。",
+      "loadError": "提出一覧を読み込めませんでした。しばらくしてから再度お試しください。",
+      "reloginRequired": "生徒会の権限がまだ反映されていません。ログアウトしてから再度ログインしてください。",
+      "empty": "まだ提出したチームはありません。",
+      "team": "チーム名",
+      "submitter": "提出者",
+      "submittedAt": "提出日時",
+      "compliance": "締切遵守",
+      "change": "変更",
+      "ownTeam": "自チーム",
+      "ownTeamLocked": "自チームの提出の締切遵守は変更できません。",
+      "met": "遵守",
+      "notMet": "未遵守",
+      "toMet": "遵守に変更",
+      "toNotMet": "未遵守に変更",
+      "changing": "変更中...",
+      "noAnswers": "提出された回答はありません。",
+      "answer": {
+        "noFile": "ファイルなし",
+        "downloading": "ダウンロード中...",
+        "empty": "回答なし"
+      },
+      "toast": {
+        "changedToMet": "締切遵守に変更しました。",
+        "changedToNotMet": "締切未遵守に変更しました。",
+        "forbidden": "自チームの提出の締切遵守は変更できません。",
+        "changeError": "締切遵守の変更に失敗しました。"
+      },
+      "confirm": {
+        "title": "締切遵守の変更",
+        "message": "<strong>{team}</strong> チームの提出を <strong>{status}</strong> に変更しますか？",
+        "met": "遵守",
+        "notMet": "未遵守",
+        "cancel": "キャンセル",
+        "confirm": "変更",
+        "changing": "変更中..."
+      }
     }
   },
   "notice": {

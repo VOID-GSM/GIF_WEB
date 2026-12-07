@@ -6,6 +6,13 @@ import Script from "next/script";
 import { ThemeScript } from "@repo/ui";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { default: "GIF Admin", template: "%s | GIF Admin" },
+  description:
+    "광주소프트웨어마이스터고등학교 아이디어 페스티벌 운영·평가 관리 서비스",
+};
 
 export default async function RootLayout({
   children,
