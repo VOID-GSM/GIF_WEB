@@ -64,6 +64,8 @@ export default function SelectDropdown<T extends string | number>({
   const listboxId = useId();
   // 마우스 hover로 activeIndex가 바뀔 때는 스크롤하지 않고, 키보드 이동·열기 때만 스크롤한다.
   const shouldScrollRef = useRef(false);
+  // 열린 상태에서 Space로 선택한 뒤 keyup의 click이 목록을 다시 여는 것을 막는다.
+  const spaceHandledRef = useRef(false);
 
   const items = useMemo<Item<T>[]>(() => {
     const keyword = query.trim().toLowerCase();
@@ -129,7 +131,8 @@ export default function SelectDropdown<T extends string | number>({
 
   const handleKeyDown = (e: KeyboardEvent) => {
     if (!isOpen) {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+      // Enter/Space는 버튼 기본 동작(click)으로 열리게 두고, 방향키만 직접 처리한다.
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         open();
       }
@@ -167,6 +170,7 @@ export default function SelectDropdown<T extends string | number>({
         // 검색창에서는 공백 입력을 허용한다.
         if (!searchable) {
           e.preventDefault();
+          spaceHandledRef.current = true;
           const item = items[activeIndex];
           if (item) select(item);
         }
@@ -199,6 +203,13 @@ export default function SelectDropdown<T extends string | number>({
         aria-activedescendant={searchable ? undefined : activeId}
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={handleKeyDown}
+        onKeyUp={(e) => {
+          // Space 선택은 keydown에서 끝났으므로 keyup의 버튼 click을 막는다.
+          if (e.key === " " && spaceHandledRef.current) {
+            e.preventDefault();
+            spaceHandledRef.current = false;
+          }
+        }}
         className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border bg-white px-3 text-left text-[13px] outline-none transition-colors dark:text-gray-200 ${
           isOpen
             ? "border-yellow-600"
