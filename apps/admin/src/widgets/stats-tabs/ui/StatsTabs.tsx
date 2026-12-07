@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useGetMyInfo } from "@/entities/mypage";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+import { canManageComments, useGetMyInfo } from "@/entities/mypage";
+
+const TAB_BAR_CLASS = "mb-2.5 flex shrink-0 items-center gap-1 border-b border-gray-200";
+const TAB_CLASS = "relative px-3 py-2.5 text-[14px] font-medium transition-colors";
 
 const TABS = [
   { label: "프로젝트 통계", href: "/stats" },
@@ -15,14 +17,22 @@ const TABS = [
 // 그 외 계정에게는 탭 자체를 보여주지 않는다.
 export default function StatsTabs() {
   const pathname = usePathname();
-  const { data: myInfo } = useGetMyInfo();
-  const canManageComments =
-    myInfo?.adminRole === "VOID" || myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const { data: myInfo, isLoading } = useGetMyInfo();
 
-  if (!canManageComments) return null;
+  // 권한을 확인하는 동안에는 탭 바와 같은 높이의 빈 자리를 둬서,
+  // 응답이 온 뒤 탭이 생기면서 아래 내용이 밀리지 않게 한다.
+  if (isLoading) {
+    return (
+      <div className={`${TAB_BAR_CLASS} invisible`} aria-hidden>
+        <span className={TAB_CLASS}>{TABS[0].label}</span>
+      </div>
+    );
+  }
+
+  if (!canManageComments(myInfo)) return null;
 
   return (
-    <div className="mb-2.5 flex shrink-0 items-center gap-1 border-b border-gray-200">
+    <div className={TAB_BAR_CLASS}>
       {TABS.map((tab) => {
         const isActive =
           tab.href === "/stats" ? pathname === "/stats" : pathname.startsWith(tab.href);
@@ -31,7 +41,7 @@ export default function StatsTabs() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`relative px-3 py-2.5 text-[14px] font-medium transition-colors ${
+            className={`${TAB_CLASS} ${
               isActive ? "text-gray-900" : "text-gray-400 hover:text-gray-600"
             }`}
           >
