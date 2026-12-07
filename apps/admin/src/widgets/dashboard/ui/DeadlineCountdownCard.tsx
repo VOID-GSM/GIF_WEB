@@ -101,7 +101,7 @@ export default function DeadlineCountdownCard() {
   return (
     <Link
       href={`/form/submissions/${nextForm.id}`}
-      className={`${cardClassName} cursor-pointer transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg`}
+      className={`${cardClassName} cursor-pointer transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600`}
     >
       {content}
     </Link>
