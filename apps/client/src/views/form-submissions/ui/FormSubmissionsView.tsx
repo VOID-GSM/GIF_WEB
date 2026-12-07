@@ -58,7 +58,8 @@ export default function FormSubmissionsView({ formId }: Props) {
       <div className="flex w-full max-w-[848px] flex-col gap-5 px-2 py-6 sm:px-6">
         <button
           type="button"
-          onClick={() => router.back()}
+          // 진입 경로가 양식 목록뿐이고, 새 탭으로 열면 이전 기록이 없어 back()이 동작하지 않는다
+          onClick={() => router.push("/form")}
           className="w-fit cursor-pointer text-base font-semibold text-gray-700 hover:text-gray-900"
         >
           {t("back")}
