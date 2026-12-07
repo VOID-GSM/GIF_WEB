@@ -44,9 +44,13 @@ export default function DeadlineCountdownCard() {
 
   const todayStr = new Date(now).toLocaleDateString("sv-SE");
   // deadline이 문자열이 아닌 값(null 등)으로 오면 문자열 비교·localeCompare가 깨지므로 제외한다.
+  // 미공지 양식은 학생이 아직 제출할 수 없고 일반 선생님 목록에도 보이지 않으므로 제외한다.
   const nextForm = (forms ?? [])
     .filter(
-      (form) => typeof form.deadline === "string" && form.deadline >= todayStr,
+      (form) =>
+        form.announced &&
+        typeof form.deadline === "string" &&
+        form.deadline >= todayStr,
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
 
