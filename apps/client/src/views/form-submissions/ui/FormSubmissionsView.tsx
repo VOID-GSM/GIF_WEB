@@ -114,30 +114,36 @@ export default function FormSubmissionsView({ formId }: Props) {
               return (
                 <div key={submission.submitId} className="border-b border-gray-100">
                   <div
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={isExpanded}
-                    onClick={() =>
-                      setExpandedSubmitId(isExpanded ? null : submission.submitId)
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
+                    className={`${SUBMISSION_TABLE_GRID} px-4 py-4 transition-colors hover:bg-yellow-50`}
+                  >
+                    {/* 답변 펼치기는 팀명 버튼에서만 처리한다 — 행 전체를 버튼으로 만들면
+                        안쪽 변경 버튼과 인터랙티브 요소가 중첩되고 키보드 입력이 가로채진다 */}
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={`submission-answers-${submission.submitId}`}
+                      onClick={() =>
                         setExpandedSubmitId(
                           isExpanded ? null : submission.submitId,
-                        );
+                        )
                       }
-                    }}
-                    className={`${SUBMISSION_TABLE_GRID} cursor-pointer px-4 py-4 transition-colors hover:bg-yellow-50`}
-                  >
-                    <span className="min-w-0 truncate text-base font-medium text-gray-900">
-                      {submission.teamName}
+                      className="flex min-w-0 cursor-pointer items-center gap-2 text-left text-base font-medium text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600/50"
+                    >
+                      <span
+                        aria-hidden
+                        className={`shrink-0 text-xs text-gray-400 transition-transform ${
+                          isExpanded ? "rotate-90" : ""
+                        }`}
+                      >
+                        ▶
+                      </span>
+                      <span className="truncate">{submission.teamName}</span>
                       {isOwnTeam && (
-                        <span className="ml-2 text-xs font-medium text-orange-500">
+                        <span className="shrink-0 text-xs font-medium text-orange-500">
                           {t("ownTeam")}
                         </span>
                       )}
-                    </span>
+                    </button>
                     <span className="min-w-0 truncate text-sm text-gray-700">
                       {submission.submittedByName ?? "—"}
                     </span>
@@ -161,8 +167,7 @@ export default function FormSubmissionsView({ formId }: Props) {
                         type="button"
                         disabled={isOwnTeam || isChanging}
                         title={isOwnTeam ? t("ownTeamLocked") : undefined}
-                        onClick={(e) => {
-                          e.stopPropagation();
+                        onClick={() => {
                           updateCompliance({
                             submitId: submission.submitId,
                             deadlineComplied: !submission.deadlineComplied,
@@ -180,7 +185,10 @@ export default function FormSubmissionsView({ formId }: Props) {
                   </div>
 
                   {isExpanded && (
-                    <div className="flex flex-col gap-4 bg-gray-50 px-4 py-4 sm:px-6">
+                    <div
+                      id={`submission-answers-${submission.submitId}`}
+                      className="flex flex-col gap-4 bg-gray-50 px-4 py-4 sm:px-6"
+                    >
                       {submission.answers.length === 0 ? (
                         <span className="text-sm text-gray-400">
                           {t("noAnswers")}
