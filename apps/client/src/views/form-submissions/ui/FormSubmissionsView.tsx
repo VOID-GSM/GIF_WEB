@@ -1,0 +1,199 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+
+import {
+  formatDeadlineDate,
+  formatDeadlineTime,
+  formatTimestamp,
+} from "@/entities/form";
+import {
+  SubmissionAnswer,
+  useGetFormDetail,
+  useGetFormSubmissions,
+  useUpdateDeadlineCompliance,
+} from "@/entities/form-submissions";
+import { useGetCurrentUser } from "@/entities/user";
+
+// 컬럼: 팀명 / 제출자 / 제출 일시 / 마감 준수 / 변경
+const SUBMISSION_TABLE_GRID =
+  "grid grid-cols-[1fr_100px_150px_96px_112px] gap-4 items-center min-w-[620px]";
+
+type Props = { formId: number };
+
+// 학생회 전용 — 양식별 전체 팀 제출 목록과 마감 준수 여부 변경
+export default function FormSubmissionsView({ formId }: Props) {
+  const t = useTranslations("form.councilSubmissions");
+  const router = useRouter();
+  const [expandedSubmitId, setExpandedSubmitId] = useState<number | null>(
+    null,
+  );
+
+  const { data: me, isLoading: meLoading } = useGetCurrentUser();
+  const isStudentCouncil = me?.studentCouncil === true;
+  const myProjectId = me?.projectId ?? null;
+
+  const { data: form } = useGetFormDetail(formId);
+  const {
+    data: submissions,
+    isLoading: submissionsLoading,
+    isError,
+  } = useGetFormSubmissions(formId, { enabled: isStudentCouncil });
+  const { mutate: updateCompliance, isPending, variables } =
+    useUpdateDeadlineCompliance(formId);
+
+  const sorted = [...(submissions ?? [])].sort((a, b) =>
+    a.teamName.localeCompare(b.teamName),
+  );
+  const deadlineTime = form ? formatDeadlineTime(form.deadline) : "";
+
+  const renderMessage = (message: string) => (
+    <p className="py-20 text-center text-gray-500">{message}</p>
+  );
+
+  return (
+    <div className="flex min-h-dvh flex-col items-center bg-background px-4 pt-[60px] sm:pt-[100px]">
+      <div className="flex w-full max-w-[848px] flex-col gap-5 px-2 py-6 sm:px-6">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="w-fit cursor-pointer text-base font-semibold text-gray-700 hover:text-gray-900"
+        >
+          {t("back")}
+        </button>
+
+        {form && (
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl">
+              {form.title}
+            </h1>
+            <span className="text-sm text-gray-500">
+              {t("deadline", { date: formatDeadlineDate(form.deadline) })}
+              {deadlineTime && ` ${deadlineTime}`}
+            </span>
+          </div>
+        )}
+
+        {meLoading || (isStudentCouncil && submissionsLoading) ? (
+          renderMessage(t("loading"))
+        ) : !isStudentCouncil ? (
+          renderMessage(t("forbidden"))
+        ) : isError ? (
+          renderMessage(t("loadError"))
+        ) : sorted.length === 0 ? (
+          renderMessage(t("empty"))
+        ) : (
+          <div className="overflow-x-auto rounded-xl bg-white shadow [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              className={`${SUBMISSION_TABLE_GRID} border-b border-orange-400 bg-orange-50 px-4 py-2.5`}
+            >
+              <span className="text-sm font-semibold text-gray-700">{t("team")}</span>
+              <span className="text-sm font-semibold text-gray-700">{t("submitter")}</span>
+              <span className="text-sm font-semibold text-gray-700">{t("submittedAt")}</span>
+              <span className="text-sm font-semibold text-gray-700">{t("compliance")}</span>
+              <span className="text-sm font-semibold text-gray-700">{t("change")}</span>
+            </div>
+
+            {sorted.map((submission) => {
+              const isOwnTeam = submission.projectId === myProjectId;
+              const isExpanded = expandedSubmitId === submission.submitId;
+              const isChanging =
+                isPending && variables?.submitId === submission.submitId;
+
+              return (
+                <div key={submission.submitId} className="border-b border-gray-100">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
+                    onClick={() =>
+                      setExpandedSubmitId(isExpanded ? null : submission.submitId)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpandedSubmitId(
+                          isExpanded ? null : submission.submitId,
+                        );
+                      }
+                    }}
+                    className={`${SUBMISSION_TABLE_GRID} cursor-pointer px-4 py-4 transition-colors hover:bg-yellow-50`}
+                  >
+                    <span className="min-w-0 truncate text-base font-medium text-gray-900">
+                      {submission.teamName}
+                      {isOwnTeam && (
+                        <span className="ml-2 text-xs font-medium text-orange-500">
+                          {t("ownTeam")}
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0 truncate text-sm text-gray-700">
+                      {submission.submittedByName ?? "—"}
+                    </span>
+                    <span className="text-sm text-gray-700">
+                      {formatTimestamp(submission.submittedAt)}
+                    </span>
+                    <div className="flex justify-start">
+                      <span
+                        className={`inline-flex w-16 items-center justify-center rounded-lg border py-1 text-sm ${
+                          submission.deadlineComplied
+                            ? "border-yellow-600 bg-yellow-50 text-gray-900"
+                            : "border-gray-200 bg-gray-100 text-gray-500"
+                        }`}
+                      >
+                        {submission.deadlineComplied ? t("met") : t("notMet")}
+                      </span>
+                    </div>
+                    <div className="flex justify-start">
+                      {/* 자기 팀 제출은 서버가 변경을 막으므로(403) 버튼을 비활성화한다 */}
+                      <button
+                        type="button"
+                        disabled={isOwnTeam || isChanging}
+                        title={isOwnTeam ? t("ownTeamLocked") : undefined}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateCompliance({
+                            submitId: submission.submitId,
+                            deadlineComplied: !submission.deadlineComplied,
+                          });
+                        }}
+                        className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-gray-300 px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isChanging
+                          ? t("changing")
+                          : submission.deadlineComplied
+                            ? t("toNotMet")
+                            : t("toMet")}
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="flex flex-col gap-4 bg-gray-50 px-4 py-4 sm:px-6">
+                      {submission.answers.length === 0 ? (
+                        <span className="text-sm text-gray-400">
+                          {t("noAnswers")}
+                        </span>
+                      ) : (
+                        submission.answers.map((answer) => (
+                          <div key={answer.fieldId} className="flex flex-col gap-1.5">
+                            <span className="text-sm font-semibold text-gray-900">
+                              {answer.fieldTitle}
+                            </span>
+                            <SubmissionAnswer answer={answer} />
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
