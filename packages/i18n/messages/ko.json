@@ -65,6 +65,12 @@
     "calendar": "캘린더",
     "placeholder": "스타일을 선택하세요"
   },
+  "selectDropdown": {
+    "placeholder": "선택",
+    "searchPlaceholder": "검색",
+    "searchLabel": "{label} 검색",
+    "empty": "검색 결과가 없습니다."
+  },
   "filePreview": {
     "error": "미리보기를 불러오지 못했어요. 내려받아서 확인해주세요.",
     "loading": "미리보기 불러오는 중",

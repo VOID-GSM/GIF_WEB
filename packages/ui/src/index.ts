@@ -36,6 +36,8 @@ export { default as SubmittedLinkCard } from "./components/SubmittedLink/Submitt
 export { default as LinkifiedText } from "./components/LinkifiedText/LinkifiedText";
 
 export { default as StyleDropdown } from "./components/Dropdown/StyleDropdown";
+export { default as SelectDropdown } from "./components/Dropdown/SelectDropdown";
+export type { SelectDropdownOption } from "./components/Dropdown/SelectDropdown";
 
 export {
   default as GradeSelector,
