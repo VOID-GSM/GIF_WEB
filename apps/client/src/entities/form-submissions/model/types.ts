@@ -110,3 +110,21 @@ export interface GetFormMySubmitResponse {
   missingRequiredFieldIds?: number[];
   answers: SubmitAnswerItem[];
 }
+
+// GET /api/form/admin/submit 응답 항목 — 양식별 전체 팀 제출 목록 (선생님·학생회 전용)
+export interface FormSubmissionItem {
+  submitId: number;
+  projectId: number;
+  teamName: string;
+  submittedByUserId: number;
+  submittedByName?: string;
+  submittedAt: string;
+  deadlineComplied: boolean;
+  answers: SubmitAnswerItem[];
+}
+
+// PATCH /api/form/admin/submit/{submitId}/deadline-compliance
+export interface PatchDeadlineComplianceRequest {
+  submitId: number;
+  deadlineComplied: boolean;
+}
