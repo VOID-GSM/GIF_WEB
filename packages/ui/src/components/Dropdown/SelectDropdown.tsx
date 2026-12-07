@@ -60,6 +60,8 @@ export default function SelectDropdown<T extends string | number>({
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listboxId = useId();
+  // 마우스 hover로 activeIndex가 바뀔 때는 스크롤하지 않고, 키보드 이동·열기 때만 스크롤한다.
+  const shouldScrollRef = useRef(false);
 
   const items = useMemo<Item<T>[]>(() => {
     const keyword = query.trim().toLowerCase();
@@ -87,6 +89,7 @@ export default function SelectDropdown<T extends string | number>({
     setQuery("");
     const all = allLabel !== undefined ? 1 : 0;
     const selectedIndex = options.findIndex((o) => o.value === value);
+    shouldScrollRef.current = true;
     setActiveIndex(selectedIndex >= 0 ? selectedIndex + all : 0);
   };
 
@@ -116,7 +119,8 @@ export default function SelectDropdown<T extends string | number>({
 
   // 키보드로 이동한 항목이 보이도록 스크롤한다.
   useEffect(() => {
-    if (!isOpen || activeIndex < 0) return;
+    if (!isOpen || activeIndex < 0 || !shouldScrollRef.current) return;
+    shouldScrollRef.current = false;
     const el = listRef.current?.children[activeIndex] as HTMLElement | undefined;
     el?.scrollIntoView({ block: "nearest" });
   }, [isOpen, activeIndex]);
@@ -133,18 +137,22 @@ export default function SelectDropdown<T extends string | number>({
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
+        shouldScrollRef.current = true;
         setActiveIndex((i) => Math.min(i + 1, items.length - 1));
         break;
       case "ArrowUp":
         e.preventDefault();
+        shouldScrollRef.current = true;
         setActiveIndex((i) => Math.max(i - 1, 0));
         break;
       case "Home":
         e.preventDefault();
+        shouldScrollRef.current = true;
         setActiveIndex(0);
         break;
       case "End":
         e.preventDefault();
+        shouldScrollRef.current = true;
         setActiveIndex(items.length - 1);
         break;
       case "Enter": {
