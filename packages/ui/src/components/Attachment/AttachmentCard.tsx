@@ -1,9 +1,14 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import FilePreview from "../FilePreview/FilePreview";
-import { canAttemptPreview } from "../FilePreview/lib";
+import {
+  canAttemptPreview,
+  getPreviewKind,
+  getPreviewKindFromMime,
+} from "../FilePreview/lib";
 import Close from "../../svg/Close";
 import FileIcon from "../../svg/File";
 
@@ -42,6 +47,17 @@ export default function AttachmentCard({
 }: AttachmentCardProps) {
   const t = useTranslations("filePreview");
   const sizeLabel = typeof fileSize === "number" ? formatFileSize(fileSize) : "";
+  // 확장자 없는 서버 파일은 받아본 뒤에야 미리보기 가능 여부를 알 수 있다.
+  // 그릴 수 없다고 판명된 경로를 기억해 두고 파일 카드로 되돌린다.
+  const [unavailablePath, setUnavailablePath] = useState<string | null>(null);
+  const handleUnavailable = useCallback(() => {
+    if (!file && filePath) setUnavailablePath(filePath);
+  }, [file, filePath]);
+
+  // 방금 고른 파일은 MIME 타입을 바로 알 수 있어 받아볼 필요 없이 판별한다.
+  const isPreviewable = file
+    ? (getPreviewKind(fileName) ?? getPreviewKindFromMime(file.type)) !== null
+    : canAttemptPreview(fileName) && unavailablePath !== filePath;
 
   const handleDownload = () => {
     if (!isDownloading) onDownload?.();
@@ -49,7 +65,7 @@ export default function AttachmentCard({
 
   // 미리보기가 곧 파일이라 아래에 파일 카드를 겹치지 않고,
   // 지우기는 미리보기 위에 얹고 이름은 밑에 캡션으로 적는다.
-  if (canAttemptPreview(fileName)) {
+  if (isPreviewable) {
     return (
       <div>
         <div className="relative overflow-hidden rounded-[10px] border border-gray-200">
@@ -58,6 +74,7 @@ export default function AttachmentCard({
             filePath={filePath}
             fileName={fileName}
             expandable
+            onUnavailable={handleUnavailable}
           />
 
           {onRemove && (

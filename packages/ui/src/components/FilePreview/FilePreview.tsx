@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import ImageLightbox from "./ImageLightbox";
@@ -19,6 +19,8 @@ interface FilePreviewProps {
   fileName: string;
   /** 이미지를 눌렀을 때 새 탭 대신 화면 위 크게 보기(라이트박스)로 연다. */
   expandable?: boolean;
+  /** 받아보니 이미지·PDF 가 아니어서 그릴 수 없을 때 알린다. */
+  onUnavailable?: () => void;
 }
 
 // 이미지·PDF 만 그린다. 그 외 형식이면 null 을 돌려주고 호출부의 파일 카드만 남는다.
@@ -27,6 +29,7 @@ export default function FilePreview({
   filePath,
   fileName,
   expandable = false,
+  onUnavailable,
 }: FilePreviewProps) {
   const t = useTranslations("filePreview");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -39,10 +42,15 @@ export default function FilePreview({
 
   // 파일명으로 먼저 정하고, 확장자가 없으면 내려받은 MIME 타입으로 판별한다.
   const kind = getPreviewKind(fileName) ?? getPreviewKindFromMime(mimeType);
+  const isUnavailable = status === "ready" && !kind;
+
+  useEffect(() => {
+    if (isUnavailable) onUnavailable?.();
+  }, [isUnavailable, onUnavailable]);
 
   if (!source || !canAttemptPreview(fileName)) return null;
   // 받아보니 그릴 수 없는 형식이면 아무것도 그리지 않는다.
-  if (status === "ready" && !kind) return null;
+  if (isUnavailable) return null;
 
   if (status === "error") {
     return (
