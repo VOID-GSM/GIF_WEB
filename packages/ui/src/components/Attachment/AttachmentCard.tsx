@@ -54,9 +54,11 @@ export default function AttachmentCard({
     if (!file && filePath) setUnavailablePath(filePath);
   }, [file, filePath]);
 
-  // 방금 고른 파일은 MIME 타입을 바로 알 수 있어 받아볼 필요 없이 판별한다.
+  // FilePreview 와 같은 기준(확장자 우선)을 먼저 따라야 빈 미리보기 박스가 생기지 않는다.
+  // 방금 고른 파일은 MIME 타입을 바로 알 수 있어, 확장자가 없을 때 받아볼 필요 없이 판별한다.
   const isPreviewable = file
-    ? (getPreviewKind(fileName) ?? getPreviewKindFromMime(file.type)) !== null
+    ? canAttemptPreview(fileName) &&
+      (getPreviewKind(fileName) ?? getPreviewKindFromMime(file.type)) !== null
     : canAttemptPreview(fileName) && unavailablePath !== filePath;
 
   const handleDownload = () => {
