@@ -40,9 +40,15 @@ export default function FormSubmissionsView({ formId }: Props) {
     data: submissions,
     isLoading: submissionsLoading,
     isError,
+    error,
   } = useGetFormSubmissions(formId, { enabled: isStudentCouncil });
   const { mutate: updateCompliance, isPending, variables } =
     useUpdateDeadlineCompliance(formId);
+
+  // /api/users/me 는 학생회지만 토큰에 학생회 claim 이 없으면(서버 배포 전 로그인) 403 이 난다.
+  // 다시 시도해도 계속 실패하므로 재로그인을 안내한다.
+  const isForbidden =
+    error instanceof Error && error.message.includes("403");
 
   const sorted = [...(submissions ?? [])].sort((a, b) =>
     a.teamName.localeCompare(b.teamName),
@@ -81,6 +87,8 @@ export default function FormSubmissionsView({ formId }: Props) {
           renderMessage(t("loading"))
         ) : !isStudentCouncil ? (
           renderMessage(t("forbidden"))
+        ) : isForbidden ? (
+          renderMessage(t("reloginRequired"))
         ) : isError ? (
           renderMessage(t("loadError"))
         ) : sorted.length === 0 ? (
