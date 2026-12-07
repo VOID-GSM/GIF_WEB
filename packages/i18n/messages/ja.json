@@ -76,7 +76,9 @@
     "close": "閉じる",
     "remove": "{fileName} の添付を削除",
     "download": "ダウンロード",
-    "downloading": "ダウンロード中..."
+    "downloading": "ダウンロード中...",
+    "openInNewTab": "新しいタブで開く",
+    "openInNewTabLabel": "{fileName} を新しいタブで開く"
   },
   "signin": {
     "title": "ログイン",

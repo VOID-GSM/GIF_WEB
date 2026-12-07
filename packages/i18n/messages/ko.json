@@ -76,7 +76,9 @@
     "close": "닫기",
     "remove": "{fileName} 첨부 삭제",
     "download": "내려받기",
-    "downloading": "내려받는 중..."
+    "downloading": "내려받는 중...",
+    "openInNewTab": "새 탭에서 열기",
+    "openInNewTabLabel": "{fileName} 새 탭에서 열기"
   },
   "signin": {
     "title": "로그인",

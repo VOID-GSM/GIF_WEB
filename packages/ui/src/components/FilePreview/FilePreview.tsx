@@ -116,11 +116,26 @@ export default function FilePreview({
     );
   }
 
+  // 모바일 브라우저(iOS Safari·Android Chrome)는 iframe 안의 PDF 를 거의 그리지 못하므로
+  // 브라우저 자체 뷰어로 여는 길을 함께 둔다.
   return (
-    <iframe
-      src={objectUrl}
-      title={t("title", { fileName })}
-      className="h-[280px] w-full bg-gray-100 sm:h-[420px]"
-    />
+    <div>
+      <iframe
+        src={objectUrl}
+        title={t("title", { fileName })}
+        className="block h-[280px] w-full bg-gray-100 sm:h-[420px]"
+      />
+      <div className="flex justify-end border-t border-gray-200 bg-white px-3 py-2">
+        <a
+          href={objectUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t("openInNewTabLabel", { fileName })}
+          className="text-[12px] font-medium text-gray-700 underline underline-offset-2 transition-colors hover:text-gray-900"
+        >
+          {t("openInNewTab")}
+        </a>
+      </div>
+    </div>
   );
 }
