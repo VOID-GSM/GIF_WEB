@@ -15,6 +15,8 @@ import { useGetMyInfo } from "@/entities/mypage";
 import { useGetProjectStats } from "@/entities/project-stats";
 import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
+import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
+
 import CommentRow from "./CommentRow";
 import DeleteCommentConfirmModal from "./DeleteCommentConfirmModal";
 
@@ -133,7 +135,8 @@ export default function CommentManagementView() {
 
   return (
     <div className="flex h-dvh w-full justify-center bg-background">
-      <div className="flex h-full w-full max-w-[720px] flex-col px-4 py-8">
+      <div className="flex h-full w-full max-w-4xl flex-col px-4 py-8">
+        <StatsTabs />
         <div className="shrink-0 border-b border-gray-200 pb-4">
           <h1 className="text-[19px] font-semibold tracking-[-0.3px] text-gray-900">
             댓글 관리

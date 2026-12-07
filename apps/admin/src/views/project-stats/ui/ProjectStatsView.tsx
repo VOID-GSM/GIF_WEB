@@ -8,6 +8,8 @@ import {
   type ProjectStatsSort,
 } from "@/entities/project-stats";
 
+import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
+
 import ProjectStatsTable from "./ProjectStatsTable";
 import TopProjectsChart from "./TopProjectsChart";
 
@@ -70,6 +72,7 @@ export default function ProjectStatsView() {
   return (
     <div className="flex h-dvh w-full justify-center bg-background">
       <div className="flex h-full w-full max-w-4xl flex-col px-4 py-8">
+        <StatsTabs />
         <div className="shrink-0 border-b border-gray-200 pb-4">
           <h1 className="text-[19px] font-semibold tracking-[-0.3px] text-gray-900">
             프로젝트 통계
