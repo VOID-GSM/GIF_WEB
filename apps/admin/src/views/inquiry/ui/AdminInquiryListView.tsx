@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useGetAdminInquiries } from "@/entities/inquiry";
 import type { InquiryStatus } from "@/entities/inquiry";
-import { useGetMyInfo } from "@/entities/mypage";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+import { canManageInquiry, useGetMyInfo } from "@/entities/mypage";
 import InquiryTabs from "./InquiryTabs";
 
 const PAGE_SIZE = 10;
@@ -49,7 +48,7 @@ export default function AdminInquiryListView() {
 
   // 문의 관리 페이지는 답변 권한 계정만 접근할 수 있다. 그 외 계정은 홈으로 돌려보낸다.
   const { data: myInfo, isLoading: isMyInfoLoading } = useGetMyInfo();
-  const isPermitted = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const isPermitted = canManageInquiry(myInfo);
 
   useEffect(() => {
     if (!isMyInfoLoading && !isPermitted) router.replace("/");

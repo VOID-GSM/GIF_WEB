@@ -11,9 +11,8 @@ import {
   useUnhideComment,
   type AdminComment,
 } from "@/entities/comment";
-import { useGetMyInfo } from "@/entities/mypage";
+import { canManageComments, useGetMyInfo } from "@/entities/mypage";
 import { useGetProjectStats } from "@/entities/project-stats";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
 import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
 
@@ -33,8 +32,7 @@ export default function CommentManagementView() {
     refetch: refetchMyInfo,
   } = useGetMyInfo();
   // 댓글 관리는 VOID 권한 계정(또는 운영 계정)만 사용한다.
-  const isVoid =
-    myInfo?.adminRole === "VOID" || myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const isVoid = canManageComments(myInfo);
 
   const [projectId, setProjectId] = useState<number | undefined>();
   const [author, setAuthor] = useState<{ userId: number; name: string }>();

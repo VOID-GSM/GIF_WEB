@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useGetMyInfo } from "@/entities/mypage";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+import { canManageInquiry, useGetMyInfo } from "@/entities/mypage";
 
 const TABS = [
   { label: "문의하기", href: "/inquiry" },
@@ -17,8 +16,7 @@ const ADMIN_TAB = { label: "문의 관리", href: "/inquiry/admin" };
 export default function InquiryTabs() {
   const pathname = usePathname();
   const { data: myInfo } = useGetMyInfo();
-  const canManageInquiry = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
-  const tabs = canManageInquiry ? [...TABS, ADMIN_TAB] : TABS;
+  const tabs = canManageInquiry(myInfo) ? [...TABS, ADMIN_TAB] : TABS;
 
   return (
     <div className="mb-2.5 flex items-center gap-1 border-b border-gray-200">
