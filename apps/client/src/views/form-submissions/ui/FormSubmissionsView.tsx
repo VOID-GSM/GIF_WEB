@@ -17,6 +17,8 @@ import {
 } from "@/entities/form-submissions";
 import { useGetCurrentUser } from "@/entities/user";
 
+import ComplianceConfirmModal from "./ComplianceConfirmModal";
+
 // 컬럼: 팀명 / 제출자 / 제출 일시 / 마감 준수 / 변경
 const SUBMISSION_TABLE_GRID =
   "grid grid-cols-[1fr_100px_150px_96px_112px] gap-4 items-center min-w-[620px]";
@@ -30,6 +32,13 @@ export default function FormSubmissionsView({ formId }: Props) {
   const [expandedSubmitId, setExpandedSubmitId] = useState<number | null>(
     null,
   );
+
+  // 변경 확인 모달 대상 — null 이면 모달을 닫는다
+  const [pendingChange, setPendingChange] = useState<{
+    submitId: number;
+    teamName: string;
+    nextComplied: boolean;
+  } | null>(null);
 
   const { data: me, isLoading: meLoading } = useGetCurrentUser();
   const isStudentCouncil = me?.studentCouncil === true;
@@ -167,12 +176,13 @@ export default function FormSubmissionsView({ formId }: Props) {
                         type="button"
                         disabled={isOwnTeam || isChanging}
                         title={isOwnTeam ? t("ownTeamLocked") : undefined}
-                        onClick={() => {
-                          updateCompliance({
+                        onClick={() =>
+                          setPendingChange({
                             submitId: submission.submitId,
-                            deadlineComplied: !submission.deadlineComplied,
-                          });
-                        }}
+                            teamName: submission.teamName,
+                            nextComplied: !submission.deadlineComplied,
+                          })
+                        }
                         className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-gray-300 px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isChanging
@@ -211,6 +221,24 @@ export default function FormSubmissionsView({ formId }: Props) {
           </div>
         )}
       </div>
+
+      {pendingChange && (
+        <ComplianceConfirmModal
+          teamName={pendingChange.teamName}
+          nextComplied={pendingChange.nextComplied}
+          isPending={isPending}
+          onClose={() => setPendingChange(null)}
+          onConfirm={() =>
+            updateCompliance(
+              {
+                submitId: pendingChange.submitId,
+                deadlineComplied: pendingChange.nextComplied,
+              },
+              { onSettled: () => setPendingChange(null) },
+            )
+          }
+        />
+      )}
     </div>
   );
 }

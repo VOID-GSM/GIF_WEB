@@ -815,6 +815,15 @@
         "changedToNotMet": "締切未遵守に変更しました。",
         "forbidden": "自チームの提出の締切遵守は変更できません。",
         "changeError": "締切遵守の変更に失敗しました。"
+      },
+      "confirm": {
+        "title": "締切遵守の変更",
+        "message": "<strong>{team}</strong> チームの提出を <strong>{status}</strong> に変更しますか？",
+        "met": "遵守",
+        "notMet": "未遵守",
+        "cancel": "キャンセル",
+        "confirm": "変更",
+        "changing": "変更中..."
       }
     }
   },

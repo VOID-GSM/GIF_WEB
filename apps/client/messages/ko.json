@@ -815,6 +815,15 @@
         "changedToNotMet": "마감 미준수로 변경했습니다.",
         "forbidden": "자기 팀 제출의 마감 준수 여부는 변경할 수 없습니다.",
         "changeError": "마감 준수 여부 변경에 실패했습니다."
+      },
+      "confirm": {
+        "title": "마감 준수 여부 변경",
+        "message": "<strong>{team}</strong> 팀의 제출을 <strong>{status}</strong>(으)로 변경할까요?",
+        "met": "준수",
+        "notMet": "미준수",
+        "cancel": "취소",
+        "confirm": "변경",
+        "changing": "변경 중..."
       }
     }
   },
