@@ -191,6 +191,7 @@ export default function SelectDropdown<T extends string | number>({
       <button
         ref={triggerRef}
         type="button"
+        role="combobox"
         aria-label={`${ariaLabel}: ${triggerLabel}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
