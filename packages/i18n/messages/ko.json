@@ -75,7 +75,14 @@
     "error": "미리보기를 불러오지 못했어요. 내려받아서 확인해주세요.",
     "loading": "미리보기 불러오는 중",
     "openOriginal": "{fileName} 원본 크기로 보기",
-    "title": "{fileName} 미리보기"
+    "title": "{fileName} 미리보기",
+    "expand": "{fileName} 크게 보기",
+    "close": "닫기",
+    "remove": "{fileName} 첨부 삭제",
+    "download": "내려받기",
+    "downloading": "내려받는 중...",
+    "openInNewTab": "새 탭에서 열기",
+    "openInNewTabLabel": "{fileName} 새 탭에서 열기"
   },
   "signin": {
     "title": "로그인",

@@ -255,7 +255,6 @@
       "contentPlaceholder": "문의 내용을 자세히 입력해주세요 (마크다운 문법 지원)",
       "attachment": "첨부파일",
       "optional": "(선택)",
-      "removeAttachment": "첨부파일 제거",
       "cancel": "취소",
       "pageTitle": "문의하기",
       "pageDesc": "서비스 이용 중 불편한 점이나 궁금한 점을 남겨주세요.",

@@ -255,7 +255,6 @@
       "contentPlaceholder": "お問い合わせ内容を詳しく入力してください（Markdown対応）",
       "attachment": "添付ファイル",
       "optional": "（任意）",
-      "removeAttachment": "添付ファイルを削除",
       "cancel": "キャンセル",
       "pageTitle": "お問い合わせ",
       "pageDesc": "サービス利用中の不便な点や気になる点をお寄せください。",
