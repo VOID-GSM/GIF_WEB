@@ -10,9 +10,11 @@ import type { FormSummary } from "../model/types";
 export const FORM_TABLE_GRID =
   "grid grid-cols-[1fr_130px_84px_96px_100px_88px] gap-4 items-center min-w-[740px]";
 
-// 학생회 — 마지막에 제출 현황 컬럼이 하나 더 붙는다
+// 학생회 — 마지막에 제출 현황 컬럼이 하나 더 붙는다.
+// 컬럼이 7개로 늘어도 목록 컨테이너(최대 848px, 좌우 패딩 제외 약 800px) 안에 들어가도록
+// 고정 컬럼 폭과 간격을 줄여 우측 컬럼이 잘리지 않게 한다.
 export const FORM_TABLE_GRID_COUNCIL =
-  "grid grid-cols-[1fr_130px_84px_96px_100px_88px_96px] gap-4 items-center min-w-[852px]";
+  "grid grid-cols-[1fr_104px_64px_76px_80px_72px_88px] gap-3 items-center min-w-[740px]";
 
 interface FormCardProps {
   form: FormSummary;
@@ -91,7 +93,7 @@ export default function FormCard({
           <button
             type="button"
             onClick={() => onViewSubmissions(id)}
-            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600/50"
+            className="inline-flex h-8 cursor-pointer items-center whitespace-nowrap justify-center rounded-lg border border-gray-300 bg-white px-2 text-sm font-medium text-gray-700 transition-all duration-150 hover:bg-gray-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-600/50"
           >
             {t("submissions")}
           </button>
