@@ -846,6 +846,10 @@
     "target": {
       "grade": "{grade}학년",
       "all": "전체"
+    },
+    "toast": {
+      "created": "공지가 등록되었습니다.",
+      "createError": "공지 등록에 실패했습니다. 다시 시도해주세요."
     }
   },
   "dashboard": {

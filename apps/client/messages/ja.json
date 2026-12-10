@@ -846,6 +846,10 @@
     "target": {
       "grade": "{grade}年生",
       "all": "全体"
+    },
+    "toast": {
+      "created": "お知らせを登録しました。",
+      "createError": "お知らせの登録に失敗しました。もう一度お試しください。"
     }
   },
   "dashboard": {
