@@ -11,6 +11,7 @@ export default function NoticeListView() {
   const t = useTranslations("notice.list");
   const router = useRouter();
   // 내 학년·팀이 대상인 공지만 보여준다 (서버는 전체 목록을 내려준다)
+  // 학생회는 다른 학년·팀 대상 공지도 작성하므로 거르지 않은 전체 목록을 본다.
   const { data, isPending, isError } = useVisibleNotices();
 
   return (
