@@ -852,6 +852,67 @@
       "created": "공지가 등록되었습니다.",
       "createError": "공지 등록에 실패했습니다. 다시 시도해주세요."
     },
+    "create": {
+      "title": "공지 작성",
+      "description": "학생 전체·학년·팀 또는 선생님에게만 공지를 등록하고, 알릴 선생님을 태그할 수 있습니다.",
+      "loading": "불러오는 중",
+      "titleLabel": "제목",
+      "titlePlaceholder": "공지 제목을 입력하세요",
+      "tabWrite": "작성",
+      "tabPreview": "미리보기",
+      "contentPlaceholder": "공지 내용을 입력해주세요 (마크다운 문법 지원)",
+      "emptyPreview": "미리볼 내용이 없습니다.",
+      "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
+      "maxLengthExceeded": "글자 수 제한으로 서식을 추가할 수 없습니다.",
+      "targetLabel": "받는 대상",
+      "mode": {
+        "ALL": {
+          "label": "전체",
+          "description": "모든 학년의 모든 팀에게 전달됩니다."
+        },
+        "GRADE": {
+          "label": "학년",
+          "description": "선택한 학년의 모든 팀에게 전달됩니다."
+        },
+        "TEAM": {
+          "label": "팀",
+          "description": "선택한 팀에게만 전달됩니다."
+        },
+        "TEACHER": {
+          "label": "선생님",
+          "description": "학생에게는 보이지 않는 선생님 전용 공지입니다. 디스코드로는 전송되지 않습니다."
+        },
+        "NONE": {
+          "label": "없음",
+          "description": "받는 대상 없이 태그한 선생님에게만 알림이 전송됩니다. 공지는 학생도 볼 수 있습니다."
+        }
+      },
+      "allTagWarning": "선생님을 태그하면 디스코드에서는 선생님 역할만 멘션되고, 학생에게는 알림이 가지 않습니다.",
+      "gradeSelect": "학년 선택",
+      "grade": "{grade}학년",
+      "teamSelect": "팀 선택",
+      "selectedCount": "{count}개 선택됨",
+      "noTeams": "{grade}학년 팀이 없습니다.",
+      "teamSelected": "선택됨",
+      "select": "선택",
+      "teacherRecipients": "받는 선생님",
+      "teacherTag": "선생님 태그",
+      "optional": "선택",
+      "teacherHint": {
+        "teacherOnly": "선택한 선생님에게 알림이 전송됩니다. 선택하지 않으면 알림 없이 게시만 됩니다.",
+        "none": "받는 대상이 없으므로 알림을 받을 선생님을 한 명 이상 태그해야 합니다.",
+        "default": "태그한 선생님에게 알림이 전송됩니다."
+      },
+      "cancel": "취소",
+      "submit": "공지 등록하기",
+      "submitting": "등록 중...",
+      "error": {
+        "emptyFields": "제목과 내용을 입력해주세요.",
+        "noGrade": "공지를 받을 학년을 선택해주세요.",
+        "noTeam": "공지를 받을 팀을 선택해주세요.",
+        "noTeacherTag": "받는 대상이 없으면 알림을 받을 선생님을 태그해주세요."
+      }
+    },
     "teacherTag": {
       "allTeachers": "선생님 전체",
       "removeAll": "선생님 전체 태그 해제",
