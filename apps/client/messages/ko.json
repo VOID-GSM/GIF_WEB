@@ -969,5 +969,8 @@
       "commentComingSoon": "작성한 댓글 목록은 준비 중이에요.",
       "likeComingSoon": "좋아요한 프로젝트 목록은 준비 중이에요."
     }
+  },
+  "user": {
+    "studentCouncil": "학생회"
   }
 }
