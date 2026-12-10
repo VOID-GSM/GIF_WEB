@@ -851,6 +851,19 @@
     "toast": {
       "created": "공지가 등록되었습니다.",
       "createError": "공지 등록에 실패했습니다. 다시 시도해주세요."
+    },
+    "teacherTag": {
+      "allTeachers": "선생님 전체",
+      "removeAll": "선생님 전체 태그 해제",
+      "allNotified": "모든 선생님에게 알림이 전송됩니다.",
+      "allOptionHint": "모든 선생님에게 알림",
+      "removeTeacher": "{name} 선생님 태그 해제",
+      "placeholder": "선생님 이름으로 검색 또는 전체 태그",
+      "loading": "불러오는 중",
+      "loadError": "선생님 목록을 불러오지 못했습니다.",
+      "noMatch": "‘{query}’에 해당하는 선생님이 없습니다.",
+      "empty": "태그할 수 있는 선생님이 없습니다.",
+      "maxReached": "개별 태그는 최대 {max}명까지 가능합니다. 더 많은 선생님께 알리려면 ‘선생님 전체’를 선택하세요."
     }
   },
   "dashboard": {

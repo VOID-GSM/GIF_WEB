@@ -851,6 +851,19 @@
     "toast": {
       "created": "お知らせを登録しました。",
       "createError": "お知らせの登録に失敗しました。もう一度お試しください。"
+    },
+    "teacherTag": {
+      "allTeachers": "先生全員",
+      "removeAll": "先生全員のタグを解除",
+      "allNotified": "すべての先生に通知が送信されます。",
+      "allOptionHint": "すべての先生に通知",
+      "removeTeacher": "{name}先生のタグを解除",
+      "placeholder": "先生の名前で検索、または全員をタグ付け",
+      "loading": "読み込み中",
+      "loadError": "先生の一覧を読み込めませんでした。",
+      "noMatch": "「{query}」に該当する先生がいません。",
+      "empty": "タグ付けできる先生がいません。",
+      "maxReached": "個別のタグ付けは最大{max}人までです。より多くの先生に知らせるには「先生全員」を選択してください。"
     }
   },
   "dashboard": {
