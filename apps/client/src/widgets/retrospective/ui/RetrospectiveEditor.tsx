@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Markdown } from "@repo/ui";
 
+import { applyToolbarItem } from "../lib/applyToolbarItem";
 import type { EditorMode } from "../lib/editorMode";
 import EditorModeTabs from "./EditorModeTabs";
 import EditorToolbar, { type ToolbarItem } from "./EditorToolbar";
@@ -44,25 +45,13 @@ export default function RetrospectiveEditor({
     const textarea = textareaRef.current;
     if (!textarea) return;
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selected = value.slice(start, end);
-
-    let next: string;
-    let cursor: number;
-
-    if (item.prefix) {
-      // 줄 시작 위치를 찾아 접두어를 붙인다
-      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
-      next = `${value.slice(0, lineStart)}${item.prefix}${value.slice(lineStart)}`;
-      cursor = end + item.prefix.length;
-    } else if (item.wrap) {
-      const [open, close] = item.wrap;
-      next = `${value.slice(0, start)}${open}${selected}${close}${value.slice(end)}`;
-      cursor = start + open.length + selected.length;
-    } else {
-      return;
-    }
+    const result = applyToolbarItem(
+      value,
+      { start: textarea.selectionStart, end: textarea.selectionEnd },
+      item,
+    );
+    if (!result) return;
+    const { next, cursor } = result;
 
     onChange(next);
 
