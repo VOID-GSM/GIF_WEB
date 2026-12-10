@@ -73,6 +73,7 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
                 <NoticeTargetBadges
                   targetGrades={data.targetGrades}
                   targetTeamNames={data.targetTeamNames}
+                  teacherOnly={data.teacherOnly}
                 />
                 <span className="text-[12px] text-gray-400">
                   {formatTimestamp(data.createdAt)}

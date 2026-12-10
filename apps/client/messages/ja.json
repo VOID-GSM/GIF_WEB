@@ -845,7 +845,8 @@
     },
     "target": {
       "grade": "{grade}年生",
-      "all": "全体"
+      "all": "全体",
+      "teacherOnly": "先生専用"
     },
     "toast": {
       "created": "お知らせを登録しました。",

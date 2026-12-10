@@ -60,6 +60,7 @@ export default function NoticeListView() {
                     <NoticeTargetBadges
                       targetGrades={notice.targetGrades}
                       targetTeamNames={notice.targetTeamNames}
+                      teacherOnly={notice.teacherOnly}
                     />
                   </button>
                 </li>
