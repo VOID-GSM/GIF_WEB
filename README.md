@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/client/public/dark.GIF.logo.png">
-  <img src="apps/client/public/GIF.logo.png" alt="GIF 로고" width="220">
-</picture>
+<img src=".github/assets/GIF.logo.png" alt="GIF 로고" width="220">
 
 ### GSM Idea Festival
 
