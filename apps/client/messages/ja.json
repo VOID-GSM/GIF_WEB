@@ -841,11 +841,91 @@
       "description": "アイデアフェスティバルの進行に関するお知らせを確認できます。",
       "loading": "読み込み中",
       "loadError": "お知らせを読み込めませんでした。",
-      "empty": "登録されたお知らせはありません。"
+      "empty": "登録されたお知らせはありません。",
+      "create": "お知らせ作成"
     },
     "target": {
       "grade": "{grade}年生",
-      "all": "全体"
+      "all": "全体",
+      "teacherOnly": "先生専用"
+    },
+    "toast": {
+      "created": "お知らせを登録しました。",
+      "createError": "お知らせの登録に失敗しました。もう一度お試しください。"
+    },
+    "create": {
+      "title": "お知らせ作成",
+      "description": "生徒全体・学年・チーム、または先生だけにお知らせを登録し、通知する先生をタグ付けできます。",
+      "loading": "読み込み中",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "お知らせのタイトルを入力してください",
+      "tabWrite": "作成",
+      "tabPreview": "プレビュー",
+      "contentPlaceholder": "お知らせの内容を入力してください(Markdown記法に対応)",
+      "emptyPreview": "プレビューする内容がありません。",
+      "imageComingSoon": "画像の追加機能は現在準備中です。",
+      "maxLengthExceeded": "文字数制限のため書式を追加できません。",
+      "targetLabel": "対象",
+      "mode": {
+        "ALL": {
+          "label": "全体",
+          "description": "すべての学年のすべてのチームに届きます。"
+        },
+        "GRADE": {
+          "label": "学年",
+          "description": "選択した学年のすべてのチームに届きます。"
+        },
+        "TEAM": {
+          "label": "チーム",
+          "description": "選択したチームにのみ届きます。"
+        },
+        "TEACHER": {
+          "label": "先生",
+          "description": "生徒には表示されない先生専用のお知らせです。Discordには送信されません。"
+        },
+        "NONE": {
+          "label": "なし",
+          "description": "対象を指定せず、タグ付けした先生にのみ通知されます。お知らせは生徒も閲覧できます。"
+        }
+      },
+      "allTagWarning": "先生をタグ付けすると、Discordでは先生ロールのみメンションされ、生徒には通知されません。",
+      "gradeSelect": "学年を選択",
+      "grade": "{grade}年生",
+      "teamSelect": "チームを選択",
+      "selectedCount": "{count}件選択中",
+      "noTeams": "{grade}年生のチームがありません。",
+      "teamSelected": "選択済み",
+      "select": "選択",
+      "teacherRecipients": "受け取る先生",
+      "teacherTag": "先生のタグ付け",
+      "optional": "任意",
+      "teacherHint": {
+        "teacherOnly": "選択した先生に通知が送信されます。選択しない場合は通知せずに掲載のみ行います。",
+        "none": "対象がないため、通知を受け取る先生を1人以上タグ付けする必要があります。",
+        "default": "タグ付けした先生に通知が送信されます。"
+      },
+      "cancel": "キャンセル",
+      "submit": "お知らせを登録",
+      "submitting": "登録中...",
+      "error": {
+        "emptyFields": "タイトルと内容を入力してください。",
+        "noGrade": "お知らせを受け取る学年を選択してください。",
+        "noTeam": "お知らせを受け取るチームを選択してください。",
+        "noTeacherTag": "対象がない場合は、通知を受け取る先生をタグ付けしてください。"
+      }
+    },
+    "teacherTag": {
+      "allTeachers": "先生全員",
+      "removeAll": "先生全員のタグを解除",
+      "allNotified": "すべての先生に通知が送信されます。",
+      "allOptionHint": "すべての先生に通知",
+      "removeTeacher": "{name}先生のタグを解除",
+      "placeholder": "先生の名前で検索、または全員をタグ付け",
+      "loading": "読み込み中",
+      "loadError": "先生の一覧を読み込めませんでした。",
+      "noMatch": "「{query}」に該当する先生がいません。",
+      "empty": "タグ付けできる先生がいません。",
+      "maxReached": "個別のタグ付けは最大{max}人までです。より多くの先生に知らせるには「先生全員」を選択してください。"
     }
   },
   "dashboard": {
