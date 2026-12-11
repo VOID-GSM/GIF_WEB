@@ -274,9 +274,7 @@ function NoticeCreateForm() {
             <Input
               title={t("titlePlaceholder")}
               value={title}
-              onChange={(e) =>
-                setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))
-              }
+              onChange={(e) => setTitle(e.target.value)}
               maxLength={MAX_TITLE_LENGTH}
               textClassName="text-[13px] text-gray-700"
             />
@@ -328,9 +326,7 @@ function NoticeCreateForm() {
                   ref={contentRef}
                   title={t("contentPlaceholder")}
                   value={content}
-                  onChange={(e) =>
-                    setContent(e.target.value.slice(0, MAX_CONTENT_LENGTH))
-                  }
+                  onChange={(e) => setContent(e.target.value)}
                   rows={8}
                   maxLength={MAX_CONTENT_LENGTH}
                   textClassName="text-[13px] leading-relaxed text-gray-700"
