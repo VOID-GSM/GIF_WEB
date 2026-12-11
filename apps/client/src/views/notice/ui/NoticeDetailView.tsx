@@ -23,7 +23,9 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
   const { viewer, isPending: isViewerPending } = useNoticeViewer();
 
   // 목록·배너에서 걸러도 URL로 직접 들어오면 열리므로 상세에서도 대상을 확인한다.
-  const isBlocked = !!data && !isNoticeVisible(data, viewer);
+  // 학생회는 목록에서 모든 공지를 보므로 상세도 막지 않는다 (GIF_SERVER#321).
+  const isBlocked =
+    !!data && !viewer.isCouncil && !isNoticeVisible(data, viewer);
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">

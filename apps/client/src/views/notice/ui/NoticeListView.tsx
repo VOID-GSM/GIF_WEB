@@ -14,7 +14,9 @@ export default function NoticeListView() {
   const router = useRouter();
   // 내 학년·팀이 대상인 공지만 보여준다 (서버는 전체 목록을 내려준다)
   // 학생회는 다른 학년·팀 대상 공지도 작성하므로 거르지 않은 전체 목록을 본다.
-  const { data, isPending, isError } = useVisibleNotices();
+  const { data, isPending, isError } = useVisibleNotices({
+    includeAllForCouncil: true,
+  });
 
   // 학생회는 선생님과 같은 범위로 공지를 작성할 수 있다 (GIF_SERVER#321)
   const { data: me } = useGetCurrentUser();
