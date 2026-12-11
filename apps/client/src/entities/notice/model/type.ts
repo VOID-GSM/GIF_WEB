@@ -29,7 +29,7 @@ export interface ListNoticeResponse {
   taggedTeachers?: NoticeTeacher[];
   // true면 선생님 전체 태그 — 이때 taggedTeachers는 빈 배열이다.
   taggedAllTeachers?: boolean;
-  // 선생님 전용 공지 — 학생에게는 서버가 내려주지 않으므로 표시용으로만 둔다.
+  // 선생님 전용 공지 — 일반 학생에게는 내려오지 않고, 학생회·선생님에게만 내려온다 (GIF_SERVER#321).
   teacherOnly?: boolean;
   createdAt: string;
 }
@@ -45,7 +45,7 @@ export interface DetailNoticeResponse {
   taggedTeachers?: NoticeTeacher[];
   // true면 선생님 전체 태그 — 이때 taggedTeachers는 빈 배열이다.
   taggedAllTeachers?: boolean;
-  // 선생님 전용 공지 — 학생에게는 서버가 내려주지 않으므로 표시용으로만 둔다.
+  // 선생님 전용 공지 — 일반 학생에게는 내려오지 않고, 학생회·선생님에게만 내려온다 (GIF_SERVER#321).
   teacherOnly?: boolean;
   createdAt: string;
 }
