@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
-import { useVisibleNotices } from "@/entities/notice";
-import { useGetCurrentUser } from "@/entities/user";
+import { useNoticeViewer, useVisibleNotices } from "@/entities/notice";
 import NoticeTargetBadges from "./NoticeTargetBadges";
 
 export default function NoticeListView() {
@@ -19,8 +18,9 @@ export default function NoticeListView() {
   });
 
   // 학생회는 선생님과 같은 범위로 공지를 작성할 수 있다 (GIF_SERVER#321)
-  const { data: me } = useGetCurrentUser();
-  const isStudentCouncil = me?.studentCouncil === true;
+  // 학생회 여부는 목록 필터와 같은 출처(useNoticeViewer)에서 가져온다.
+  const { viewer } = useNoticeViewer();
+  const isStudentCouncil = viewer.isCouncil;
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
