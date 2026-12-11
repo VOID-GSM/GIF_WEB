@@ -2,6 +2,19 @@
   "metadata": {
     "description": "광주소프트웨어마이스터고등학교 아이디어 페스티벌 팀 프로젝트 관리 및 자료 제출 서비스"
   },
+  "markdownToolbar": {
+    "label": "마크다운 서식",
+    "bold": "굵게",
+    "italic": "기울임",
+    "underline": "밑줄",
+    "h1": "제목 1",
+    "h2": "제목 2",
+    "list": "목록",
+    "quote": "인용",
+    "code": "코드 블록",
+    "link": "링크",
+    "image": "이미지 추가 (준비 중)"
+  },
   "assessment": {
     "toast": {
       "startError": "검사를 시작하지 못했어요. 잠시 후 다시 시도해주세요."
@@ -473,19 +486,6 @@
       "contentLabel": "회고록 내용",
       "contentPlaceholder": "마크다운으로 자유롭게 기록해보세요.",
       "emptyPreview": "미리볼 내용이 없습니다."
-    },
-    "toolbar": {
-      "label": "마크다운 서식",
-      "bold": "굵게",
-      "italic": "기울임",
-      "underline": "밑줄",
-      "h1": "제목 1",
-      "h2": "제목 2",
-      "list": "목록",
-      "quote": "인용",
-      "code": "코드 블록",
-      "link": "링크",
-      "image": "이미지 추가 (준비 중)"
     },
     "filter": {
       "categoryLabel": "카테고리 필터",
@@ -1049,8 +1049,5 @@
       "commentComingSoon": "작성한 댓글 목록은 준비 중이에요.",
       "likeComingSoon": "좋아요한 프로젝트 목록은 준비 중이에요."
     }
-  },
-  "user": {
-    "studentCouncil": "학생회"
   }
 }

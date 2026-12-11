@@ -15,10 +15,11 @@ import {
   MAX_TAGGED_TEACHERS,
   TeacherTagSelector,
 } from "@/features/notice-teacher-tag";
-import { applyToolbarItem } from "@/widgets/retrospective/lib/applyToolbarItem";
-import EditorToolbar, {
+import {
+  applyToolbarItem,
+  EditorToolbar,
   type ToolbarItem,
-} from "@/widgets/retrospective/ui/EditorToolbar";
+} from "@/shared/ui/markdown-toolbar";
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 2000;
