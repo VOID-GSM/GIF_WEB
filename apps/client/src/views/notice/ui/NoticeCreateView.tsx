@@ -11,9 +11,10 @@ import type { NoticeTeacher } from "@/entities/notice";
 import { GRADES, useGetFilteredProjects } from "@/entities/project";
 import type { Grade } from "@/entities/project";
 import { useGetCurrentUser } from "@/entities/user";
-import TeacherTagSelector, {
+import {
   MAX_TAGGED_TEACHERS,
-} from "@/features/notice-teacher-tag/ui/TeacherTagSelector";
+  TeacherTagSelector,
+} from "@/features/notice-teacher-tag";
 import { applyToolbarItem } from "@/widgets/retrospective/lib/applyToolbarItem";
 import EditorToolbar, {
   type ToolbarItem,
