@@ -7,6 +7,7 @@ export {
   useDisconnectGithub,
   useSyncGithub,
 } from "./hooks/useGithub";
+export { default as StudentCouncilBadge } from "./ui/StudentCouncilBadge";
 export type {
   CurrentUserResponse,
   GithubConnectRequest,

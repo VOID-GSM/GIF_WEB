@@ -969,5 +969,8 @@
       "commentComingSoon": "書いたコメント一覧は準備中です。",
       "likeComingSoon": "いいねしたプロジェクト一覧は準備中です。"
     }
+  },
+  "user": {
+    "studentCouncil": "生徒会"
   }
 }

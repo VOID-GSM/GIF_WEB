@@ -6,6 +6,7 @@ import { Logout } from "@repo/ui";
 import { useGetMyInfo } from "@/entities/mypage";
 import { useGetMyProject, useGetProject } from "@/entities/project";
 import { useLogout } from "@/features/logout";
+import { StudentCouncilBadge } from "@/entities/user";
 
 const CLIENT_ROLES = ["LEADER", "MEMBER"];
 
@@ -56,9 +57,12 @@ export default function ProfileSummaryCard() {
         </p>
       ) : (
         <>
-          <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.5px] text-gray-900">
-            {data?.name ?? "-"}
-          </h2>
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-[20px] font-semibold tracking-[-0.5px] text-gray-900">
+              {data?.name ?? "-"}
+            </h2>
+            {data?.studentCouncil === true && <StudentCouncilBadge />}
+          </div>
 
           <dl className="mt-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
