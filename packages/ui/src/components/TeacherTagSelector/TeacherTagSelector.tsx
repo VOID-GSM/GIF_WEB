@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import Close from "../../svg/Close";
 
@@ -65,6 +65,9 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
 }: TeacherTagSelectorProps<T>) {
   const listboxId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
+  // 방향키로 옮겼을 때만 스크롤한다 (마우스 hover로 바뀔 때 스크롤하면 목록이 튄다).
+  const shouldScrollToActive = useRef(false);
 
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -99,6 +102,13 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
     ],
     [showAllOption, filteredTeachers],
   );
+
+  // 방향키로 강조 항목이 목록 밖으로 나가면 보이는 위치까지 스크롤한다.
+  useEffect(() => {
+    if (!shouldScrollToActive.current) return;
+    shouldScrollToActive.current = false;
+    optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   const open = () => {
     setIsOpen(true);
@@ -148,9 +158,11 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
         open();
         return;
       }
+      shouldScrollToActive.current = true;
       setActiveIndex((i) => Math.max(0, Math.min(i + 1, options.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      shouldScrollToActive.current = true;
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -184,6 +196,9 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
   }
 
   const isActive = (index: number) => index === activeIndex;
+  const setOptionRef = (index: number) => (el: HTMLLIElement | null) => {
+    optionRefs.current[index] = el;
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -248,6 +263,7 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
             {showAllOption && (
               <>
                 <li
+                  ref={setOptionRef(0)}
                   role="option"
                   aria-selected={false}
                   onMouseEnter={() => setActiveIndex(0)}
@@ -291,6 +307,7 @@ export default function TeacherTagSelector<T extends TaggableTeacher>({
                 return (
                   <li
                     key={teacher.userId}
+                    ref={setOptionRef(index)}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={isDisabled}
