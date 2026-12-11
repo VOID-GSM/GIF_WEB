@@ -5,7 +5,9 @@ WORKDIR /app
 #    out/json : package.json + 축소된 lockfile (의존성 설치 레이어용)
 #    out/full : 실제 소스 코드
 FROM base AS pruner
-RUN npm install -g turbo@2.9.14
+# turbo 버전은 루트 lockfile에 고정된 버전을 그대로 따른다.
+COPY package-lock.json ./
+RUN npm install -g turbo@$(node -p "require('./package-lock.json').packages['node_modules/turbo'].version")
 COPY . .
 RUN turbo prune admin --docker
 
@@ -26,6 +28,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build --workspace=admin
 
 # 4) 실행 — standalone 결과물만 담는다.
+#    standalone은 실행 시 .env/.env.production만 읽으므로(.env.local 미포함), 서버 전용 운영 값은
+#    apps/admin/.env.production 또는 docker-compose env_file로 넘긴다.
 FROM base AS runner
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
