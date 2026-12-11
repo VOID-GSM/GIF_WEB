@@ -46,6 +46,15 @@ export {
 } from "./components/GradeSelector/GradeSelector";
 export type { Grade } from "./components/GradeSelector/GradeSelector";
 export { default as GradeDropdown } from "./components/GradeDropdown/GradeDropdown";
+export {
+  default as TeacherTagSelector,
+  MAX_TAGGED_TEACHERS,
+} from "./components/TeacherTagSelector/TeacherTagSelector";
+export type {
+  TaggableTeacher,
+  TeacherTagSelectorLabels,
+  TeacherTagSelectorProps,
+} from "./components/TeacherTagSelector/TeacherTagSelector";
 
 export { default as Navbar } from "./widgets/Navbar/ui/Navbar";
 export { default as Sidebar } from "./widgets/Navbar/ui/Sidebar";
