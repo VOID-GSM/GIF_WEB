@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Chevron, File as FileIcon, Markdown } from "@repo/ui";
+import { AttachmentCard, Chevron, Markdown } from "@repo/ui";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useDownloadFile } from "@/entities/form-submissions/hooks/useDownloadFile";
 import { useGetMyInquiryDetail } from "@/entities/inquiry";
@@ -24,11 +24,6 @@ const STATUS_META: Record<
   },
 };
 
-const formatFileSize = (bytes: number) => {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-};
-
 interface MyInquiryDetailViewProps {
   inquiryId: number;
 }
@@ -40,6 +35,10 @@ export default function MyInquiryDetailView({
   const router = useRouter();
   const { data, isPending, isError } = useGetMyInquiryDetail(inquiryId);
   const { mutate: download, isPending: isDownloading } = useDownloadFile();
+
+  // 원본 파일명이 없으면 경로 마지막(UUID)을 이름으로 쓴다.
+  const attachmentName =
+    data?.originalFileName ?? data?.filePath?.split("/").pop() ?? t("attachment");
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
@@ -114,37 +113,19 @@ export default function MyInquiryDetailView({
                   <span className="text-[13px] font-medium text-gray-700">
                     {t("attachment")}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isDownloading || !data.filePath) return;
+                  <AttachmentCard
+                    filePath={data.filePath}
+                    fileName={attachmentName}
+                    fileSize={data.fileSize}
+                    onDownload={() => {
+                      if (!data.filePath) return;
                       download({
                         fileUrl: data.filePath,
-                        fileName:
-                          data.originalFileName ??
-                          data.filePath.split("/").pop() ??
-                          t("attachment"),
+                        fileName: attachmentName,
                       });
                     }}
-                    disabled={isDownloading}
-                    className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 bg-white px-3.5 py-2.5 text-left transition-colors hover:border-yellow-600 hover:bg-yellow-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <FileIcon className="h-[18px] w-[15px] shrink-0" />
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-[13px] font-medium text-gray-700">
-                          {data.originalFileName ??
-                            data.filePath.split("/").pop() ??
-                            t("attachment")}
-                        </span>
-                        {typeof data.fileSize === "number" && (
-                          <span className="text-[11px] text-gray-500">
-                            {formatFileSize(data.fileSize)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                    isDownloading={isDownloading}
+                  />
                 </div>
               )}
 

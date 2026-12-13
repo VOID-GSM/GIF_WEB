@@ -1,4 +1,4 @@
-// 회고록 에디터 툴바에서 쓰는 아이콘 모음. fill="currentColor"라 다크모드에서도
+// 마크다운 에디터 툴바(회고·공지 작성)에서 쓰는 아이콘 모음. fill="currentColor"라 다크모드에서도
 // 버튼 텍스트 색을 그대로 따라간다.
 
 export function BoldIcon() {
