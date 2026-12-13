@@ -5,10 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Markdown } from "@repo/ui";
 
-import { applyToolbarItem } from "../lib/applyToolbarItem";
+import {
+  applyToolbarItem,
+  EditorToolbar,
+  type ToolbarItem,
+} from "@/shared/ui/markdown-toolbar";
+
 import type { EditorMode } from "../lib/editorMode";
 import EditorModeTabs from "./EditorModeTabs";
-import EditorToolbar, { type ToolbarItem } from "./EditorToolbar";
 
 export type { EditorMode };
 

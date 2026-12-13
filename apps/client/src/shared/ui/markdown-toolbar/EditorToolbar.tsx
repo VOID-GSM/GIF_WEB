@@ -12,7 +12,7 @@ import {
   ListIcon,
   QuoteIcon,
   UnderlineIcon,
-} from "../lib/toolbarIcons";
+} from "./toolbarIcons";
 
 export interface ToolbarItem {
   key: string;
@@ -59,7 +59,7 @@ interface EditorToolbarProps {
 }
 
 export default function EditorToolbar({ onItemClick }: EditorToolbarProps) {
-  const t = useTranslations("retrospective.toolbar");
+  const t = useTranslations("markdownToolbar");
   return (
     <div
       role="toolbar"

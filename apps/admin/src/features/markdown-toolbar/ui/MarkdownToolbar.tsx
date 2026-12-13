@@ -17,7 +17,7 @@ import {
   UnderlineIcon,
 } from "../lib/toolbarIcons";
 
-// 학생 앱 회고록 에디터 툴바(widgets/retrospective/ui/EditorToolbar)와 같은 구성·동작이다.
+// 학생 앱 회고록 에디터 툴바(shared/ui/markdown-toolbar)와 같은 구성·동작이다.
 
 interface ToolbarItem {
   key: string;

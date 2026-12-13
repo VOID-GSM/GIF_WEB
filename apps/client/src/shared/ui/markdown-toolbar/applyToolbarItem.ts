@@ -1,4 +1,4 @@
-import type { ToolbarItem } from "../ui/EditorToolbar";
+import type { ToolbarItem } from "./EditorToolbar";
 
 /**
  * 마크다운 툴바 항목을 본문에 적용한 결과와 커서 위치를 돌려준다.

@@ -2,6 +2,19 @@
   "metadata": {
     "description": "光州ソフトウェアマイスター高等学校アイデアフェスティバルのチームプロジェクト管理・資料提出サービス"
   },
+  "markdownToolbar": {
+    "label": "Markdown書式",
+    "bold": "太字",
+    "italic": "斜体",
+    "underline": "下線",
+    "h1": "見出し1",
+    "h2": "見出し2",
+    "list": "リスト",
+    "quote": "引用",
+    "code": "コードブロック",
+    "link": "リンク",
+    "image": "画像を追加（準備中）"
+  },
   "assessment": {
     "toast": {
       "startError": "検査を開始できませんでした。しばらくしてからもう一度お試しください。"
@@ -473,19 +486,6 @@
       "contentLabel": "振り返りの内容",
       "contentPlaceholder": "Markdownで自由に記録してみましょう。",
       "emptyPreview": "プレビューする内容がありません。"
-    },
-    "toolbar": {
-      "label": "Markdown書式",
-      "bold": "太字",
-      "italic": "斜体",
-      "underline": "下線",
-      "h1": "見出し1",
-      "h2": "見出し2",
-      "list": "リスト",
-      "quote": "引用",
-      "code": "コードブロック",
-      "link": "リンク",
-      "image": "画像を追加（準備中）"
     },
     "filter": {
       "categoryLabel": "カテゴリフィルター",
@@ -1049,8 +1049,5 @@
       "commentComingSoon": "書いたコメント一覧は準備中です。",
       "likeComingSoon": "いいねしたプロジェクト一覧は準備中です。"
     }
-  },
-  "user": {
-    "studentCouncil": "生徒会"
   }
 }
