@@ -11,6 +11,7 @@ import { useGetMyComments, useGetMyLikedProjects } from "@/entities/engagement";
 import { formatTimestamp } from "@/entities/form";
 import { useGetRetrospectives } from "@/entities/retrospective";
 import { ThynAvatar, ThynItemCard, useGetThynItems } from "@/entities/thyn";
+import { uniqueBy } from "@/shared/utils";
 import RetrospectiveCard from "@/widgets/retrospective/ui/RetrospectiveCard";
 
 type ActivityTab =
@@ -257,7 +258,10 @@ function CommentHistory() {
   // 더 보기 실패 시에도 isError가 true가 되므로, 첫 로딩 실패(data 없음)만 에러 화면을 보여준다.
   if (!data) return <Message text={t("commentError")} tone="error" />;
 
-  const comments = data.pages.flatMap((page) => page.content);
+  const comments = uniqueBy(
+    data.pages.flatMap((page) => page.content),
+    (comment) => comment.id,
+  );
   if (comments.length === 0) return <Message text={t("noComment")} />;
 
   return (
@@ -318,7 +322,10 @@ function LikeHistory() {
   // 더 보기 실패 시에도 isError가 true가 되므로, 첫 로딩 실패(data 없음)만 에러 화면을 보여준다.
   if (!data) return <Message text={t("likeError")} tone="error" />;
 
-  const projects = data.pages.flatMap((page) => page.content);
+  const projects = uniqueBy(
+    data.pages.flatMap((page) => page.content),
+    (project) => project.projectId,
+  );
   if (projects.length === 0) return <Message text={t("noLike")} />;
 
   return (
