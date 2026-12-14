@@ -15,9 +15,10 @@ const userProfileQuery = (userId: number) => ({
   queryKey: USER_PROFILE_QUERY_KEY(userId),
   queryFn: () => getUserProfile(userId),
   enabled: Number.isInteger(userId) && userId > 0,
-  // 없는 사용자·선생님 계정(404)은 다시 요청해도 결과가 같다
+  // 없는 사용자·선생님 계정(404)은 다시 요청해도 결과가 같다.
+  // 그 외 오류는 앱 기본값(retry: 1)처럼 한 번만 다시 시도한다 — 팀원 수만큼 요청이 나가기 때문.
   retry: (failureCount: number, error: unknown) =>
-    !isProfileNotFoundError(error) && failureCount < 3,
+    !isProfileNotFoundError(error) && failureCount < 1,
 });
 
 export function useGetUserProfile(userId: number) {
