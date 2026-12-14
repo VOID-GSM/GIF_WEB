@@ -27,14 +27,24 @@ const TABS: ActivityTab[] = [
   "like",
 ];
 
-export default function ActivityTabs() {
+// 회고록·북마크는 재학생 전용 기능이라 외부 사용자에게는 뺀다
+const EXTERNAL_TABS: ActivityTab[] = ["assessment", "thyn", "comment", "like"];
+
+interface ActivityTabsProps {
+  isExternal?: boolean;
+}
+
+export default function ActivityTabs({
+  isExternal = false,
+}: ActivityTabsProps) {
   const t = useTranslations("mypage.activity");
-  const [tab, setTab] = useState<ActivityTab>("retrospective");
+  const tabs = isExternal ? EXTERNAL_TABS : TABS;
+  const [tab, setTab] = useState<ActivityTab>(tabs[0]);
 
   return (
     <section className="flex flex-col gap-5 rounded-xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
       <div className="flex gap-1 overflow-x-auto border-b border-gray-100" role="tablist">
-        {TABS.map((key) => (
+        {tabs.map((key) => (
           <button
             key={key}
             type="button"
