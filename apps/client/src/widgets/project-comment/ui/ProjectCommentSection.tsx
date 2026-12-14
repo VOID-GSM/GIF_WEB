@@ -98,31 +98,48 @@ function CommentItem({ projectId, comment }: CommentItemProps) {
   const { author } = comment;
   const authorName = author.name ?? t("unknown");
 
-  // 내 댓글이면 마이페이지, 아니면 작성자 공개 프로필로 보낸다
+  // 내 댓글이면 마이페이지, 아니면 작성자 공개 프로필로 보낸다.
+  // 선생님·찾을 수 없는 사용자는 프로필 조회가 404라 링크를 걸지 않는다.
+  const canViewProfile =
+    comment.isMine ||
+    (author.accountType !== "TEACHER" && author.accountType !== null);
   const profileHref = comment.isMine ? "/mypage" : `/users/${author.id}`;
   const profileLabel = tProfile("viewProfile", { name: authorName });
 
+  const avatar = (
+    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
+      <ProfileImage src={author.profileImage} alt={authorName} />
+    </div>
+  );
+  const nameClassName = "truncate text-sm font-semibold text-gray-900";
+
   return (
     <li className="flex gap-3 py-4">
-      <Link
-        href={profileHref}
-        aria-label={profileLabel}
-        className="shrink-0 self-start rounded-full transition-opacity hover:opacity-80"
-      >
-        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
-          <ProfileImage src={author.profileImage} alt={authorName} />
-        </div>
-      </Link>
+      {canViewProfile ? (
+        <Link
+          href={profileHref}
+          aria-label={profileLabel}
+          className="shrink-0 self-start rounded-full transition-opacity hover:opacity-80"
+        >
+          {avatar}
+        </Link>
+      ) : (
+        <div className="shrink-0 self-start">{avatar}</div>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <Link
-            href={profileHref}
-            title={profileLabel}
-            className="truncate text-sm font-semibold text-gray-900 hover:underline"
-          >
-            {authorName}
-          </Link>
+          {canViewProfile ? (
+            <Link
+              href={profileHref}
+              title={profileLabel}
+              className={`${nameClassName} hover:underline`}
+            >
+              {authorName}
+            </Link>
+          ) : (
+            <span className={nameClassName}>{authorName}</span>
+          )}
           <time
             dateTime={comment.createdAt}
             className="shrink-0 text-xs text-gray-500"
