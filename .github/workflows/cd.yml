@@ -7,8 +7,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # 서버 빌드 timeout(30분) + 재시도 여유. SSH 세션 자체가 멈춰도 6시간 기본값까지 끌지 않는다.
-    timeout-minutes: 75
+    # 배포 스텝 타임아웃(75분)보다 길게 둔 안전장치. job 타임아웃은 '취소'로 처리돼 실패 알림이 가지 않는다.
+    timeout-minutes: 80
 
     steps:
       - name: SSH 키 설정
@@ -19,6 +19,8 @@ jobs:
           ssh-keyscan -p 21103 ssh.gsmsv.site >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: 서버 배포 (SSH)
+        # 서버 빌드 timeout(30분) + 재시도 여유. 스텝 타임아웃은 '실패'로 처리돼 실패 알림까지 이어진다.
+        timeout-minutes: 75
         run: |
           ssh -p 21103 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -i ~/.ssh/id_ed25519 ubuntu@ssh.gsmsv.site << 'EOF'
           set -e
