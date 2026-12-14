@@ -1049,5 +1049,15 @@
       "commentComingSoon": "작성한 댓글 목록은 준비 중이에요.",
       "likeComingSoon": "좋아요한 프로젝트 목록은 준비 중이에요."
     }
+  },
+  "userProfile": {
+    "title": "프로필",
+    "loading": "불러오는 중...",
+    "loadError": "프로필을 불러오지 못했어요.",
+    "notFound": "프로필을 찾을 수 없어요.",
+    "external": "외부 사용자",
+    "empty": "등록되지 않았어요.",
+    "noLinks": "등록된 링크가 없어요.",
+    "viewProfile": "{name} 프로필 보기"
   }
 }
