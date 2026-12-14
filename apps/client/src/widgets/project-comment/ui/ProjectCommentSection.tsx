@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -88,36 +89,51 @@ interface CommentItemProps {
 // 댓글 한 줄 — 본인 댓글이면 2단계(삭제 → 확인/취소)로 삭제한다.
 function CommentItem({ projectId, comment }: CommentItemProps) {
   const t = useTranslations("comment");
+  const tProfile = useTranslations("userProfile");
   const locale = useLocale();
   const deleteComment = useDeleteProjectComment(projectId);
   const [confirming, setConfirming] = useState(false);
   const { author } = comment;
   const authorName = author.name ?? t("unknown");
 
+  // 내 댓글이면 마이페이지, 아니면 작성자 공개 프로필로 보낸다
+  const profileHref = comment.isMine ? "/mypage" : `/users/${author.id}`;
+  const profileLabel = tProfile("viewProfile", { name: authorName });
+
   return (
     <li className="flex gap-3 py-4">
-      {author.profileImage ? (
-        // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={author.profileImage}
-          alt={authorName}
-          className="h-9 w-9 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
-        >
-          {author.name?.charAt(0) ?? "?"}
-        </div>
-      )}
+      <Link
+        href={profileHref}
+        aria-label={profileLabel}
+        className="shrink-0 self-start rounded-full transition-opacity hover:opacity-80"
+      >
+        {author.profileImage ? (
+          // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={author.profileImage}
+            alt={authorName}
+            className="h-9 w-9 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
+          >
+            {author.name?.charAt(0) ?? "?"}
+          </div>
+        )}
+      </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold text-gray-900">
+          <Link
+            href={profileHref}
+            title={profileLabel}
+            className="truncate text-sm font-semibold text-gray-900 hover:underline"
+          >
             {authorName}
-          </span>
+          </Link>
           <time
             dateTime={comment.createdAt}
             className="shrink-0 text-xs text-gray-500"
