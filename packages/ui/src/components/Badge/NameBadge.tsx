@@ -1,5 +1,5 @@
 import { Close } from "../..";
-import DefaultProfileImage from "../Avatar/DefaultProfileImage";
+import ProfileImage from "../Avatar/ProfileImage";
 
 interface NameBadgeProps {
   // 학번 — 공개 응답처럼 학번이 없으면 이름만 표시한다.
@@ -37,13 +37,7 @@ export default function NameBadge({
     >
       {hasAvatar && (
         <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5">
-          {avatar ? (
-            // 업로드 이미지·GitHub 아바타 등 출처가 다양해 next/image 대신 img 를 쓴다
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <DefaultProfileImage />
-          )}
+          <ProfileImage src={avatar} alt="" />
         </span>
       )}
       <span className="font-medium text-gray-900">

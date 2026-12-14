@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { DefaultProfileImage } from "@repo/ui";
+import { ProfileImage } from "@repo/ui";
 
 import { useAuthSession } from "@/entities/auth";
 import {
@@ -109,19 +109,9 @@ function CommentItem({ projectId, comment }: CommentItemProps) {
         aria-label={profileLabel}
         className="shrink-0 self-start rounded-full transition-opacity hover:opacity-80"
       >
-        {author.profileImage ? (
-          // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={author.profileImage}
-            alt={authorName}
-            className="h-9 w-9 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
-            <DefaultProfileImage />
-          </div>
-        )}
+        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
+          <ProfileImage src={author.profileImage} alt={authorName} />
+        </div>
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">

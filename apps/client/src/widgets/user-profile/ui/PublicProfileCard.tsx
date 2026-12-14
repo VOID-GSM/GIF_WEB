@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
-import { DefaultProfileImage } from "@repo/ui";
+import { ProfileImage } from "@repo/ui";
 
 import type { UserProfileResponse } from "@/entities/user";
 
@@ -35,17 +35,10 @@ export default function PublicProfileCard({ profile }: PublicProfileCardProps) {
     <section className={cardClassName}>
       <div className="flex items-center gap-5">
         <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full bg-gray-100">
-          {profile.profileImageUrl ? (
-            // 서버 업로드 이미지·GitHub 아바타 등 출처가 다양해 next/image 대신 img 를 쓴다
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.profileImageUrl}
-              alt={t("imageAlt", { name: profile.name })}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <DefaultProfileImage />
-          )}
+          <ProfileImage
+            src={profile.profileImageUrl}
+            alt={t("imageAlt", { name: profile.name })}
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
