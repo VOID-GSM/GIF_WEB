@@ -218,20 +218,27 @@ function ThynHistory() {
 function LoadMoreButton({
   onClick,
   isLoading,
+  isError,
 }: {
   onClick: () => void;
   isLoading: boolean;
+  isError: boolean;
 }) {
   const t = useTranslations("mypage.activity");
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={isLoading}
-      className="mx-auto cursor-pointer rounded-full bg-gray-100 px-5 py-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      {isLoading ? t("loading") : t("loadMore")}
-    </button>
+    <div className="flex flex-col items-center gap-2">
+      {isError && !isLoading && (
+        <span className="text-[12px] text-red-500">{t("loadMoreError")}</span>
+      )}
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={isLoading}
+        className="cursor-pointer rounded-full bg-gray-100 px-5 py-2 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isLoading ? t("loading") : t("loadMore")}
+      </button>
+    </div>
   );
 }
 
@@ -240,15 +247,15 @@ function CommentHistory() {
   const {
     data,
     isLoading,
-    isError,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useGetMyComments();
 
   if (isLoading) return <Message text={t("loading")} />;
-  if (isError || !data)
-    return <Message text={t("commentError")} tone="error" />;
+  // 더 보기 실패 시에도 isError가 true가 되므로, 첫 로딩 실패(data 없음)만 에러 화면을 보여준다.
+  if (!data) return <Message text={t("commentError")} tone="error" />;
 
   const comments = data.pages.flatMap((page) => page.content);
   if (comments.length === 0) return <Message text={t("noComment")} />;
@@ -289,6 +296,7 @@ function CommentHistory() {
         <LoadMoreButton
           onClick={() => fetchNextPage()}
           isLoading={isFetchingNextPage}
+          isError={isFetchNextPageError}
         />
       )}
     </div>
@@ -300,14 +308,15 @@ function LikeHistory() {
   const {
     data,
     isLoading,
-    isError,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useGetMyLikedProjects();
 
   if (isLoading) return <Message text={t("loading")} />;
-  if (isError || !data) return <Message text={t("likeError")} tone="error" />;
+  // 더 보기 실패 시에도 isError가 true가 되므로, 첫 로딩 실패(data 없음)만 에러 화면을 보여준다.
+  if (!data) return <Message text={t("likeError")} tone="error" />;
 
   const projects = data.pages.flatMap((page) => page.content);
   if (projects.length === 0) return <Message text={t("noLike")} />;
@@ -352,6 +361,7 @@ function LikeHistory() {
         <LoadMoreButton
           onClick={() => fetchNextPage()}
           isLoading={isFetchingNextPage}
+          isError={isFetchNextPageError}
         />
       )}
     </div>

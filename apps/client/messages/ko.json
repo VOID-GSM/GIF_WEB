@@ -1054,7 +1054,8 @@
       "noLike": "아직 좋아요한 프로젝트가 없어요.",
       "likedCount": "좋아요한 프로젝트 {count}개",
       "likeCount": "좋아요 {count}",
-      "loadMore": "더 보기"
+      "loadMore": "더 보기",
+      "loadMoreError": "더 불러오지 못했어요. 다시 시도해 주세요."
     }
   }
 }

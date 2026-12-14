@@ -1054,7 +1054,8 @@
       "noLike": "まだいいねしたプロジェクトがありません。",
       "likedCount": "いいねしたプロジェクト {count}件",
       "likeCount": "いいね {count}",
-      "loadMore": "もっと見る"
+      "loadMore": "もっと見る",
+      "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }
   }
 }
