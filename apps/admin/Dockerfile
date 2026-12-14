@@ -13,7 +13,6 @@ RUN turbo prune admin --docker
 
 # 2) 의존성 설치 — package.json/lockfile이 바뀔 때만 다시 실행된다.
 FROM base AS deps
-RUN apk add --no-cache libc6-compat
 COPY --from=pruner /app/out/json/ .
 RUN npm ci
 
