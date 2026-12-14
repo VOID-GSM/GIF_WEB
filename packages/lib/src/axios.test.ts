@@ -51,6 +51,38 @@ describe("요청 인터셉터: 토큰 첨부", () => {
     expect(authorization).toBe("Bearer valid-token");
   });
 
+  // base64 패딩처럼 토큰 값에 '=' 가 들어가도 잘리지 않아야 한다.
+  it("토큰 값에 '=' 가 포함돼도 전체를 그대로 보낸다", async () => {
+    setCookieValue("other", "x", { path: "/" });
+    setCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN, "abc.def==", { path: "/" });
+    let authorization: string | null = null;
+    server.use(
+      http.get(`${API_URL}/me`, ({ request }) => {
+        authorization = request.headers.get("Authorization");
+        return apiJson({ ok: true });
+      }),
+    );
+
+    await apiClient.get("/me");
+
+    expect(authorization).toBe("Bearer abc.def==");
+  });
+
+  // 세션 쿠키가 다른 origin 의 API 서버로 전송되려면 credentials 가 include 여야 한다.
+  it("API 서버로 쿠키를 함께 보낸다 (credentials: include)", async () => {
+    let credentials: RequestCredentials | null = null;
+    server.use(
+      http.get(`${API_URL}/me`, ({ request }) => {
+        credentials = request.credentials;
+        return apiJson({ ok: true });
+      }),
+    );
+
+    await apiClient.get("/me");
+
+    expect(credentials).toBe("include");
+  });
+
   it("토큰이 없으면 Authorization 헤더를 보내지 않는다", async () => {
     let authorization: string | null = "unset";
     server.use(
