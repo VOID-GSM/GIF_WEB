@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import NameBadge from "../../../components/Badge/NameBadge";
@@ -27,6 +28,11 @@ interface ProjectInfoProps<TMember extends ProjectInfoMember> {
   // 팀원 배지 클릭 핸들러 (예: admin 상세에서 MASTER 관리자가 팀장을 양도).
   // 전달되면 팀원 배지가 클릭 가능해진다.
   onMemberClick?: (member: TMember) => void;
+  // 팀원 배지를 링크로 만들 주소 (예: client 에서 팀원 프로필). undefined 를 돌려주면 링크 없이 렌더링한다.
+  // onMemberClick 이 있으면 그쪽이 우선한다.
+  getMemberHref?: (member: TMember) => string | undefined;
+  // 팀원 프로필 이미지 — 전달되면 배지에 아바타를 붙인다 (이미지가 없으면 기본 프로필 이미지).
+  getMemberImage?: (member: TMember) => string | null | undefined;
 }
 
 const toStudentNumber = (studentNumber?: string) =>
@@ -37,6 +43,8 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
   project,
   summary,
   onMemberClick,
+  getMemberHref,
+  getMemberImage,
 }: ProjectInfoProps<TMember>) {
   const t = useTranslations("projectDetail");
   const readonlyValue = "text-2xl text-gray-900 font-medium";
@@ -85,6 +93,27 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
                 const key = member.userId ?? `${member.name}-${index}`;
                 // 팀장(LEADER)은 양도 대상이 아니므로 클릭 가능한 버튼으로 렌더링하지 않는다.
                 const isClickable = onMemberClick && member.role !== "LEADER";
+                const href = onMemberClick ? undefined : getMemberHref?.(member);
+                const avatar = getMemberImage
+                  ? (getMemberImage(member) ?? null)
+                  : undefined;
+                if (href) {
+                  return (
+                    <Link
+                      key={key}
+                      href={href}
+                      className="rounded-full transition-opacity hover:opacity-80"
+                    >
+                      <NameBadge
+                        id={toStudentNumber(member.studentNumber)}
+                        name={member.name ?? "-"}
+                        isEditable={false}
+                        avatar={avatar}
+                        color={member.role === "LEADER" ? "yellow" : "gray"}
+                      />
+                    </Link>
+                  );
+                }
                 return isClickable ? (
                   <button
                     key={key}
@@ -96,6 +125,7 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
                       id={toStudentNumber(member.studentNumber)}
                       name={member.name ?? "-"}
                       isEditable={false}
+                      avatar={avatar}
                       color="gray"
                     />
                   </button>
@@ -105,6 +135,7 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
                     id={toStudentNumber(member.studentNumber)}
                     name={member.name ?? "-"}
                     isEditable={false}
+                    avatar={avatar}
                     color={member.role === "LEADER" ? "yellow" : "gray"}
                   />
                 );

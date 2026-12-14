@@ -10,7 +10,14 @@ import { DeadlineStatusSection, FormListSection, ProjectInfo } from "@repo/ui";
 import { useAuthSession } from "@/entities/auth";
 import { useIncreaseProjectView } from "@/entities/engagement";
 import { getDeadlineSummary, useGetForms } from "@/entities/form";
-import { useGetMyProject, useGetPublicProject } from "@/entities/project";
+import {
+  useGetMyProject,
+  useGetPublicProject,
+  type ProjectDetailResponse,
+  type ProjectMember,
+  type PublicProjectMember,
+} from "@/entities/project";
+import { useGetUserProfileImages } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
 import { LikeButton } from "@/features/project-like";
 import { CommentIcon, EyeIcon } from "@/shared/ui/EngagementIcons";
@@ -42,6 +49,9 @@ export default function ProjectDetailView({
     canManageTeam && (myProjects?.some((p) => p.id === projectId) ?? false);
 
   const { data: forms } = useGetForms(projectId, { enabled: isMine });
+
+  // 팀원 배지 프로필 이미지 — 공개 응답에는 userId 가 없어 조회하지 않는다
+  const memberImages = useGetUserProfileImages(getProfileMemberIds(project));
 
   // 조회수 — 프로젝트가 로드되면 projectId당 한 번만 집계 (StrictMode 이중 실행 방지)
   const { mutate: increaseView } = useIncreaseProjectView(projectId);
@@ -94,6 +104,15 @@ export default function ProjectDetailView({
         {/* AI 요약(다른 팀 프로젝트일 때만)은 로고 영역과 설명 사이에 노출 */}
         <ProjectInfo
           project={project}
+          // 공개 응답(비로그인·외부 사용자)에는 userId 가 없고, 선생님은 프로필이 없어 링크를 달지 않는다
+          getMemberHref={(member) => {
+            const userId = getProfileUserId(member);
+            return userId === undefined ? undefined : `/users/${userId}`;
+          }}
+          getMemberImage={(member) => {
+            const userId = getProfileUserId(member);
+            return userId === undefined ? undefined : memberImages.get(userId);
+          }}
           summary={
             // AI 요약은 교내 사용자 전용 API — 다른 팀 프로젝트일 때만 노출
             canManageTeam && !isMine ? (
@@ -181,4 +200,26 @@ export default function ProjectDetailView({
       </div>
     </div>
   );
+}
+
+// 프로필을 볼 수 있는 팀원의 id. 공개 응답에는 userId 가 없고,
+// 선생님·찾을 수 없는 사용자(accountType null)는 프로필 조회가 404다.
+function getProfileUserId(member: ProjectMember | PublicProjectMember) {
+  if (
+    !("userId" in member) ||
+    member.accountType === "TEACHER" ||
+    member.accountType === null
+  ) {
+    return undefined;
+  }
+  return member.userId;
+}
+
+function getProfileMemberIds(project?: ProjectDetailResponse) {
+  const members: (ProjectMember | PublicProjectMember)[] =
+    project?.members ?? [];
+  return members.flatMap((member) => {
+    const userId = getProfileUserId(member);
+    return userId === undefined ? [] : [userId];
+  });
 }

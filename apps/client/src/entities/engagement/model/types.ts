@@ -1,3 +1,4 @@
+import type { AccountType } from "@/entities/auth";
 import type { EngagementFields } from "@/entities/project";
 
 export const COMMENT_MAX_LENGTH = 500;
@@ -18,6 +19,8 @@ export interface CommentAuthor {
   // 이름이 비어 있는 사용자가 있을 수 있다 (PublicProjectMember.name 과 동일).
   name: string | null;
   profileImage: string | null;
+  // 선생님은 프로필 조회가 404, 사용자를 찾을 수 없으면 null — 둘 다 프로필 링크를 걸지 않는다.
+  accountType?: AccountType | null;
 }
 
 export interface ProjectComment {

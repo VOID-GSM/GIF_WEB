@@ -5,6 +5,8 @@ import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { USER_PROFILE_QUERY_KEY } from "@/entities/user";
+
 import {
   addMyLink,
   deleteMyLink,
@@ -45,6 +47,8 @@ export function useGetMypage() {
 }
 
 // 응답으로 최신 마이페이지 정보를 내려주는 요청은 캐시를 바로 갈아끼운다.
+// 팀원 배지·프로필 페이지가 쓰는 내 공개 프로필 캐시도 함께 무효화한다
+// (이미지 교체 시 서버가 이전 파일을 지워 옛 URL 이 깨지기 때문).
 function useMypageMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<MypageResponse>,
   messages: { success: ToastKey; error: ToastKey },
@@ -55,6 +59,9 @@ function useMypageMutation<TVariables>(
     mutationFn,
     onSuccess: (data) => {
       queryClient.setQueryData(MYPAGE_QUERY_KEY, data);
+      queryClient.invalidateQueries({
+        queryKey: USER_PROFILE_QUERY_KEY(data.id),
+      });
       toast.success(t(messages.success));
     },
     onError: (error) =>

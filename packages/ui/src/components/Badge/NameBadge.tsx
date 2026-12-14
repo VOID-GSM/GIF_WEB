@@ -1,4 +1,5 @@
 import { Close } from "../..";
+import ProfileImage from "../Avatar/ProfileImage";
 
 interface NameBadgeProps {
   // 학번 — 공개 응답처럼 학번이 없으면 이름만 표시한다.
@@ -8,6 +9,8 @@ interface NameBadgeProps {
   onRemove?: () => void;
   // 색상을 명시하지 않으면 기존 동작 유지 (editable=회색, 아니면 노란색)
   color?: "yellow" | "gray";
+  // 프로필 이미지 — undefined 면 아바타 없이(기존 모양), null 이면 기본 프로필 이미지를 쓴다.
+  avatar?: string | null;
 }
 
 export default function NameBadge({
@@ -16,15 +19,27 @@ export default function NameBadge({
   isEditable,
   onRemove,
   color,
+  avatar,
 }: NameBadgeProps) {
   const resolvedColor = color ?? (isEditable ? "gray" : "yellow");
+  const hasAvatar = avatar !== undefined;
+  const padding = hasAvatar
+    ? "gap-2 pl-1 pr-4"
+    : isEditable
+      ? "px-4"
+      : "px-[26.5px]";
 
   return (
     <div
       className={`flex items-center w-fit h-9 rounded-full
       ${resolvedColor === "gray" ? "bg-gray-200" : "bg-[#fff695] dark:bg-yellow-600/35"}
-      ${isEditable ? "px-4" : "px-[26.5px]"}`}
+      ${padding}`}
     >
+      {hasAvatar && (
+        <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5">
+          <ProfileImage src={avatar} alt="" />
+        </span>
+      )}
       <span className="font-medium text-gray-900">
         {id === undefined ? name : `${id} ${name}`}
       </span>
