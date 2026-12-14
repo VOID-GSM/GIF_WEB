@@ -4,6 +4,7 @@ import type {
   CurrentUserResponse,
   GithubConnectRequest,
   GithubSyncResponse,
+  UserProfileResponse,
 } from "../model/types";
 
 export const getCurrentUser = async () => {
@@ -35,6 +36,14 @@ export const syncGithub = async () => {
     "/api/users/me/github/sync",
     undefined,
     { timeout: GITHUB_SYNC_TIMEOUT_MS },
+  );
+  return data;
+};
+
+// 다른 사용자의 공개 프로필. 선생님 계정·없는 사용자는 404.
+export const getUserProfile = async (userId: number) => {
+  const { data } = await apiClient.get<UserProfileResponse>(
+    `/api/users/${userId}/profile`,
   );
   return data;
 };

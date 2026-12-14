@@ -1,4 +1,5 @@
 import type { AccountType } from "@/entities/auth";
+import type { MypageTeam, UserLink } from "@/entities/mypage";
 
 // GET /api/users/me 응답. 코인 잔액과 GitHub 연동 정보를 함께 내려준다.
 export interface CurrentUserResponse {
@@ -26,4 +27,23 @@ export interface GithubSyncResponse extends CurrentUserResponse {
 
 export interface GithubConnectRequest {
   code: string;
+}
+
+// GET /api/users/{userId}/profile — 다른 사용자의 공개 프로필.
+// 마이페이지 응답에서 email·customProfileImage 를 빼고 accountType 을 더한 형태다.
+// 외부 사용자는 studentNumber·grade·classNo 가 null, teams 가 빈 배열이다.
+export interface UserProfileResponse {
+  id: number;
+  name: string;
+  /** 업로드한 이미지 > GitHub 아바타 > null */
+  profileImageUrl: string | null;
+  accountType: AccountType;
+  studentNumber: string | null;
+  grade: number | null;
+  classNo: number | null;
+  major: string | null;
+  techStacks: string[];
+  /** 팀장인 팀이 먼저 온다 */
+  teams: MypageTeam[];
+  links: UserLink[];
 }
