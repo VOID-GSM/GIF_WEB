@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { DefaultProfileImage } from "@repo/ui";
+
 import type { UserProfileResponse } from "@/entities/user";
 
 const TEAM_ROLES = ["LEADER", "MEMBER"];
@@ -42,9 +44,7 @@ export default function PublicProfileCard({ profile }: PublicProfileCardProps) {
               className="h-full w-full object-cover"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-[28px] font-semibold text-gray-400">
-              {profile.name.slice(0, 1)}
-            </span>
+            <DefaultProfileImage />
           )}
         </div>
 

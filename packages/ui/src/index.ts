@@ -89,6 +89,7 @@ export { default as MajorSubject } from "./svg/MajorSubject";
 export { default as Person } from "./svg/Person";
 export { default as Bell } from "./svg/Bell";
 export { default as Link } from "./svg/Link";
+export { default as DefaultProfileImage } from "./components/Avatar/DefaultProfileImage";
 
 export {
   URL_SUBMISSION_FLAG,

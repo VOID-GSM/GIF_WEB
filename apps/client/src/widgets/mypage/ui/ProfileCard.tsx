@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { toast } from "sonner";
 
+import { DefaultProfileImage } from "@repo/ui";
+
 import {
   useDeleteProfileImage,
   useUpdateProfileImage,
@@ -75,9 +77,7 @@ export default function ProfileCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-[28px] font-semibold text-gray-400">
-              {profile.name.slice(0, 1)}
-            </span>
+            <DefaultProfileImage />
           )}
         </div>
 

@@ -31,7 +31,7 @@ interface ProjectInfoProps<TMember extends ProjectInfoMember> {
   // 팀원 배지를 링크로 만들 주소 (예: client 에서 팀원 프로필). undefined 를 돌려주면 링크 없이 렌더링한다.
   // onMemberClick 이 있으면 그쪽이 우선한다.
   getMemberHref?: (member: TMember) => string | undefined;
-  // 팀원 프로필 이미지 — 전달되면 배지에 아바타를 붙인다 (이미지가 없으면 이름 첫 글자).
+  // 팀원 프로필 이미지 — 전달되면 배지에 아바타를 붙인다 (이미지가 없으면 기본 프로필 이미지).
   getMemberImage?: (member: TMember) => string | null | undefined;
 }
 

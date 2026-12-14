@@ -1,4 +1,5 @@
 import { Close } from "../..";
+import DefaultProfileImage from "../Avatar/DefaultProfileImage";
 
 interface NameBadgeProps {
   // 학번 — 공개 응답처럼 학번이 없으면 이름만 표시한다.
@@ -8,7 +9,7 @@ interface NameBadgeProps {
   onRemove?: () => void;
   // 색상을 명시하지 않으면 기존 동작 유지 (editable=회색, 아니면 노란색)
   color?: "yellow" | "gray";
-  // 프로필 이미지 — undefined 면 아바타 없이(기존 모양), null 이면 이름 첫 글자로 대신한다.
+  // 프로필 이미지 — undefined 면 아바타 없이(기존 모양), null 이면 기본 프로필 이미지를 쓴다.
   avatar?: string | null;
 }
 
@@ -35,13 +36,13 @@ export default function NameBadge({
       ${padding}`}
     >
       {hasAvatar && (
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-gray-500 ring-1 ring-black/5">
+        <span className="h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/5">
           {avatar ? (
             // 업로드 이미지·GitHub 아바타 등 출처가 다양해 next/image 대신 img 를 쓴다
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="" className="h-full w-full object-cover" />
           ) : (
-            name.charAt(0)
+            <DefaultProfileImage />
           )}
         </span>
       )}

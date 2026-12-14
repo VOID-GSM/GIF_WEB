@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { DefaultProfileImage } from "@repo/ui";
+
 import { useAuthSession } from "@/entities/auth";
 import {
   COMMENT_MAX_LENGTH,
@@ -116,11 +118,8 @@ function CommentItem({ projectId, comment }: CommentItemProps) {
             className="h-9 w-9 shrink-0 rounded-full object-cover"
           />
         ) : (
-          <div
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
-          >
-            {author.name?.charAt(0) ?? "?"}
+          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
+            <DefaultProfileImage />
           </div>
         )}
       </Link>
