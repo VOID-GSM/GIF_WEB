@@ -10,6 +10,7 @@ describe("resolveNotificationTarget: 알림 클릭 시 이동 대상", () => {
     ${"  /notice/3  "}            | ${{ type: "internal", href: "/notice/3" }}
     ${"https://gif.test/a?b=1#c"} | ${{ type: "internal", href: "/a?b=1#c" }}
     ${"https://github.com/void"}  | ${{ type: "external", href: "https://github.com/void" }}
+    ${"http://github.com/void"}   | ${{ type: "external", href: "http://github.com/void" }}
   `("$targetUrl → $expected.type", ({ targetUrl, expected }) => {
     expect(resolveNotificationTarget(targetUrl)).toEqual(expected);
   });
