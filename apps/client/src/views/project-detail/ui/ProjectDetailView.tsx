@@ -202,9 +202,14 @@ export default function ProjectDetailView({
   );
 }
 
-// 프로필을 볼 수 있는 팀원의 id. 공개 응답에는 userId 가 없고, 선생님은 프로필 조회가 404다.
+// 프로필을 볼 수 있는 팀원의 id. 공개 응답에는 userId 가 없고,
+// 선생님·찾을 수 없는 사용자(accountType null)는 프로필 조회가 404다.
 function getProfileUserId(member: ProjectMember | PublicProjectMember) {
-  if (!("userId" in member) || member.accountType === "TEACHER") {
+  if (
+    !("userId" in member) ||
+    member.accountType === "TEACHER" ||
+    member.accountType === null
+  ) {
     return undefined;
   }
   return member.userId;
