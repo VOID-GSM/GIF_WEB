@@ -1046,8 +1046,16 @@
       "goDecorate": "꾸미러 가기",
       "ownedCount": "구매한 아이템 {count}개",
       "noOwned": "아직 구매한 아이템이 없어요.",
-      "commentComingSoon": "작성한 댓글 목록은 준비 중이에요.",
-      "likeComingSoon": "좋아요한 프로젝트 목록은 준비 중이에요."
+      "commentError": "작성한 댓글을 불러오지 못했어요.",
+      "noComment": "아직 작성한 댓글이 없어요.",
+      "commentCount": "작성한 댓글 {count}개",
+      "hiddenComment": "관리자가 숨긴 댓글이에요. 프로젝트 화면에는 보이지 않아요.",
+      "likeError": "좋아요한 프로젝트를 불러오지 못했어요.",
+      "noLike": "아직 좋아요한 프로젝트가 없어요.",
+      "likedCount": "좋아요한 프로젝트 {count}개",
+      "likeCount": "좋아요 {count}",
+      "loadMore": "더 보기",
+      "loadMoreError": "더 불러오지 못했어요. 다시 시도해 주세요."
     }
   }
 }

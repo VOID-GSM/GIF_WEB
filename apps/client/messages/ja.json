@@ -1046,8 +1046,16 @@
       "goDecorate": "カスタマイズする",
       "ownedCount": "購入したアイテム {count}個",
       "noOwned": "まだ購入したアイテムがありません。",
-      "commentComingSoon": "書いたコメント一覧は準備中です。",
-      "likeComingSoon": "いいねしたプロジェクト一覧は準備中です。"
+      "commentError": "書いたコメントを読み込めませんでした。",
+      "noComment": "まだ書いたコメントがありません。",
+      "commentCount": "書いたコメント {count}件",
+      "hiddenComment": "管理者が非表示にしたコメントです。プロジェクト画面には表示されません。",
+      "likeError": "いいねしたプロジェクトを読み込めませんでした。",
+      "noLike": "まだいいねしたプロジェクトがありません。",
+      "likedCount": "いいねしたプロジェクト {count}件",
+      "likeCount": "いいね {count}",
+      "loadMore": "もっと見る",
+      "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }
   }
 }
