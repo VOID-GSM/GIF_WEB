@@ -1,5 +1,5 @@
-import { http } from "msw";
-import { afterEach, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { apiClient, setSessionExpected } from "./axios";
 import { getCookieValue, setCookieValue } from "./cookie";
@@ -149,5 +149,48 @@ describe("응답 인터셉터: 세션 만료 시 정리", () => {
     await requestWithStatus(403);
 
     expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe("valid-token");
+  });
+});
+
+describe("응답 인터셉터: 정상 응답·네트워크 에러", () => {
+  // 성공 응답 인터셉터가 응답을 그대로 넘기지 않으면 모든 API 호출 결과가 사라진다.
+  it("성공 응답은 그대로 호출 측에 전달한다", async () => {
+    server.use(http.get(`${API_URL}/projects`, () => apiJson({ items: [1, 2] })));
+
+    const response = await apiClient.get("/projects");
+
+    expect(response.status).toBe(200);
+    expect(response.data).toEqual({ items: [1, 2] });
+  });
+
+  // 서버에 닿지 못한 요청은 response 가 없다. 여기서 TypeError 로 터지면 원래 에러가 가려진다.
+  it("응답이 없는 네트워크 에러도 AxiosError 그대로 전파하고 이동하지 않는다", async () => {
+    login();
+    const location = stubLocation("/projects");
+    location.href = ORIGINAL_HREF;
+    server.use(http.get(`${API_URL}/test`, () => HttpResponse.error()));
+
+    const error = await apiClient.get("/test").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ isAxiosError: true, code: "ERR_NETWORK" });
+    expect(location.href).toBe(ORIGINAL_HREF);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe("valid-token");
+  });
+});
+
+describe("setSessionExpected 기본값", () => {
+  // 로그인 화면만 그리는 앱(admin)은 setSessionExpected 를 부르지 않는다.
+  // 기본값이 false 로 바뀌면 토큰 쿠키가 만료된 401 에서 로그인 페이지로 보내지 못한다.
+  it("호출하지 않으면 로그인 화면으로 간주해 토큰 없는 401 도 세션 만료로 처리한다", async () => {
+    vi.resetModules();
+    // 모듈 전역 상태를 초기값으로 되돌리기 위해 새로 불러온다.
+    const fresh = await import("./axios.js");
+    const location = stubLocation("/projects");
+    location.href = ORIGINAL_HREF;
+    server.use(http.get(`${API_URL}/test`, () => apiStatus(401)));
+
+    await fresh.apiClient.get("/test").catch(() => undefined);
+
+    expect(location.href).toBe("/signin?redirect=%2Fprojects");
   });
 });

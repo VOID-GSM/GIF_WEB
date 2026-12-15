@@ -27,6 +27,11 @@
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*"],
       "outputs": ["coverage/**"]
     },
+    "test:mutation": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "stryker.config.*"],
+      "outputs": ["reports/mutation/**"]
+    },
     "@repo/i18n#lint": {
       "dependsOn": ["^lint"],
       "cache": false

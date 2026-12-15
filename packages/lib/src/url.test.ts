@@ -20,6 +20,7 @@ describe("normalizeUrl", () => {
     ${"HTTPS://A.com"}          | ${"HTTPS://A.com"}
     ${""}                       | ${""}
     ${"   "}                    | ${""}
+    ${"a.com/?next=https://b.com"} | ${"https://a.com/?next=https://b.com"}
   `("$input → $expected", ({ input, expected }) => {
     expect(normalizeUrl(input)).toBe(expected);
   });
@@ -43,6 +44,7 @@ describe("getLinkHost / getLinkPath: 링크 표시용 분리", () => {
     ${"https://www.canva.com/design/1?a=1"} | ${"canva.com"}  | ${"/design/1?a=1"}
     ${"canva.com/"}                       | ${"canva.com"}  | ${""}
     ${"github.com/void"}                  | ${"github.com"} | ${"/void"}
+    ${"blog.www.example.com"}             | ${"blog.www.example.com"} | ${""}
   `("$url → host: $host, path: $path", ({ url, host, path }) => {
     expect(getLinkHost(url)).toBe(host);
     expect(getLinkPath(url)).toBe(path);
@@ -59,6 +61,7 @@ describe("isExternalSubmissionUrl: 업로드 파일과 외부 링크 구분", ()
     url                                    | expected | reason
     ${`${API_URL}/files/form/a.png`}        | ${false} | ${"API 서버의 업로드 파일"}
     ${"https://github.com/void"}           | ${true}  | ${"외부 링크"}
+    ${"http://github.com/void"}            | ${true}  | ${"http 외부 링크"}
     ${"https://api.gif.test.evil.com/x"}   | ${true}  | ${"API 주소로 시작하는 다른 도메인"}
     ${"javascript:alert(1)"}               | ${false} | ${"http(s) 가 아닌 스킴"}
     ${"/files/form/a.png"}                 | ${false} | ${"상대 경로"}
@@ -78,7 +81,14 @@ describe("resolveApiFileUrl", () => {
     ${"/files/a.png"}            | ${`${API_URL}/files/a.png`}
     ${"files/a.png"}             | ${`${API_URL}/files/a.png`}
     ${"https://cdn.com/a.png"}   | ${"https://cdn.com/a.png"}
+    ${"http://cdn.com/a.png"}    | ${"http://cdn.com/a.png"}
+    ${"/go?to=https://a.com"}    | ${`${API_URL}/go?to=https://a.com`}
   `("$filePath → $expected", ({ filePath, expected }) => {
     expect(resolveApiFileUrl(filePath)).toBe(expected);
+  });
+
+  it("API 주소 설정이 없으면 상대 경로로 둔다", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", undefined);
+    expect(resolveApiFileUrl("files/a.png")).toBe("/files/a.png");
   });
 });
