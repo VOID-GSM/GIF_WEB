@@ -12,7 +12,8 @@ export type NotificationTarget =
 export const resolveNotificationTarget = (
   targetUrl?: string | null,
 ): NotificationTarget | null => {
-  const trimmed = targetUrl?.trim();
+  // URL 파서는 탭·개행을 지우므로 "/\t/evil.com" 이 "//evil.com" 으로 바뀐다. 검사 전에 먼저 제거한다.
+  const trimmed = targetUrl?.replace(/[\t\n\r]/g, "").trim();
   if (!trimmed) return null;
 
   let parsed: URL | null = null;
@@ -36,10 +37,11 @@ export const resolveNotificationTarget = (
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
 
   // 같은 사이트의 절대 URL 은 라우터로 이동해야 새로고침 없이 캐시·앱 상태가 유지된다.
+  // "https://gif.test//evil.com" 의 pathname 은 "//evil.com" 이므로 앞쪽 / 를 하나로 줄인다.
   if (typeof window !== "undefined" && parsed.origin === window.location.origin) {
     return {
       type: "internal",
-      href: `${parsed.pathname}${parsed.search}${parsed.hash}`,
+      href: `${parsed.pathname.replace(/^\/+/, "/")}${parsed.search}${parsed.hash}`,
     };
   }
 

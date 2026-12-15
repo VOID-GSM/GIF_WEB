@@ -16,7 +16,15 @@ describe("resolveNotificationTarget: 알림 클릭 시 이동 대상", () => {
 
   // 서버(또는 오염된 데이터)가 내려준 targetUrl 로 외부 사이트·스크립트가 실행되지 않아야 한다.
   describe("보안: 외부 도메인 위장·스크립트 스킴", () => {
-    it.each(["//evil.com", "/\\evil.com", "\\\\evil.com", "///evil.com"])(
+    it.each([
+      "//evil.com",
+      "/\\evil.com",
+      "\\\\evil.com",
+      "///evil.com",
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "https://gif.test//evil.com",
+    ])(
       "%s 는 같은 사이트 경로로 고정한다",
       (targetUrl) => {
         const result = resolveNotificationTarget(targetUrl);
