@@ -28,6 +28,7 @@
       "outputs": ["coverage/**"]
     },
     "test:mutation": {
+      "dependsOn": ["transit"],
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "stryker.config.*"],
       "outputs": ["reports/mutation/**"]
     },
