@@ -8,6 +8,11 @@
     ".": "./src/index.ts",
     "./cookie-keys": "./src/cookie-keys.ts"
   },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
   "dependencies": {
     "@tanstack/react-query": "^5.0.0",
     "axios": "^1.7.0",
@@ -16,7 +21,9 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "*",
+    "@repo/vitest-config": "*",
     "@types/node": "^20.0.0",
+    "msw": "^3.0.10",
     "typescript": "^5.0.0"
   }
 }

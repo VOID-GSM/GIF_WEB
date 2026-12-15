@@ -11,6 +11,54 @@ on:
       - main
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      - name: Write coverage summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "## 🧪 테스트 커버리지"
+            echo ""
+            echo "| 패키지 | Statements | Branches | Functions | Lines |"
+            echo "|---|---|---|---|---|"
+            for f in packages/*/coverage/coverage-summary.json apps/*/coverage/coverage-summary.json; do
+              [ -f "$f" ] || continue
+              node -e '
+                const t = require(process.argv[1]).total;
+                const pkg = process.argv[2].split("/").slice(0, 2).join("/");
+                const p = (k) => `${t[k].pct}%`;
+                console.log(`| ${pkg} | ${p("statements")} | ${p("branches")} | ${p("functions")} | ${p("lines")} |`);
+              ' "$PWD/$f" "$f"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            packages/*/coverage/
+            apps/*/coverage/
+          if-no-files-found: ignore
+
   client-docker-build:
     runs-on: ubuntu-latest
 
