@@ -11,7 +11,8 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "test": "turbo test",
-    "test:coverage": "turbo test:coverage"
+    "test:coverage": "turbo test:coverage",
+    "test:mutation": "turbo test:mutation"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",

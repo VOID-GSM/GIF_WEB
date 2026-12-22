@@ -11,7 +11,8 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.0.0",
@@ -22,6 +23,8 @@
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@repo/vitest-config": "*",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^20.0.0",
     "msw": "^3.0.10",
     "typescript": "^5.0.0"
