@@ -15,6 +15,10 @@ on:
     - cron: '0 18 * * 0' # 매주 월요일 03:00 KST
   workflow_dispatch:
 
+# checkout 과 artifact 업로드만 하므로 읽기 권한으로 제한한다.
+permissions:
+  contents: read
+
 jobs:
   mutation:
     runs-on: ubuntu-latest
