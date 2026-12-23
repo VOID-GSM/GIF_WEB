@@ -6,9 +6,10 @@ import { PODIUM_STYLES, toPlace } from "./podiumStyles";
 
 interface PodiumCardProps {
   item: RankItem;
+  tiedLabel: string;
 }
 
-export default function PodiumCard({ item }: PodiumCardProps) {
+export default function PodiumCard({ item, tiedLabel }: PodiumCardProps) {
   const style = PODIUM_STYLES[toPlace(item.rank)];
 
   return (
@@ -26,6 +27,11 @@ export default function PodiumCard({ item }: PodiumCardProps) {
         >
           {item.rank}
         </span>
+        {item.isTied && (
+          <span className="absolute top-1 right-1 z-10 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold text-gray-700 shadow-sm sm:top-3 sm:right-3 sm:px-2 sm:text-xs">
+            {tiedLabel}
+          </span>
+        )}
         <div className="aspect-square w-full">
           <ProjectLogo
             src={item.logo}
