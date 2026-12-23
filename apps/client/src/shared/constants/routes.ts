@@ -6,7 +6,12 @@ const PUBLIC_PATH_PREFIXES = ["/signin", "/callback", "/intro"];
 
 // 로그인 없이 접근할 수 있는 개별 경로 — 프로젝트 목록·상세만 공개한다.
 // /projects/create, /projects/{id}/edit 은 로그인이 필요하다.
-const PUBLIC_PATH_PATTERNS = [/^\/projects\/?$/, /^\/projects\/\d+\/?$/];
+// /vote 는 비로그인이면 로그인 안내를 보여주므로 열어 둔다(외부 사용자도 투표한다).
+const PUBLIC_PATH_PATTERNS = [
+  /^\/projects\/?$/,
+  /^\/projects\/\d+\/?$/,
+  /^\/vote\/?$/,
+];
 
 export const matchesPathPrefix = (pathname: string, prefixes: string[]) =>
   prefixes.some(
