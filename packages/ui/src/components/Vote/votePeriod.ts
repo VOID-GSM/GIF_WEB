@@ -33,5 +33,7 @@ export function getVotePhase(
   const start = parseKstDateTime(startAt);
   const end = parseKstDateTime(endAt);
   if (start === null || end === null) return "unscheduled";
-  return now < start ? "upcoming" : "ended";
+  // isOpen이 false면 아직 열리지 않았거나 끝난 것이다. 시계 차이로 시작 전 투표가 마감으로 보이지 않게 end와 비교한다.
+  if (now >= end) return "ended";
+  return "upcoming";
 }
