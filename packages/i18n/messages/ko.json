@@ -18,7 +18,8 @@
     "intro": "소개",
     "projects": "프로젝트",
     "signin": "로그인",
-    "logout": "로그아웃"
+    "logout": "로그아웃",
+    "vote": "투표"
   },
   "theme": {
     "select": "테마 선택",
@@ -330,5 +331,64 @@
     "disabled": "이 기기에서 알림을 끕니다.",
     "disableError": "기기 알림을 끄지 못했습니다. 다시 시도해주세요.",
     "blocked": "브라우저 설정에서 이 사이트의 알림 차단을 해제해주세요."
+  },
+  "vote": {
+    "title": "인기상·워스트상 투표",
+    "description": "상마다 1학년 1팀, 2학년 1팀에 투표할 수 있어요. 같은 학년에 다시 투표하면 고른 팀이 바뀌어요.",
+    "typeTabs": "상 종류",
+    "type": {
+      "POPULAR": "인기상",
+      "WORST": "워스트상"
+    },
+    "period": {
+      "label": "투표 기간",
+      "date": "{month}월 {day}일 {time}",
+      "range": "{start} ~ {end}",
+      "unscheduled": "아직 정해지지 않았어요"
+    },
+    "notice": {
+      "voterDisabled": "지금은 내 계정 유형의 투표가 열려 있지 않아요.",
+      "unscheduled": "투표 일정이 아직 정해지지 않았어요.",
+      "upcoming": "아직 투표 기간이 아니에요.",
+      "ended": "투표가 마감되었어요."
+    },
+    "progress": {
+      "label": "학년별 투표 현황",
+      "done": "투표 완료",
+      "todo": "미투표"
+    },
+    "card": {
+      "myVote": "내 투표",
+      "myTeam": "우리 팀",
+      "noSummary": "한 줄 소개가 아직 없어요"
+    },
+    "confirm": {
+      "message": "<strong>{name}</strong>에 투표할까요?",
+      "change": "이미 {previous}에 투표했어요. 투표하면 이 팀으로 바뀌어요.",
+      "cancel": "취소",
+      "submit": "투표하기",
+      "submitChange": "변경하기",
+      "pending": "저장 중..."
+    },
+    "empty": "이 학년에는 후보 팀이 없어요.",
+    "error": {
+      "status": "투표 정보를 불러오지 못했어요.",
+      "candidates": "후보 팀을 불러오지 못했어요."
+    },
+    "toast": {
+      "success": "투표했어요.",
+      "changed": "투표를 변경했어요.",
+      "error": {
+        "VOTER_NOT_ALLOWED": "이 계정은 투표할 수 없어요.",
+        "VOTER_TYPE_DISABLED": "지금은 내 계정 유형의 투표가 열려 있지 않아요.",
+        "OUT_OF_VOTING_PERIOD": "투표 기간이 아니에요.",
+        "AWARD_TYPE_DISABLED": "지금은 이 상에 투표할 수 없어요.",
+        "PROJECT_NOT_FOUND": "존재하지 않는 프로젝트예요.",
+        "PROJECT_NOT_IN_GRADE": "이 학년의 후보 팀이 아니에요.",
+        "OWN_TEAM_VOTE": "자기 팀에는 투표할 수 없어요.",
+        "VOTE_CONFLICT": "투표가 동시에 저장되었어요. 다시 시도해 주세요.",
+        "default": "투표에 실패했어요. 잠시 후 다시 시도해 주세요."
+      }
+    }
   }
 }

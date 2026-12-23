@@ -118,6 +118,16 @@ export { default as LanguageToggle } from "./widgets/Language/ui/LanguageToggle"
 export type { ThemeMode, ResolvedTheme } from "./widgets/Theme/model/type";
 
 export { default as RankView } from "./views/RankView";
+export { default as AwardVoteView } from "./views/AwardVoteView";
+export type { AwardVoteViewProps } from "./views/AwardVoteView";
+export { default as VoteCandidateCard } from "./components/Vote/VoteCandidateCard";
+export { default as VoteConfirmModal } from "./components/Vote/VoteConfirmModal";
+export {
+  getVotePhase,
+  parseKstDateTime,
+  toPeriodParts,
+} from "./components/Vote/votePeriod";
+export type { VotePhase } from "./components/Vote/votePeriod";
 export { default as LandingView } from "./views/LandingView";
 export { default as AboutView } from "./views/AboutView";
 export { default as WinnersView } from "./views/WinnersView";
