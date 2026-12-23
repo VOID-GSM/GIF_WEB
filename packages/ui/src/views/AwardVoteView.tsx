@@ -60,6 +60,11 @@ export default function AwardVoteView({
   voterDisabledMessage,
 }: AwardVoteViewProps) {
   const t = useTranslations("vote");
+  // 워스트상이 꺼져 있으면 제목·설명에서 워스트상을 뺀다.
+  // 투표 현황을 아직 모르면(비로그인·불러오는 중) 두 상을 모두 적는다.
+  const worst = status
+    ? String(status.enabledTypes.includes("WORST"))
+    : "unknown";
 
   return (
     <div className="min-h-dvh w-full bg-background">
@@ -67,10 +72,10 @@ export default function AwardVoteView({
         {header}
         <header className="flex flex-col gap-2">
           <h1 className="text-[24px] font-semibold tracking-[-0.5px] text-gray-900 md:text-[28px]">
-            {t("title")}
+            {t("title", { worst })}
           </h1>
           <p className="text-[14px] break-keep text-gray-500 md:text-[15px]">
-            {t("description")}
+            {t("description", { worst })}
           </p>
         </header>
 
@@ -97,11 +102,10 @@ export default function AwardVoteView({
   );
 }
 
-interface VoteBodyProps
-  extends Omit<
-    AwardVoteViewProps,
-    "header" | "fallback" | "status" | "isStatusPending" | "isStatusError"
-  > {
+interface VoteBodyProps extends Omit<
+  AwardVoteViewProps,
+  "header" | "fallback" | "status" | "isStatusPending" | "isStatusError"
+> {
   status: AwardVoteStatus;
 }
 
