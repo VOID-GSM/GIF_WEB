@@ -122,9 +122,12 @@ function VoteBody({
 }: VoteBodyProps) {
   const t = useTranslations("vote");
   const [selectedType, setSelectedType] = useState<AwardType>("POPULAR");
-  const [confirmTarget, setConfirmTarget] = useState<AwardCandidate | null>(
-    null,
-  );
+  // 모달을 연 시점의 상·학년을 함께 저장한다. 모달이 열린 동안 refetch로 탭이 바뀌어도 고른 상으로 투표한다.
+  const [confirmTarget, setConfirmTarget] = useState<{
+    type: AwardType;
+    grade: AwardGrade;
+    candidate: AwardCandidate;
+  } | null>(null);
 
   // 인기상은 항상, 워스트상은 MASTER가 켰을 때만 탭을 보여준다.
   const availableTypes = AWARD_TYPES.filter(
@@ -138,15 +141,25 @@ function VoteBody({
     status.voterEnabled && status.isOpen && status.enabledTypes.includes(type);
 
   const votedProjectId = getVotedProjectId(status.votes, type, grade);
+
+  const confirmVotedProjectId = confirmTarget
+    ? getVotedProjectId(status.votes, confirmTarget.type, confirmTarget.grade)
+    : undefined;
   const previous =
-    votedProjectId !== undefined
-      ? candidates?.find((candidate) => candidate.projectId === votedProjectId)
+    confirmVotedProjectId !== undefined
+      ? candidates?.find(
+          (candidate) => candidate.projectId === confirmVotedProjectId,
+        )
       : undefined;
 
   const handleConfirm = async () => {
     if (!confirmTarget) return;
     try {
-      await onVote({ type, grade, projectId: confirmTarget.projectId });
+      await onVote({
+        type: confirmTarget.type,
+        grade: confirmTarget.grade,
+        projectId: confirmTarget.candidate.projectId,
+      });
       setConfirmTarget(null);
     } catch {
       // 실패 안내(토스트·가입 화면 이동)는 앱의 mutation이 처리한다. 모달은 그대로 둬서 다시 시도할 수 있게 한다.
@@ -224,7 +237,7 @@ function VoteBody({
                   disabled={
                     !canVote || candidate.isMyTeam || selected || isVoting
                   }
-                  onClick={() => setConfirmTarget(candidate)}
+                  onClick={() => setConfirmTarget({ type, grade, candidate })}
                   projectHref={`/projects/${candidate.projectId}`}
                 />
               </li>
@@ -235,9 +248,9 @@ function VoteBody({
 
       {confirmTarget && (
         <VoteConfirmModal
-          type={type}
-          grade={grade}
-          candidate={confirmTarget}
+          type={confirmTarget.type}
+          grade={confirmTarget.grade}
+          candidate={confirmTarget.candidate}
           previous={previous}
           isPending={isVoting}
           onConfirm={handleConfirm}
