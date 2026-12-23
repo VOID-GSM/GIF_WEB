@@ -1,5 +1,5 @@
-import ScoreAssignView from "@/views/score/ui/ScoreAssignView";
+import ScoreVoteView from "@/views/score/ui/vote/ScoreVoteView";
 
 export default function ScorePage() {
-  return <ScoreAssignView />;
+  return <ScoreVoteView />;
 }

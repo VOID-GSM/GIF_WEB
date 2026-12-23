@@ -10,6 +10,11 @@ import type {
   GetScoreNoticeResponse,
   GetProjectFieldAverageResponse,
   PostScorePeriodRequest,
+  ScorePeriodResponse,
+  ScoreVoteResponse,
+  PutScoreVoteRequest,
+  ScoreVoteResultResponse,
+  VoteGrade,
 } from "../model/types";
 
 export const getMajorScore = (projectId: number) =>
@@ -48,6 +53,19 @@ export const getScoreNotice = () =>
 export const getAllProjectFieldAverages = () =>
   apiClient.get<GetProjectFieldAverageResponse[]>("/api/score/projects/averages");
 
+export const getScorePeriods = () =>
+  apiClient.get<ScorePeriodResponse[]>("/api/score/period");
+
 export const postScorePeriod = (body: PostScorePeriodRequest) =>
   apiClient.post<void>("/api/score/period", body);
+
+export const getScoreVote = (grade: VoteGrade) =>
+  apiClient.get<ScoreVoteResponse>("/api/score/vote", { params: { grade } });
+
+export const putScoreVote = (body: PutScoreVoteRequest) =>
+  apiClient.put<ScoreVoteResponse>("/api/score/vote", body);
+
+export const getScoreVoteResult = (grade: VoteGrade) =>
+  apiClient.get<ScoreVoteResultResponse[]>("/api/score/vote/result", { params: { grade } });
+
 export * from "./criteria";

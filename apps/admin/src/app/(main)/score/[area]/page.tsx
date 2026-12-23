@@ -1,19 +1,7 @@
-import ScoreAreaView from "@/views/score/ui/ScoreAreaView";
+import { redirect } from "next/navigation";
 
-interface Props {
-  params: Promise<{ area: string }>;
-  searchParams: Promise<{ projectId?: string; teamName?: string }>;
-}
-
-export default async function ScoreAreaPage({ params, searchParams }: Props) {
-  const { area }                 = await params;
-  const { projectId, teamName }  = await searchParams;
-  return (
-    <ScoreAreaView
-      key={`${area}-${projectId}`}
-      area={area}
-      projectId={Number(projectId ?? 0)}
-      teamName={teamName ?? ""}
-    />
-  );
+// 심사가 학년별 1·2·3등 순위 선정으로 바뀌어 기존 항목 채점·평가 기준 화면은 막아 둔다(#285).
+// 뷰 코드는 남겨 두었으니 다시 쓸 때는 이 리다이렉트만 되돌리면 된다.
+export default function LegacyScorePage() {
+  redirect("/score");
 }

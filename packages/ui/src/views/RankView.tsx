@@ -61,7 +61,7 @@ export default function RankView({
             </p>
           </div>
         ) : (
-          <RankBoard items={data} />
+          <RankBoard items={data} tiedLabel={t("tied")} />
         )}
 
         {/* 인기상·워스트상은 MASTER가 공개한 상만 공지 응답에 들어온다. */}
