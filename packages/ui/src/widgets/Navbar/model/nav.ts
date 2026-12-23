@@ -6,6 +6,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
   { labelKey: "notice", path: "/notice" },
   { labelKey: "form", path: "/form" },
   { labelKey: "rank", path: "/rank" },
+  { labelKey: "vote", path: "/vote" },
   { labelKey: "score", path: "/score" },
   { labelKey: "stats", path: "/stats" },
   { labelKey: "teachers", path: "/teachers" },
