@@ -7,11 +7,14 @@ import { formatPeriodDateTime } from "./evaluationPeriod";
 interface Props {
   period?: ScorePeriodResponse;
   isLoading: boolean;
+  /** 조회 실패 시 HTTP 상태 코드(있으면 안내 문구에 함께 보여 원인 파악을 돕는다) */
+  errorStatus?: number;
+  isError: boolean;
   /** MASTER에게만 넘긴다. 있으면 팝오버에 "시작일 변경" 버튼이 보인다. */
   onEdit?: () => void;
 }
 
-export default function EvaluationPeriodBadge({ period, isLoading, onEdit }: Props) {
+export default function EvaluationPeriodBadge({ period, isLoading, isError, errorStatus, onEdit }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -24,10 +27,19 @@ export default function EvaluationPeriodBadge({ period, isLoading, onEdit }: Pro
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const statusLabel = isLoading ? "확인 중" : !period ? "알 수 없음" : period.isOpen ? "진행 중" : "기간 아님";
+  const statusLabel = isLoading
+    ? "확인 중"
+    : isError || !period
+      ? "확인 실패"
+      : period.isOpen
+        ? "진행 중"
+        : "기간 아님";
+  // gray-50 토큰은 중간 회색(#939393)이라 배경으로 쓰면 글자가 묻힌다. gray-100을 쓴다.
   const tone = period?.isOpen
     ? "border-green-500 text-green-700 bg-green-50"
-    : "border-gray-300 text-gray-500 bg-gray-50";
+    : isError
+      ? "border-orange-400 text-orange-600 bg-orange-50"
+      : "border-gray-300 text-gray-700 bg-gray-100 dark:text-gray-200";
 
   return (
     <div className="relative" ref={rootRef}>
@@ -52,9 +64,13 @@ export default function EvaluationPeriodBadge({ period, isLoading, onEdit }: Pro
               </p>
             </>
           ) : (
-            <p className="text-[13px] font-medium text-gray-800">기간 정보를 불러오지 못했습니다.</p>
+            <p className="text-[13px] font-medium text-gray-800">
+              기간 정보를 불러오지 못했습니다{errorStatus ? ` (${errorStatus})` : ""}.
+              <br />
+              <span className="text-[12px] font-normal text-gray-600">저장할 때 서버가 기간을 다시 확인합니다.</span>
+            </p>
           )}
-          <p className="pt-2 text-[12px] text-gray-500">기간 안에서만 순위를 저장·수정할 수 있습니다.</p>
+          <p className="pt-2 text-[12px] text-gray-600">기간 안에서만 순위를 저장·수정할 수 있습니다.</p>
           {onEdit && (
             <button
               type="button"

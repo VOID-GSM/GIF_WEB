@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useGetMyInfo } from "@/entities/mypage";
 import { useGetFilteredProjects, useStoredGrade } from "@/entities/project";
 import {
+  getApiErrorStatus,
   useGetScorePeriod,
   useGetScoreVote,
   usePutScoreVote,
@@ -37,7 +38,12 @@ export default function ScoreVoteView() {
   const canVote = !!myInfo?.adminRole && !isPrivilegedAdmin;
   const isMaster = myInfo?.adminRole === "MASTER";
 
-  const { data: period, isLoading: isPeriodLoading } = useGetScorePeriod("VOTE");
+  const {
+    data: period,
+    isLoading: isPeriodLoading,
+    isError: isPeriodError,
+    error: periodError,
+  } = useGetScorePeriod("VOTE");
   const { mutate: setScorePeriod, isPending: isSettingPeriod } = useSetScorePeriod();
 
   const { data: projects = [], isLoading: isProjectsLoading } = useGetFilteredProjects(grade, storedGrade !== null);
@@ -47,8 +53,9 @@ export default function ScoreVoteView() {
   const { picks, isDirty, pickedCount, assign, clear, reset } = useVoteDraft(grade, savedVote);
   useUnsavedChangesGuard(isDirty);
 
-  const isOpen = period?.isOpen ?? false;
-  const readOnly = !canVote || !isOpen || isSaving;
+  // 기간을 못 불러왔을 때는 막지 않는다. 저장 시 서버가 기간을 검증하고 사유를 돌려준다.
+  const isClosed = !!period && !period.isOpen;
+  const readOnly = !canVote || isClosed || isPeriodLoading || isSaving;
 
   const sortedTeams = useMemo(
     () => [...projects].sort((a, b) => a.teamName.localeCompare(b.teamName)),
@@ -82,7 +89,8 @@ export default function ScoreVoteView() {
   function renderNotice() {
     if (isMyInfoLoading || isPeriodLoading) return null;
     if (!canVote) return "순위를 선정할 권한이 없는 계정입니다. 결과는 득표 집계 탭에서 볼 수 있습니다.";
-    if (!isOpen) return "지금은 심사 기간이 아니라 순위를 저장할 수 없습니다.";
+    if (isPeriodError) return "심사 기간 정보를 불러오지 못했습니다. 저장하면 서버가 기간을 확인합니다.";
+    if (isClosed) return "지금은 심사 기간이 아니라 순위를 저장할 수 없습니다.";
     return null;
   }
 
@@ -113,6 +121,8 @@ export default function ScoreVoteView() {
             <EvaluationPeriodBadge
               period={period}
               isLoading={isPeriodLoading}
+              isError={isPeriodError}
+              errorStatus={getApiErrorStatus(periodError)}
               onEdit={isMaster ? () => setIsEditingPeriod(true) : undefined}
             />
           </div>
@@ -128,7 +138,7 @@ export default function ScoreVoteView() {
           <VoteGuidePanel />
 
           {notice && (
-            <p className="rounded-lg bg-gray-50 px-4 py-2.5 text-sm text-gray-500">{notice}</p>
+            <p className="rounded-lg bg-gray-100 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200">{notice}</p>
           )}
 
           <VoteSlotBoard picks={picks} teamNameById={teamNameById} readOnly={readOnly} onClear={clear} />
@@ -147,7 +157,7 @@ export default function ScoreVoteView() {
                     type="button"
                     onClick={reset}
                     disabled={isSaving}
-                    className="px-4 py-2.5 rounded-xl text-sm font-medium border border-gray-300 text-gray-600 hover:bg-gray-50 disabled:opacity-50 cursor-pointer transition-colors dark:hover:bg-gray-800"
+                    className="px-4 py-2.5 rounded-xl text-sm font-medium border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-50 cursor-pointer transition-colors dark:hover:bg-gray-800"
                   >
                     되돌리기
                   </button>

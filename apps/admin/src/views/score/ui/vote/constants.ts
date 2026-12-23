@@ -15,7 +15,7 @@ export const SLOT_META: Record<VoteSlot, { label: string; points: number; tone: 
   second: {
     label: "2등",
     points: VOTE_RANK_POINTS.second,
-    tone: "border-gray-400 bg-gray-50 text-gray-700",
+    tone: "border-gray-400 bg-gray-100 text-gray-700 dark:text-gray-200",
   },
   third: {
     label: "3등",

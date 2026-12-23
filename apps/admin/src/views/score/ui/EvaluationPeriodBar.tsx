@@ -40,7 +40,7 @@ export default function EvaluationPeriodBar({ isPending, onConfirm, onCancel }: 
             <button
               type="button"
               onClick={onCancel}
-              className="py-[6px] px-[12px] rounded-[8px] text-[12px] font-medium border border-gray-300 text-gray-600 bg-white hover:bg-gray-50 cursor-pointer transition-colors"
+              className="py-[6px] px-[12px] rounded-[8px] text-[12px] font-medium border border-gray-300 text-gray-600 bg-white hover:bg-gray-100 cursor-pointer transition-colors"
             >
               닫기
             </button>
@@ -79,7 +79,7 @@ export default function EvaluationPeriodBar({ isPending, onConfirm, onCancel }: 
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowConfirm(false)}
-                className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 text-gray-600 hover:bg-gray-50 cursor-pointer transition-colors dark:hover:bg-gray-800"
+                className="px-4 py-2 rounded-xl text-sm font-medium border border-gray-300 text-gray-600 hover:bg-gray-100 cursor-pointer transition-colors dark:hover:bg-gray-800"
               >
                 취소
               </button>
