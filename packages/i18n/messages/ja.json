@@ -15,9 +15,11 @@
     "assessment": "能力検査",
     "thyn": "ティンカスタマイズ",
     "mypage": "マイページ",
+    "intro": "紹介",
     "projects": "プロジェクト",
     "signin": "ログイン",
-    "logout": "ログアウト"
+    "logout": "ログアウト",
+    "vote": "投票"
   },
   "theme": {
     "select": "テーマ選択",
@@ -177,7 +179,18 @@
   },
   "rank": {
     "error": "順位情報を読み込めませんでした",
-    "empty": "まだ順位は発表されていません"
+    "empty": "まだ順位は発表されていません",
+    "tied": "同率",
+    "award": {
+      "title": {
+        "POPULAR": "人気賞",
+        "WORST": "ワースト賞"
+      },
+      "empty": "受賞チームはありません",
+      "tied": "同率受賞",
+      "votes": "{count}票",
+      "rate": "{rate}%"
+    }
   },
   "intro": {
     "nav": {
@@ -329,5 +342,66 @@
     "disabled": "この端末の通知をオフにします。",
     "disableError": "端末通知をオフにできませんでした。もう一度お試しください。",
     "blocked": "ブラウザの設定でこのサイトの通知ブロックを解除してください。"
+  },
+  "vote": {
+    "title": "{worst, select, false {人気賞投票} other {人気賞・ワースト賞投票}}",
+    "description": "{worst, select, false {学年ごとに人気賞1チームに投票できます。1年生・2年生どちらにも投票すると2票になります。} other {学年ごとに人気賞1チーム、ワースト賞1チームに投票できます。1年生・2年生どちらにも投票すると人気賞2票、ワースト賞2票になります。}} 同じ学年にもう一度投票すると選んだチームが変わります。",
+    "typeTabs": "賞の種類",
+    "type": {
+      "POPULAR": "人気賞",
+      "WORST": "ワースト賞"
+    },
+    "period": {
+      "label": "投票期間",
+      "date": "{month}月{day}日 {time}",
+      "range": "{start} ~ {end}",
+      "unscheduled": "まだ決まっていません"
+    },
+    "notice": {
+      "voterDisabled": "現在、あなたのアカウント種別の投票は受け付けていません。",
+      "unscheduled": "まだ投票期間ではありません。",
+      "upcoming": "まだ投票期間ではありません。",
+      "ended": "投票は締め切られました。"
+    },
+    "progress": {
+      "label": "学年別の投票状況",
+      "done": "投票済み",
+      "todo": "未投票"
+    },
+    "card": {
+      "myVote": "自分の投票",
+      "myTeam": "自分のチーム",
+      "noSummary": "一言紹介はまだありません",
+      "viewProject": "プロジェクトを見る ↗",
+      "viewProjectLabel": "{name}のプロジェクトを新しいタブで見る"
+    },
+    "confirm": {
+      "message": "<strong>{name}</strong>に投票しますか？",
+      "change": "すでに{previous}に投票しています。投票するとこのチームに変更されます。",
+      "cancel": "キャンセル",
+      "submit": "投票する",
+      "submitChange": "変更する",
+      "pending": "保存中..."
+    },
+    "empty": "この学年には候補チームがありません。",
+    "error": {
+      "status": "投票情報を読み込めませんでした。",
+      "candidates": "候補チームを読み込めませんでした。"
+    },
+    "toast": {
+      "success": "投票しました。",
+      "changed": "投票を変更しました。",
+      "error": {
+        "VOTER_NOT_ALLOWED": "このアカウントは投票できません。",
+        "VOTER_TYPE_DISABLED": "現在、あなたのアカウント種別の投票は受け付けていません。",
+        "OUT_OF_VOTING_PERIOD": "投票期間ではありません。",
+        "AWARD_TYPE_DISABLED": "現在、この賞には投票できません。",
+        "PROJECT_NOT_FOUND": "存在しないプロジェクトです。",
+        "PROJECT_NOT_IN_GRADE": "この学年の候補チームではありません。",
+        "OWN_TEAM_VOTE": "自分のチームには投票できません。",
+        "VOTE_CONFLICT": "投票が同時に保存されました。もう一度お試しください。",
+        "default": "投票に失敗しました。しばらくしてからもう一度お試しください。"
+      }
+    }
   }
 }

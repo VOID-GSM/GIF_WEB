@@ -37,6 +37,9 @@ export function useCreateProjectComment(projectId: number) {
       queryClient.invalidateQueries({
         queryKey: engagementQueryKeys.comments(projectId),
       });
+      queryClient.invalidateQueries({
+        queryKey: engagementQueryKeys.myComments,
+      });
       queryClient.setQueriesData<ProjectEngagementFields>(
         { queryKey: engagementQueryKeys.projectDetail(projectId) },
         (old) => (old ? { ...old, commentCount: old.commentCount + 1 } : old),

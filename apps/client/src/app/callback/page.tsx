@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useGetOAuthCallback, type OAuthProvider } from "@/entities/auth";
 import {
   COOKIE_KEYS,
+  EXTERNAL_SIGNUP_PATH,
   isExternalAllowedPath,
   OAUTH_SESSION_KEYS,
   PUBLIC_HOME_PATH,
@@ -138,10 +139,17 @@ const CallbackContent = () => {
         const returnTo = sanitizeReturnPath(data.returnTo);
 
         if (isExternal) {
-          // 외부 사용자는 회원가입(포지션 선택) 없이 공개 페이지만 이용한다.
+          // 외부 사용자는 포지션 선택 없이 공개 페이지·허용된 기능만 이용한다.
           const canReturn =
             returnTo && isExternalAllowedPath(returnTo.split(/[?#]/)[0]);
-          router.replace(canReturn ? returnTo : PUBLIC_HOME_PATH);
+          const nextPath = canReturn ? returnTo : PUBLIC_HOME_PATH;
+          // 첫 가입이면 이름·휴대전화번호·약관 동의를 받은 뒤 원래 페이지로 돌아온다.
+          // 필드가 없으면(프로필 API 배포 전 서버) 가입 화면에 갇히지 않도록 완료로 본다.
+          router.replace(
+            data.profileCompleted === false
+              ? buildSignupPath(nextPath, EXTERNAL_SIGNUP_PATH)
+              : nextPath,
+          );
           return;
         }
 

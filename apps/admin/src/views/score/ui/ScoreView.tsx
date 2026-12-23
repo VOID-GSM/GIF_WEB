@@ -1,75 +1,23 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useGetMyInfo } from "@/entities/mypage";
-import { useGetFilteredProjects } from "@/entities/project";
-import type { Grade } from "@/entities/project";
-import { useScoreNotice, useGetAllProjectFieldAverages } from "@/entities/score";
-import { getRank } from "@repo/lib";
+import { useStoredGrade } from "@/entities/project";
+import { useGetScoreVoteResult, useScoreNotice } from "@/entities/score";
 import ScoreTabNav from "./ScoreTabNav";
 import ScoreCollectionFilterBar from "./ScoreCollectionFilterBar";
 import ScoreCollectionTable from "./ScoreCollectionTable";
+import { SCORE_GRADE_STORAGE_KEY } from "./vote/constants";
 
-const GRADE_STORAGE_KEY = "score_assign_grade";
-
+// "득표 집계" 탭 — 학년별 순위 투표 결과(5·3·1점 합산)
 export default function ScoreView() {
-  const subscribe = useMemo(() => (callback: () => void) => {
-    window.addEventListener("storage", callback);
-    return () => window.removeEventListener("storage", callback);
-  }, []);
-  const grade = useSyncExternalStore(
-    subscribe,
-    () => (localStorage.getItem(GRADE_STORAGE_KEY) === "2" ? 2 : 1) as Grade,
-    () => 1 as Grade,
-  );
-
-  function handleGradeChange(g: Grade) {
-    localStorage.setItem(GRADE_STORAGE_KEY, String(g));
-    window.dispatchEvent(new Event("storage"));
-  }
+  const { grade: storedGrade, setGrade } = useStoredGrade(SCORE_GRADE_STORAGE_KEY);
+  const grade = storedGrade ?? 1;
 
   const { mutate: noticeScore, isPending: isNoticing } = useScoreNotice();
   const { data: myInfo } = useGetMyInfo();
   const canNotice = myInfo?.adminRole === "MASTER";
 
-  const {
-    data: rankRows = [],
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["score", "rank", grade],
-    queryFn: async () => (await getRank(grade)).data,
-  });
-
-  const { data: fieldAverages } = useGetAllProjectFieldAverages();
-  const { data: filteredProjects = [] } = useGetFilteredProjects(grade);
-
-  const scoreRows = useMemo(() => {
-    // projectId → teamName 매핑 (공지 발행 여부와 무관하게 항상 채워지는 프로젝트 목록 기준)
-    const teamNameByProjectId = new Map(filteredProjects.map((p) => [p.id, p.teamName]));
-    // teamName → 영역별 평균 매핑 (field-averages는 projectId만 보유 → 위 맵으로 연결)
-    const fieldByTeam = new Map(
-      (fieldAverages ?? []).flatMap((f) => {
-        const teamName = teamNameByProjectId.get(f.projectId);
-        return teamName ? [[teamName, f] as const] : [];
-      }),
-    );
-
-    return [...(rankRows ?? [])]
-      .sort((a, b) => a.rank - b.rank)
-      .map(({ rank, teamName }) => {
-        const field = fieldByTeam.get(teamName);
-        return {
-          rank,
-          teamName,
-          majorAverage: field?.majorAverage,
-          reportAverage: field?.reportAverage,
-          communityAverage: field?.communityAverage,
-          grandTotalAverage: field?.grandTotalAverage,
-        };
-      });
-  }, [rankRows, fieldAverages, filteredProjects]);
+  const { data: rows = [], isLoading, isError } = useGetScoreVoteResult(grade);
 
   return (
     <div className="min-h-dvh bg-background flex flex-col items-center justify-center px-4 py-8 sm:px-6">
@@ -78,16 +26,16 @@ export default function ScoreView() {
         <div className="w-full flex flex-col sm:max-h-[600px] bg-white rounded-2xl border border-gray-200 shadow-new p-4 sm:p-7 md:p-10">
           <ScoreCollectionFilterBar
             grade={grade}
-            onGradeChange={handleGradeChange}
+            onGradeChange={setGrade}
             canNotice={canNotice}
             isNoticing={isNoticing}
             onNotice={() => noticeScore()}
           />
-          <ScoreCollectionTable isLoading={isLoading} isError={isError} scoreRows={scoreRows} />
+          <ScoreCollectionTable isLoading={isLoading || storedGrade === null} isError={isError} rows={rows} />
           <p className="mt-2 text-xs text-gray-400">
-            전공·보고서·사회 점수는 채점 항목 합계가 아닌 평균 점수입니다.
+            총점 = 1등 표 × 5 + 2등 표 × 3 + 3등 표 × 1. 총점 → 1등 표 수 → 2등 표 수 순으로 순위를 정합니다.
             <br />
-            총점수는 이 세 평균의 합입니다(반올림으로 1점 정도 차이가 날 수 있습니다).
+            셋 다 같으면 공동 순위로 표시하며, 최종 순위는 전문교육부가 협의해 결정합니다.
           </p>
         </div>
       </div>
