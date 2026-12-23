@@ -26,6 +26,8 @@ export interface SignInResponse {
   adminTeam: string | null;
   clientRole: string | null;
   clientTeam: string | null;
+  // 외부 사용자가 이름·휴대전화번호를 입력했는지 (학생·선생님은 항상 true)
+  profileCompleted: boolean;
   // 로그인 시작 시 넘긴 복귀 경로 (서버에서 검증, 없으면 null)
   returnTo: string | null;
 }
