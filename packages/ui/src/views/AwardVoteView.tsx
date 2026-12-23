@@ -149,11 +149,13 @@ function VoteBody({
     }
   };
 
-  const notice = !status.voterEnabled
-    ? (voterDisabledMessage ?? t("notice.voterDisabled"))
-    : phase !== "open"
+  // 기간 밖이면 투표자 유형과 상관없이 아무도 투표할 수 없으므로 기간 안내를 먼저 보여준다.
+  const notice =
+    phase !== "open"
       ? t(`notice.${phase}`)
-      : null;
+      : !status.voterEnabled
+        ? (voterDisabledMessage ?? t("notice.voterDisabled"))
+        : null;
 
   return (
     <>
