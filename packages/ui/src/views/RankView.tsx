@@ -60,7 +60,7 @@ export default function RankView({
             </p>
           </div>
         ) : (
-          <RankBoard items={data} />
+          <RankBoard items={data} tiedLabel={t("tied")} />
         )}
       </section>
     </div>

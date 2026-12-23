@@ -129,7 +129,7 @@ export default function ProjectDetailView({
         </div>
 
         {/* 하단 — 역할별 점수 부여 버튼 */}
-        <ScoreAssignSection projectId={projectId} />
+        <ScoreAssignSection />
       </div>
 
       {transferTarget && (

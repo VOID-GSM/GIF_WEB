@@ -3,23 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// 심사가 학년별 1·2·3등 순위 선정으로 바뀌어 "평가 기준" 탭은 숨겼다(#285).
 const TABS = [
-  { label: "점수 부여", href: "/score" },
-  { label: "점수 합계", href: "/score/collection" },
-  { label: "평가 기준", href: "/score/criteria" },
+  { label: "순위 선정", href: "/score" },
+  { label: "득표 집계", href: "/score/collection" },
 ] as const;
-
-// "점수 부여" 탭이 아닌 /score 하위 경로
-const OTHER_TAB_PATHS = ["/score/collection", "/score/criteria"];
 
 export default function ScoreTabNav() {
   const pathname = usePathname();
 
   function isActive(href: string) {
-    if (href === "/score") {
-      // /score/[area], /score/items 등 채점 화면은 "점수 부여" 탭으로 본다.
-      return pathname === "/score" || (pathname.startsWith("/score/") && !OTHER_TAB_PATHS.some((p) => pathname.startsWith(p)));
-    }
+    if (href === "/score") return pathname === "/score";
     return pathname === href || pathname.startsWith(href + "/");
   }
 

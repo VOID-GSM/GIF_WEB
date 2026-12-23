@@ -1,30 +1,38 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { postScorePeriod } from "../api";
+import { getScorePeriods, postScorePeriod } from "../api";
+import { getApiErrorMessage } from "../lib/getApiErrorMessage";
+import type { ScorePeriodCategory } from "../model/types";
 
-// 이미 설정된 기간을 다시 설정하려 할 때 백엔드가 내려주는 상태 코드.
-// TODO: 실제 백엔드 응답으로 검증되면 필요 시 조정한다.
-const ALREADY_SET_STATUS = 409;
+const scorePeriodKey = ["score", "period"] as const;
 
-export function isAlreadySetError(error: unknown): boolean {
-  const status = (error as { response?: { status?: number } })?.response?.status;
-  return status === ALREADY_SET_STATUS;
+// 영역별 평가 기간(MAJOR·REPORT·SOCIAL·VOTE). 설정된 적이 없는 영역은 기본 기간이 isDefault=true로 온다.
+export function useGetScorePeriods() {
+  return useQuery({
+    queryKey: scorePeriodKey,
+    queryFn: async () => (await getScorePeriods()).data,
+  });
 }
 
+export function useGetScorePeriod(category: ScorePeriodCategory) {
+  const query = useGetScorePeriods();
+  return { ...query, data: query.data?.find((p) => p.category === category) };
+}
+
+// 시작일만 바꿀 수 있다(마감은 12/29 23:59:59 고정). MASTER가 아니면 서버가 400을 준다.
 export function useSetScorePeriod() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: postScorePeriod,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: scorePeriodKey });
       toast.success("평가 시작일이 설정되었습니다.");
     },
     onError: (error) => {
-      if (isAlreadySetError(error)) {
-        toast.error("이미 다른 담당자가 평가 시작일을 설정했습니다.");
-        return;
-      }
-      toast.error("평가 시작일 설정에 실패했습니다. 잠시 후 다시 시도해주세요.");
+      toast.error(getApiErrorMessage(error, "평가 시작일 설정에 실패했습니다. 잠시 후 다시 시도해주세요."));
     },
   });
 }
