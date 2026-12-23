@@ -95,10 +95,11 @@ const CallbackContent = () => {
             returnTo && isExternalAllowedPath(returnTo.split(/[?#]/)[0]);
           const nextPath = canReturn ? returnTo : PUBLIC_HOME_PATH;
           // 첫 가입이면 이름·휴대전화번호·약관 동의를 받은 뒤 원래 페이지로 돌아온다.
+          // 필드가 없으면(프로필 API 배포 전 서버) 가입 화면에 갇히지 않도록 완료로 본다.
           router.replace(
-            data.profileCompleted
-              ? nextPath
-              : buildSignupPath(nextPath, EXTERNAL_SIGNUP_PATH),
+            data.profileCompleted === false
+              ? buildSignupPath(nextPath, EXTERNAL_SIGNUP_PATH)
+              : nextPath,
           );
           return;
         }

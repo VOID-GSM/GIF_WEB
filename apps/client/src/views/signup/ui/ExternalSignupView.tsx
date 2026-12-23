@@ -45,9 +45,11 @@ export default function ExternalSignupView() {
   const { mutate, isPending } = usePostExternalProfile();
 
   // 가입 화면은 이름·전화번호를 입력하지 않은 외부 사용자에게만 보인다.
+  // profileCompleted 가 없으면(프로필 API 배포 전 서버) 완료로 본다.
   const { data: me, isLoading: isMeLoading } = useGetMe();
   const shouldLeave =
-    !!me && (me.accountType !== "EXTERNAL" || me.profileCompleted);
+    !!me &&
+    (me.accountType !== "EXTERNAL" || me.profileCompleted !== false);
 
   useEffect(() => {
     if (!me || !shouldLeave) return;
