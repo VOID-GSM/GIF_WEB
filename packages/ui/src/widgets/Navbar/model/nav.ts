@@ -18,6 +18,7 @@ export const CLIENT_NAV_ITEMS: NavItem[] = [
   { labelKey: "notice", path: "/notice" },
   { labelKey: "form", path: "/form" },
   { labelKey: "rank", path: "/rank" },
+  { labelKey: "vote", path: "/vote" },
   { labelKey: "retrospective", path: "/retrospective" },
   { labelKey: "inquiry", path: "/inquiry" },
   { labelKey: "assessment", path: "/assessment" },
