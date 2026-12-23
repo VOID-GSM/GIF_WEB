@@ -370,7 +370,9 @@
     "card": {
       "myVote": "내 투표",
       "myTeam": "우리 팀",
-      "noSummary": "한 줄 소개가 아직 없어요"
+      "noSummary": "한 줄 소개가 아직 없어요",
+      "viewProject": "프로젝트 보기 ↗",
+      "viewProjectLabel": "{name} 프로젝트 새 탭에서 보기"
     },
     "confirm": {
       "message": "<strong>{name}</strong>에 투표할까요?",

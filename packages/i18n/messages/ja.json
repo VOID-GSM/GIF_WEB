@@ -370,7 +370,9 @@
     "card": {
       "myVote": "自分の投票",
       "myTeam": "自分のチーム",
-      "noSummary": "一言紹介はまだありません"
+      "noSummary": "一言紹介はまだありません",
+      "viewProject": "プロジェクトを見る ↗",
+      "viewProjectLabel": "{name}のプロジェクトを新しいタブで見る"
     },
     "confirm": {
       "message": "<strong>{name}</strong>に投票しますか？",

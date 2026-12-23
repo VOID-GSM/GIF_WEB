@@ -212,21 +212,25 @@ function VoteBody({
       ) : candidates.length === 0 ? (
         <EmptyMessage>{t("empty")}</EmptyMessage>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {candidates.map((candidate) => {
             const selected = candidate.projectId === votedProjectId;
             return (
-              <VoteCandidateCard
-                key={candidate.projectId}
-                candidate={candidate}
-                selected={selected}
-                // 학생은 자기 팀에 투표할 수 없고, 이미 고른 팀을 다시 고를 필요는 없다.
-                disabled={!canVote || candidate.isMyTeam || selected || isVoting}
-                onClick={() => setConfirmTarget(candidate)}
-              />
+              <li key={candidate.projectId}>
+                <VoteCandidateCard
+                  candidate={candidate}
+                  selected={selected}
+                  // 학생은 자기 팀에 투표할 수 없고, 이미 고른 팀을 다시 고를 필요는 없다.
+                  disabled={
+                    !canVote || candidate.isMyTeam || selected || isVoting
+                  }
+                  onClick={() => setConfirmTarget(candidate)}
+                  projectHref={`/projects/${candidate.projectId}`}
+                />
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {confirmTarget && (
@@ -306,11 +310,11 @@ function EmptyMessage({ children }: { children: ReactNode }) {
 
 function VoteGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {Array.from({ length: 8 }, (_, index) => (
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
-          className="h-[200px] animate-pulse rounded-[12px] bg-gray-100"
+          className="h-[120px] animate-pulse rounded-[12px] bg-gray-100"
         />
       ))}
     </div>
