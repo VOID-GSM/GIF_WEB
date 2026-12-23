@@ -7,4 +7,7 @@ export const engagementQueryKeys = {
   projectDetail: projectQueryKeys.detail,
   projectFilter: projectQueryKeys.filters,
   comments: (projectId: number) => ["project", "comments", projectId] as const,
+  // 마이페이지 활동 목록 — 댓글 작성·삭제, 좋아요 토글 후 무효화한다.
+  myComments: ["users", "me", "comments"] as const,
+  myLikes: ["users", "me", "likes"] as const,
 };

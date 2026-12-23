@@ -26,6 +26,8 @@ export interface SignInResponse {
   adminTeam: string | null;
   clientRole: string | null;
   clientTeam: string | null;
+  /** 학생회 여부 (학생이 아니면 항상 false) */
+  studentCouncil?: boolean;
   // 외부 사용자가 이름·휴대전화번호를 입력했는지 (학생·선생님은 항상 true)
   profileCompleted: boolean;
   // 로그인 시작 시 넘긴 복귀 경로 (서버에서 검증, 없으면 null)
@@ -60,6 +62,8 @@ export interface GetMyInfoResponse {
   clientRole: string | null;
   clientTeam: string | null;
   projectId: number;
+  /** 학생회 여부 (학생이 아니면 항상 false) */
+  studentCouncil?: boolean;
 }
 
 export type GetMeResponse = Omit<SignInResponse, "accessToken" | "returnTo"> & {

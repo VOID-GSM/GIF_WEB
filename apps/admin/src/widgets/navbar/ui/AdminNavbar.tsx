@@ -3,20 +3,15 @@
 import { Navbar, ADMIN_NAV_ITEMS } from "@repo/ui";
 
 import { useGetMyInfo } from "@/entities/mypage";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
 export default function AdminNavbar() {
   const { data: myInfo } = useGetMyInfo();
-  const canManageInquiry = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
   // 선생님 관리는 아이디어페스티벌 담당(MASTER)만 사이드바에서 볼 수 있다.
+  // 댓글 관리·문의 관리는 각각 통계·문의 페이지의 탭에서 권한을 확인한다.
   const isMaster = myInfo?.adminRole === "MASTER";
-  // 댓글 관리는 VOID 권한 계정(또는 운영 계정)만 볼 수 있다.
-  const isVoid = myInfo?.adminRole === "VOID" || canManageInquiry;
 
   const navItems = ADMIN_NAV_ITEMS.filter((item) => {
-    if (item.path === "/inquiry/admin") return canManageInquiry;
     if (item.path === "/teachers") return isMaster;
-    if (item.path === "/comments") return isVoid;
     return true;
   });
 

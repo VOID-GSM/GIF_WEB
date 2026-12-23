@@ -1,4 +1,20 @@
 {
+  "metadata": {
+    "description": "光州ソフトウェアマイスター高等学校アイデアフェスティバルのチームプロジェクト管理・資料提出サービス"
+  },
+  "markdownToolbar": {
+    "label": "Markdown書式",
+    "bold": "太字",
+    "italic": "斜体",
+    "underline": "下線",
+    "h1": "見出し1",
+    "h2": "見出し2",
+    "list": "リスト",
+    "quote": "引用",
+    "code": "コードブロック",
+    "link": "リンク",
+    "image": "画像を追加（準備中）"
+  },
   "assessment": {
     "toast": {
       "startError": "検査を開始できませんでした。しばらくしてからもう一度お試しください。"
@@ -252,7 +268,6 @@
       "contentPlaceholder": "お問い合わせ内容を詳しく入力してください（Markdown対応）",
       "attachment": "添付ファイル",
       "optional": "（任意）",
-      "removeAttachment": "添付ファイルを削除",
       "cancel": "キャンセル",
       "pageTitle": "お問い合わせ",
       "pageDesc": "サービス利用中の不便な点や気になる点をお寄せください。",
@@ -353,6 +368,7 @@
       "nameRequired": "プロジェクト名を入力してください",
       "teamName": "チーム名",
       "teamNameRequired": "チーム名を入力してください",
+      "teamNameLocked": "すでに書類で提出したチーム名のため、変更できません。",
       "description": "プロジェクトの説明",
       "descriptionLimit": "500文字以内で入力してください",
       "descriptionRequired": "プロジェクトの説明を入力してください",
@@ -471,19 +487,6 @@
       "contentPlaceholder": "Markdownで自由に記録してみましょう。",
       "emptyPreview": "プレビューする内容がありません。"
     },
-    "toolbar": {
-      "label": "Markdown書式",
-      "bold": "太字",
-      "italic": "斜体",
-      "underline": "下線",
-      "h1": "見出し1",
-      "h2": "見出し2",
-      "list": "リスト",
-      "quote": "引用",
-      "code": "コードブロック",
-      "link": "リンク",
-      "image": "画像を追加（準備中）"
-    },
     "filter": {
       "categoryLabel": "カテゴリフィルター",
       "searchLabel": "振り返りを検索",
@@ -547,6 +550,7 @@
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
+      "bookmarkCount": "ブックマーク{count}件",
       "relatedWork": "関連作業",
       "untitled": "無題",
       "grade": "{grade}年生",
@@ -619,7 +623,7 @@
         "closet": "クローゼット",
         "shop": "ショップ"
       },
-      "title": "Thynカスタマイズ",
+      "title": "ティンカスタマイズ",
       "description": "コミット1回につき10コインもらえます！",
       "loadError": "アイテムを読み込めませんでした。",
       "coin": "コイン"
@@ -633,7 +637,9 @@
       "disconnectError": "連携の解除に失敗しました。もう一度お試しください。",
       "synced": "コミット報酬として{earned}コインを獲得しました！",
       "noNewCommits": "新しく反映されたコミットはありません。",
-      "syncError": "コミットの同期に失敗しました。しばらくしてからもう一度お試しください。"
+      "syncError": "コミットの同期に失敗しました。しばらくしてからもう一度お試しください。",
+      "syncTokenExpired": "GitHub連携の有効期限が切れました。もう一度連携してください。再連携より前のコミットはコイン獲得の対象外になります。",
+      "syncNoResponse": "同期の応答が遅れています。しばらくしてからコイン残高をご確認ください。"
     }
   },
   "auth": {
@@ -710,7 +716,8 @@
       "notSubmitted": "未提出",
       "view": "見る",
       "edit": "編集",
-      "write": "作成"
+      "write": "作成",
+      "submissions": "提出状況"
     },
     "calendar": {
       "month": "{month}月",
@@ -751,7 +758,8 @@
       "deadlineTime": "締切時間",
       "submitted": "提出状況",
       "submitter": "提出者",
-      "action": "操作"
+      "action": "操作",
+      "submissions": "提出状況"
     },
     "submission": {
       "required": "必須項目です。",
@@ -773,7 +781,10 @@
       "complete": "完了する",
       "closed": "締め切られたフォームです。閲覧のみ可能です。",
       "edit": "編集する",
-      "uploadErrorSubmit": "ファイルのアップロードに失敗しました。編集ページでファイルを再アップロードしてください。",
+      "uploadErrorSubmit": "一部のファイルのアップロードに失敗したため、提出はまだ完了していません。不足しているファイルを再アップロードしてください。",
+      "incompleteWarning": "必須項目 {count}件がまだ提出されていません: {fields}",
+      "incompleteHint": "「編集する」を押して、不足している項目を提出してください。",
+      "missing": "まだ提出されていない必須項目です。",
       "submittedToast": "回答を提出しました。",
       "submitError": "提出に失敗しました。もう一度お試しください。",
       "back": "← 戻る",
@@ -799,6 +810,48 @@
       "method": "提出方法",
       "tabFile": "ファイルアップロード",
       "tabLink": "リンク提出"
+    },
+    "councilSubmissions": {
+      "back": "← 戻る",
+      "deadline": "締切 {date}",
+      "loading": "読み込み中...",
+      "forbidden": "生徒会のみ閲覧できるページです。",
+      "loadError": "提出一覧を読み込めませんでした。しばらくしてから再度お試しください。",
+      "reloginRequired": "生徒会の権限がまだ反映されていません。ログアウトしてから再度ログインしてください。",
+      "empty": "まだ提出したチームはありません。",
+      "team": "チーム名",
+      "submitter": "提出者",
+      "submittedAt": "提出日時",
+      "compliance": "締切遵守",
+      "change": "変更",
+      "ownTeam": "自チーム",
+      "ownTeamLocked": "自チームの提出の締切遵守は変更できません。",
+      "met": "遵守",
+      "notMet": "未遵守",
+      "toMet": "遵守に変更",
+      "toNotMet": "未遵守に変更",
+      "changing": "変更中...",
+      "noAnswers": "提出された回答はありません。",
+      "answer": {
+        "noFile": "ファイルなし",
+        "downloading": "ダウンロード中...",
+        "empty": "回答なし"
+      },
+      "toast": {
+        "changedToMet": "締切遵守に変更しました。",
+        "changedToNotMet": "締切未遵守に変更しました。",
+        "forbidden": "自チームの提出の締切遵守は変更できません。",
+        "changeError": "締切遵守の変更に失敗しました。"
+      },
+      "confirm": {
+        "title": "締切遵守の変更",
+        "message": "<strong>{team}</strong> チームの提出を <strong>{status}</strong> に変更しますか？",
+        "met": "遵守",
+        "notMet": "未遵守",
+        "cancel": "キャンセル",
+        "confirm": "変更",
+        "changing": "変更中..."
+      }
     }
   },
   "notice": {
@@ -807,18 +860,100 @@
       "loading": "読み込み中",
       "loadError": "お知らせの内容を読み込めませんでした。",
       "notTarget": "自分の学年・チームが対象ではないお知らせです。",
-      "backToList": "お知らせ一覧へ"
+      "backToList": "お知らせ一覧へ",
+      "taggedTeachers": "タグ",
+      "allTeachers": "先生全員"
     },
     "list": {
       "title": "お知らせ",
       "description": "アイデアフェスティバルの進行に関するお知らせを確認できます。",
       "loading": "読み込み中",
       "loadError": "お知らせを読み込めませんでした。",
-      "empty": "登録されたお知らせはありません。"
+      "empty": "登録されたお知らせはありません。",
+      "create": "お知らせ作成"
     },
     "target": {
       "grade": "{grade}年生",
-      "all": "全体"
+      "all": "全体",
+      "teacherOnly": "先生専用"
+    },
+    "toast": {
+      "created": "お知らせを登録しました。",
+      "createError": "お知らせの登録に失敗しました。もう一度お試しください。"
+    },
+    "create": {
+      "title": "お知らせ作成",
+      "description": "生徒全体・学年・チーム、または先生だけにお知らせを登録し、通知する先生をタグ付けできます。",
+      "loading": "読み込み中",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "お知らせのタイトルを入力してください",
+      "tabWrite": "作成",
+      "tabPreview": "プレビュー",
+      "contentPlaceholder": "お知らせの内容を入力してください(Markdown記法に対応)",
+      "emptyPreview": "プレビューする内容がありません。",
+      "imageComingSoon": "画像の追加機能は現在準備中です。",
+      "maxLengthExceeded": "文字数制限のため書式を追加できません。",
+      "targetLabel": "対象",
+      "mode": {
+        "ALL": {
+          "label": "全体",
+          "description": "すべての学年のすべてのチームに届きます。"
+        },
+        "GRADE": {
+          "label": "学年",
+          "description": "選択した学年のすべてのチームに届きます。"
+        },
+        "TEAM": {
+          "label": "チーム",
+          "description": "選択したチームにのみ届きます。"
+        },
+        "TEACHER": {
+          "label": "先生",
+          "description": "生徒には表示されない先生専用のお知らせです。Discordには送信されません。"
+        },
+        "NONE": {
+          "label": "なし",
+          "description": "対象を指定せず、タグ付けした先生にのみ通知されます。お知らせは生徒も閲覧できます。"
+        }
+      },
+      "allTagWarning": "先生をタグ付けすると、Discordでは先生ロールのみメンションされ、生徒には通知されません。",
+      "gradeSelect": "学年を選択",
+      "grade": "{grade}年生",
+      "teamSelect": "チームを選択",
+      "selectedCount": "{count}件選択中",
+      "noTeams": "{grade}年生のチームがありません。",
+      "teamSelected": "選択済み",
+      "select": "選択",
+      "teacherRecipients": "受け取る先生",
+      "teacherTag": "先生のタグ付け",
+      "optional": "任意",
+      "teacherHint": {
+        "teacherOnly": "選択した先生に通知が送信されます。選択しない場合は通知せずに掲載のみ行います。",
+        "none": "対象がないため、通知を受け取る先生を1人以上タグ付けする必要があります。",
+        "default": "タグ付けした先生に通知が送信されます。"
+      },
+      "cancel": "キャンセル",
+      "submit": "お知らせを登録",
+      "submitting": "登録中...",
+      "error": {
+        "emptyFields": "タイトルと内容を入力してください。",
+        "noGrade": "お知らせを受け取る学年を選択してください。",
+        "noTeam": "お知らせを受け取るチームを選択してください。",
+        "noTeacherTag": "対象がない場合は、通知を受け取る先生をタグ付けしてください。"
+      }
+    },
+    "teacherTag": {
+      "allTeachers": "先生全員",
+      "removeAll": "先生全員のタグを解除",
+      "allNotified": "すべての先生に通知が送信されます。",
+      "allOptionHint": "すべての先生に通知",
+      "removeTeacher": "{name}先生のタグを解除",
+      "placeholder": "先生の名前で検索、または全員をタグ付け",
+      "loading": "読み込み中",
+      "loadError": "先生の一覧を読み込めませんでした。",
+      "noMatch": "「{query}」に該当する先生がいません。",
+      "empty": "タグ付けできる先生がいません。",
+      "maxReached": "個別のタグ付けは最大{max}人までです。より多くの先生に知らせるには「先生全員」を選択してください。"
     }
   },
   "dashboard": {
@@ -919,7 +1054,7 @@
         "retrospective": "自分の振り返り",
         "bookmark": "ブックマーク",
         "assessment": "能力検査",
-        "thyn": "Thynカスタマイズ",
+        "thyn": "ティンカスタマイズ",
         "comment": "書いたコメント",
         "like": "いいね"
       },
@@ -935,12 +1070,20 @@
       "inProgress": "進行中",
       "earnedCoin": "+{coin}コイン",
       "stopped": "中断",
-      "thynError": "Thynアイテムを読み込めませんでした。",
+      "thynError": "ティンアイテムを読み込めませんでした。",
       "goDecorate": "カスタマイズする",
       "ownedCount": "購入したアイテム {count}個",
       "noOwned": "まだ購入したアイテムがありません。",
-      "commentComingSoon": "書いたコメント一覧は準備中です。",
-      "likeComingSoon": "いいねしたプロジェクト一覧は準備中です。"
+      "commentError": "書いたコメントを読み込めませんでした。",
+      "noComment": "まだ書いたコメントがありません。",
+      "commentCount": "書いたコメント {count}件",
+      "hiddenComment": "管理者が非表示にしたコメントです。プロジェクト画面には表示されません。",
+      "likeError": "いいねしたプロジェクトを読み込めませんでした。",
+      "noLike": "まだいいねしたプロジェクトがありません。",
+      "likedCount": "いいねしたプロジェクト {count}件",
+      "likeCount": "いいね {count}",
+      "loadMore": "もっと見る",
+      "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }
   }
 }

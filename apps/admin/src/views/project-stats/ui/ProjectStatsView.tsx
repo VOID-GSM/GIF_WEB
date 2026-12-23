@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SelectDropdown } from "@repo/ui";
 
 import {
   useGetProjectStats,
   type ProjectStats,
   type ProjectStatsSort,
 } from "@/entities/project-stats";
+
+import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
 
 import ProjectStatsTable from "./ProjectStatsTable";
 import TopProjectsChart from "./TopProjectsChart";
@@ -26,11 +29,8 @@ const SORT_PICKERS: Record<StatsSortKey, (row: ProjectStats) => number> = {
   COMMENTS: (row) => row.commentCount,
 };
 
-const GRADE_OPTIONS = [1, 2] as const;
-const CLASS_OPTIONS = [1, 2, 3, 4] as const;
-
-const SELECT_CLASS =
-  "h-9 cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2.5 text-[13px] text-gray-700 outline-none focus:border-yellow-600 dark:bg-gray-900 dark:text-gray-200";
+const GRADE_OPTIONS = [1, 2].map((g) => ({ value: g, label: `${g}학년` }));
+const CLASS_OPTIONS = [1, 2, 3, 4].map((c) => ({ value: c, label: `${c}반` }));
 
 export default function ProjectStatsView() {
   const [grade, setGrade] = useState<number | undefined>();
@@ -70,6 +70,7 @@ export default function ProjectStatsView() {
   return (
     <div className="flex h-dvh w-full justify-center bg-background">
       <div className="flex h-full w-full max-w-4xl flex-col px-4 py-8">
+        <StatsTabs />
         <div className="shrink-0 border-b border-gray-200 pb-4">
           <h1 className="text-[19px] font-semibold tracking-[-0.3px] text-gray-900">
             프로젝트 통계
@@ -82,36 +83,22 @@ export default function ProjectStatsView() {
         {/* 필터 + 정렬 */}
         <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <select
-              aria-label="학년"
-              className={SELECT_CLASS}
-              value={grade ?? ""}
-              onChange={(e) =>
-                setGrade(e.target.value ? Number(e.target.value) : undefined)
-              }
-            >
-              <option value="">전체 학년</option>
-              {GRADE_OPTIONS.map((g) => (
-                <option key={g} value={g}>
-                  {g}학년
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="반"
-              className={SELECT_CLASS}
-              value={classNo ?? ""}
-              onChange={(e) =>
-                setClassNo(e.target.value ? Number(e.target.value) : undefined)
-              }
-            >
-              <option value="">전체 반</option>
-              {CLASS_OPTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}반
-                </option>
-              ))}
-            </select>
+            <SelectDropdown
+              ariaLabel="학년"
+              value={grade}
+              options={GRADE_OPTIONS}
+              onChange={setGrade}
+              allLabel="전체 학년"
+              className="w-[120px]"
+            />
+            <SelectDropdown
+              ariaLabel="반"
+              value={classNo}
+              options={CLASS_OPTIONS}
+              onChange={setClassNo}
+              allLabel="전체 반"
+              className="w-[120px]"
+            />
           </div>
 
           <div className="flex rounded-[10px] bg-gray-100 p-1 dark:bg-gray-800">

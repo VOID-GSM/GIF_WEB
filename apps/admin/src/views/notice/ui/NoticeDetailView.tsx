@@ -6,6 +6,7 @@ import { Chevron, Markdown } from "@repo/ui";
 
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useDeleteNotice, useGetNoticeDetail } from "@/entities/notice";
+import NoticeTaggedTeachers from "./NoticeTaggedTeachers";
 import NoticeTargetBadges from "./NoticeTargetBadges";
 
 interface NoticeDetailViewProps {
@@ -61,11 +62,20 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
                 <NoticeTargetBadges
                   targetGrades={data.targetGrades}
                   targetTeamNames={data.targetTeamNames}
+                  teacherOnly={data.teacherOnly}
                 />
                 <span className="text-[12px] text-gray-400">
                   {formatTimestamp(data.createdAt)}
                 </span>
               </div>
+              {(data.taggedAllTeachers || !!data.taggedTeachers?.length) && (
+                <div className="mt-2.5">
+                  <NoticeTaggedTeachers
+                    teachers={data.taggedTeachers}
+                    isAll={data.taggedAllTeachers}
+                  />
+                </div>
+              )}
             </div>
 
             {/* 내용 — 배경 없이 본문 그대로 흐르게 둔다 */}

@@ -24,6 +24,9 @@ export function useDeleteProjectComment(projectId: number) {
       queryClient.invalidateQueries({
         queryKey: engagementQueryKeys.comments(projectId),
       });
+      queryClient.invalidateQueries({
+        queryKey: engagementQueryKeys.myComments,
+      });
       queryClient.setQueriesData<ProjectEngagementFields>(
         { queryKey: engagementQueryKeys.projectDetail(projectId) },
         (old) =>

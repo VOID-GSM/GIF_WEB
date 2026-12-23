@@ -11,12 +11,20 @@ import Upload from "../../svg/Upload";
 interface FileUploadProps {
   onChange?: (file: File | null) => void;
   className?: string;
+  // 이미 등록된 이미지 URL — 새 파일을 고르기 전까지 미리보기로 보여준다.
+  // 서버 이미지를 지우는 기능은 없으므로 이 이미지에는 삭제 버튼을 두지 않는다.
+  initialImageUrl?: string;
 }
 
-export default function FileUpload({ onChange, className = "" }: FileUploadProps) {
+export default function FileUpload({
+  onChange,
+  className = "",
+  initialImageUrl,
+}: FileUploadProps) {
   const t = useTranslations("fileUpload");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const displayUrl = previewUrl ?? initialImageUrl ?? null;
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
@@ -70,9 +78,9 @@ export default function FileUpload({ onChange, className = "" }: FileUploadProps
           isDragging ? "text-gray-300 bg-gray-50" : "text-gray-600 hover:text-gray-500"
         }`}
       >
-        {previewUrl ? (
+        {displayUrl ? (
           <Image
-            src={previewUrl}
+            src={displayUrl}
             alt="thumbnail preview"
             fill
             className="object-cover"

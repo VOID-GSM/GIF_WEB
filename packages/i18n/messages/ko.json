@@ -10,13 +10,12 @@
     "score": "점수",
     "stats": "통계",
     "teachers": "선생님 관리",
-    "comments": "댓글 관리",
     "inquiry": "문의",
-    "inquiryAdmin": "문의 관리",
     "retrospective": "회고록",
     "assessment": "역량검사",
-    "thyn": "Thyn 꾸미기",
+    "thyn": "띤 꾸미기",
     "mypage": "마이페이지",
+    "intro": "소개",
     "projects": "프로젝트",
     "signin": "로그인",
     "logout": "로그아웃"
@@ -67,11 +66,24 @@
     "calendar": "캘린더",
     "placeholder": "스타일을 선택하세요"
   },
+  "selectDropdown": {
+    "placeholder": "선택",
+    "searchPlaceholder": "검색",
+    "searchLabel": "{label} 검색",
+    "empty": "검색 결과가 없습니다."
+  },
   "filePreview": {
     "error": "미리보기를 불러오지 못했어요. 내려받아서 확인해주세요.",
     "loading": "미리보기 불러오는 중",
     "openOriginal": "{fileName} 원본 크기로 보기",
-    "title": "{fileName} 미리보기"
+    "title": "{fileName} 미리보기",
+    "expand": "{fileName} 크게 보기",
+    "close": "닫기",
+    "remove": "{fileName} 첨부 삭제",
+    "download": "내려받기",
+    "downloading": "내려받는 중...",
+    "openInNewTab": "새 탭에서 열기",
+    "openInNewTabLabel": "{fileName} 새 탭에서 열기"
   },
   "signin": {
     "title": "로그인",

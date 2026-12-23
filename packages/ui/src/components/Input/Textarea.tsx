@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 import { stripInvisibleChars } from "../../lib/sanitizeText";
 
 interface TextareaProps {
+  /** 커서 위치 제어(예: 마크다운 툴바 삽입)가 필요할 때 실제 textarea에 연결한다 */
+  ref?: React.Ref<HTMLTextAreaElement>;
   title?: string;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -17,6 +19,7 @@ interface TextareaProps {
 }
 
 export default function Textarea({
+  ref,
   title,
   value,
   onChange,
@@ -46,6 +49,7 @@ export default function Textarea({
 
   return (
     <textarea
+      ref={ref}
       className={`w-full py-[13px] px-[16px] border border-gray-200 rounded-[10px] placeholder:text-gray-500 outline-none resize-none
       transition-colors bg-white focus:border-yellow-600 [&:not(:placeholder-shown)]:border-yellow-600
       dark:focus:border-yellow-500 dark:[&:not(:placeholder-shown)]:border-yellow-500 ${textClassName || "font-medium text-black"} ${className}`}

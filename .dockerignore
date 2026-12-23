@@ -1,0 +1,19 @@
+# 의존성/빌드 산출물 — 컨테이너 안에서 다시 만든다.
+# (로컬 node_modules가 섞여 들어가면 OS가 다른 네이티브 바이너리가 이미지에 복사된다)
+**/node_modules
+**/.next
+**/.turbo
+**/out
+**/*.tsbuildinfo
+
+# VCS / 에디터 / 로그
+.git
+.github
+.vscode
+.idea
+**/*.log
+**/.DS_Store
+
+# 루트 .env*는 Next가 읽지 않으므로 제외한다 (빌드 캐시 레이어에 비밀값이 남지 않도록).
+# apps/*/.env*는 빌드 시 NEXT_PUBLIC_* 값 주입에 필요하므로 제외하지 않는다.
+/.env*

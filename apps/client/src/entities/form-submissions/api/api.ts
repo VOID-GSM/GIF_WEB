@@ -7,6 +7,8 @@ import type {
   GetFormMySubmitResponse,
   PostFormUploadResponse,
   GetFormDetailResponse,
+  FormSubmissionItem,
+  PatchDeadlineComplianceRequest,
 } from "../model/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -92,6 +94,31 @@ export const deleteFormUpload = async (params: DeleteFormUploadParams) => {
   return fetchWithAuth(
     `/api/form/upload?fieldId=${params.fieldId}&submitId=${params.submitId}`, // submitId 추가
     { method: "DELETE" },
+  );
+};
+
+// GET /api/form/admin/submit?formId= — 양식별 전체 팀 제출 목록 (선생님·학생회 전용)
+export const getFormSubmissions = async (
+  formId: number,
+): Promise<FormSubmissionItem[]> => {
+  return fetchWithAuth<FormSubmissionItem[]>(
+    `/api/form/admin/submit?formId=${formId}`,
+  );
+};
+
+// PATCH /api/form/admin/submit/{submitId}/deadline-compliance — 마감 준수 여부 변경
+// 학생회는 자기 팀 제출을 바꿀 수 없다(403).
+export const patchDeadlineCompliance = async ({
+  submitId,
+  deadlineComplied,
+}: PatchDeadlineComplianceRequest) => {
+  return fetchWithAuth(
+    `/api/form/admin/submit/${submitId}/deadline-compliance`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deadlineComplied }),
+    },
   );
 };
 

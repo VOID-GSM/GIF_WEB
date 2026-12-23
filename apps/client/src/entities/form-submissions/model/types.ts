@@ -104,5 +104,27 @@ export interface GetFormMySubmitResponse {
   submittedByStudentNumber: string;
   submittedAt: string;
   deadlineComplied: boolean;
+  /** 필수 항목을 모두 채웠는지 — 구버전 서버는 내려주지 않는다 (GIF_SERVER#303) */
+  complete?: boolean;
+  /** 답이 비어 있는 필수 항목 ID (항목 순서대로) */
+  missingRequiredFieldIds?: number[];
   answers: SubmitAnswerItem[];
+}
+
+// GET /api/form/admin/submit 응답 항목 — 양식별 전체 팀 제출 목록 (선생님·학생회 전용)
+export interface FormSubmissionItem {
+  submitId: number;
+  projectId: number;
+  teamName: string;
+  submittedByUserId: number;
+  submittedByName?: string;
+  submittedAt: string;
+  deadlineComplied: boolean;
+  answers: SubmitAnswerItem[];
+}
+
+// PATCH /api/form/admin/submit/{submitId}/deadline-compliance
+export interface PatchDeadlineComplianceRequest {
+  submitId: number;
+  deadlineComplied: boolean;
 }

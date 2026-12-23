@@ -61,7 +61,10 @@ self.addEventListener("notificationclick", (event) => {
 
   // "//evil.com", "/\evil.com" 은 base 를 줘도 외부 도메인으로 해석된다.
   // 스킴(https: 등)이 없는 값은 앞쪽 / \ 를 지우고 / 하나만 붙여 같은 사이트 경로로 만든다.
-  const rawUrl = String(event.notification.data?.url || "/").trim();
+  // URL 파서가 탭·개행을 지우면 "/\t/evil.com" 이 "//evil.com" 이 되므로 먼저 제거한다.
+  const rawUrl = String(event.notification.data?.url || "/")
+    .replace(/[\t\n\r]/g, "")
+    .trim();
   const safeUrl = /^[a-z][a-z\d+.-]*:/i.test(rawUrl)
     ? rawUrl
     : `/${rawUrl.replace(/^[/\\]+/, "")}`;

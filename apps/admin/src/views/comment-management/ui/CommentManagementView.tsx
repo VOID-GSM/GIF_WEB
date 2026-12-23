@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useMutationState } from "@tanstack/react-query";
+import { SelectDropdown, type SelectDropdownOption } from "@repo/ui";
 
 import {
   commentMutationKeys,
@@ -11,17 +12,15 @@ import {
   useUnhideComment,
   type AdminComment,
 } from "@/entities/comment";
-import { useGetMyInfo } from "@/entities/mypage";
+import { canManageComments, useGetMyInfo } from "@/entities/mypage";
 import { useGetProjectStats } from "@/entities/project-stats";
-import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
+
+import StatsTabs from "@/widgets/stats-tabs/ui/StatsTabs";
 
 import CommentRow from "./CommentRow";
 import DeleteCommentConfirmModal from "./DeleteCommentConfirmModal";
 
 const PAGE_SIZE = 20;
-
-const SELECT_CLASS =
-  "h-9 max-w-full cursor-pointer rounded-[8px] border border-gray-300 bg-white px-2.5 text-[13px] text-gray-700 outline-none focus:border-yellow-600 dark:bg-gray-900 dark:text-gray-200";
 
 export default function CommentManagementView() {
   const {
@@ -31,8 +30,7 @@ export default function CommentManagementView() {
     refetch: refetchMyInfo,
   } = useGetMyInfo();
   // 댓글 관리는 VOID 권한 계정(또는 운영 계정)만 사용한다.
-  const isVoid =
-    myInfo?.adminRole === "VOID" || myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
+  const isVoid = canManageComments(myInfo);
 
   const [projectId, setProjectId] = useState<number | undefined>();
   const [author, setAuthor] = useState<{ userId: number; name: string }>();
@@ -62,6 +60,19 @@ export default function CommentManagementView() {
         }))
         .sort((a, b) => a.label.localeCompare(b.label, "ko")),
     [projects],
+  );
+  const projectDropdownOptions = useMemo<SelectDropdownOption<number>[]>(
+    () =>
+      projectOptions.map((p) => ({
+        value: p.projectId,
+        label: p.label,
+        badge: p.grade ? (
+          <span className="shrink-0 rounded-[4px] bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-500 dark:text-gray-300">
+            {p.grade}학년
+          </span>
+        ) : undefined,
+      })),
+    [projectOptions],
   );
   const projectNameMap = useMemo(
     () => new Map(projectOptions.map((p) => [p.projectId, p.label] as const)),
@@ -133,7 +144,8 @@ export default function CommentManagementView() {
 
   return (
     <div className="flex h-dvh w-full justify-center bg-background">
-      <div className="flex h-full w-full max-w-[720px] flex-col px-4 py-8">
+      <div className="flex h-full w-full max-w-4xl flex-col px-4 py-8">
+        <StatsTabs />
         <div className="shrink-0 border-b border-gray-200 pb-4">
           <h1 className="text-[19px] font-semibold tracking-[-0.3px] text-gray-900">
             댓글 관리
@@ -147,25 +159,19 @@ export default function CommentManagementView() {
 
         {/* 필터 */}
         <div className="mt-4 flex shrink-0 flex-wrap items-center gap-2">
-          <select
-            aria-label="프로젝트"
-            className={SELECT_CLASS}
-            value={projectId ?? ""}
-            onChange={(e) => {
-              setProjectId(
-                e.target.value ? Number(e.target.value) : undefined,
-              );
+          <SelectDropdown
+            ariaLabel="프로젝트"
+            value={projectId}
+            options={projectDropdownOptions}
+            onChange={(next) => {
+              setProjectId(next);
               setPage(1);
             }}
-          >
-            <option value="">전체 프로젝트</option>
-            {projectOptions.map((p) => (
-              <option key={p.projectId} value={p.projectId}>
-                {p.label}
-                {p.grade ? ` (${p.grade}학년)` : ""}
-              </option>
-            ))}
-          </select>
+            allLabel="전체 프로젝트"
+            searchable
+            searchPlaceholder="팀명 검색"
+            className="w-[240px] max-w-full"
+          />
 
           {author && (
             <button

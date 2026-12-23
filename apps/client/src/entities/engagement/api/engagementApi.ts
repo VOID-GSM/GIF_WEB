@@ -6,7 +6,10 @@ import {
   COMMENT_PAGE_SIZE,
   type CommentPageResponse,
   type CreateCommentRequest,
+  MY_ENGAGEMENT_PAGE_SIZE,
   type LikeResponse,
+  type MyCommentPageResponse,
+  type MyLikedProjectPageResponse,
   type ProjectComment,
   type ViewResponse,
 } from "../model/types";
@@ -68,4 +71,28 @@ export const deleteProjectComment = async (
   commentId: number,
 ): Promise<void> => {
   await apiClient.delete(`/api/project/${projectId}/comments/${commentId}`);
+};
+
+// 마이페이지 — 내가 쓴 댓글 (최신순, 숨김 포함·삭제 제외). page 는 1부터, size 최대 50.
+export const getMyComments = async (
+  page = 1,
+  size = MY_ENGAGEMENT_PAGE_SIZE,
+): Promise<MyCommentPageResponse> => {
+  const { data } = await apiClient.get<MyCommentPageResponse>(
+    "/api/users/me/comments",
+    { params: { page, size } },
+  );
+  return data;
+};
+
+// 마이페이지 — 좋아요한 프로젝트 (좋아요 누른 최신순). page 는 1부터, size 최대 50.
+export const getMyLikedProjects = async (
+  page = 1,
+  size = MY_ENGAGEMENT_PAGE_SIZE,
+): Promise<MyLikedProjectPageResponse> => {
+  const { data } = await apiClient.get<MyLikedProjectPageResponse>(
+    "/api/users/me/likes",
+    { params: { page, size } },
+  );
+  return data;
 };

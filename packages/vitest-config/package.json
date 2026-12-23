@@ -1,0 +1,14 @@
+{
+  "name": "@repo/vitest-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./base": "./base.js"
+  },
+  "peerDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^29.1.1",
+    "vitest": "^5.1.2"
+  }
+}

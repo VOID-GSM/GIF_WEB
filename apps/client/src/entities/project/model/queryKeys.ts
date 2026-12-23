@@ -11,6 +11,9 @@ export const projectQueryKeys = {
   // 언어마다 소개(description)가 원문/번역문으로 달라 lang 도 키에 넣는다.
   publicDetail: (projectId: number, lang: Locale) =>
     ["project", "detail", projectId, "public", lang] as const,
+  // AI 요약 — 언어마다 원문/번역문이 달라 lang 도 키에 넣는다.
+  summary: (projectId: number, lang: Locale) =>
+    ["ai", "project", "summary", projectId, lang] as const,
   filters: () => ["project", "filter"] as const,
   filter: (grade: GradeFilterValue) => ["project", "filter", grade] as const,
 };

@@ -4,7 +4,17 @@ import { Providers } from "./providers";
 import Script from "next/script";
 import { ThemeScript } from "@repo/ui";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+
+  return {
+    title: { default: "GIF", template: "%s | GIF" },
+    description: t("description"),
+  };
+}
 
 const GA_MEASUREMENT_ID = "G-HG4X4QW7L6";
 

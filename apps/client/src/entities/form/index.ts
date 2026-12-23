@@ -6,7 +6,7 @@ export { getDeadlineSummary, isOverdue } from "./lib/deadlineStatus";
 export { formatDeadline, formatDeadlineDate, formatDeadlineTime, formatTimestamp } from "./lib/formatDeadline";
 export { isDeadlinePassed } from "./lib/isDeadlinePassed";
 
-export { default as FormCard, FORM_TABLE_GRID } from "./ui/FormCard";
+export { default as FormCard, FORM_TABLE_GRID, FORM_TABLE_GRID_COUNCIL } from "./ui/FormCard";
 
 export type {
   FormSummary,

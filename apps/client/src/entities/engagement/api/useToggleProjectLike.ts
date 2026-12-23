@@ -60,6 +60,7 @@ export function useToggleProjectLike(projectId: number) {
         likeCount:
           likes ?? Math.max(0, project.likeCount + (isLiked ? -1 : 1)),
       }));
+      queryClient.invalidateQueries({ queryKey: engagementQueryKeys.myLikes });
     },
     onError: (_error, _variables, context) => {
       context?.previous.forEach(([queryKey, data]) => {

@@ -10,13 +10,12 @@
     "score": "点数",
     "stats": "統計",
     "teachers": "先生管理",
-    "comments": "コメント管理",
     "inquiry": "お問い合わせ",
-    "inquiryAdmin": "お問い合わせ管理",
     "retrospective": "振り返り",
     "assessment": "能力検査",
-    "thyn": "Thynカスタマイズ",
+    "thyn": "ティンカスタマイズ",
     "mypage": "マイページ",
+    "intro": "紹介",
     "projects": "プロジェクト",
     "signin": "ログイン",
     "logout": "ログアウト"
@@ -67,11 +66,24 @@
     "calendar": "カレンダー",
     "placeholder": "スタイルを選択してください"
   },
+  "selectDropdown": {
+    "placeholder": "選択",
+    "searchPlaceholder": "検索",
+    "searchLabel": "{label}を検索",
+    "empty": "検索結果がありません。"
+  },
   "filePreview": {
     "error": "プレビューを読み込めませんでした。ダウンロードして確認してください。",
     "loading": "プレビューを読み込み中",
     "openOriginal": "{fileName} を元のサイズで表示",
-    "title": "{fileName} のプレビュー"
+    "title": "{fileName} のプレビュー",
+    "expand": "{fileName} を拡大表示",
+    "close": "閉じる",
+    "remove": "{fileName} の添付を削除",
+    "download": "ダウンロード",
+    "downloading": "ダウンロード中...",
+    "openInNewTab": "新しいタブで開く",
+    "openInNewTabLabel": "{fileName} を新しいタブで開く"
   },
   "signin": {
     "title": "ログイン",

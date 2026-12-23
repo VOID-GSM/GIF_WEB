@@ -10,6 +10,7 @@ import {
   useUpdateProfileImage,
   type MypageResponse,
 } from "@/entities/mypage";
+import { StudentCouncilBadge, useGetCurrentUser } from "@/entities/user";
 
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_IMAGE_SIZE_MB = 5;
@@ -18,15 +19,23 @@ const TEAM_ROLES = ["LEADER", "MEMBER"];
 
 interface ProfileCardProps {
   profile: MypageResponse;
+  /** 외부 사용자는 팀에 속하지 않아 소속 팀 영역을 숨긴다 */
+  isExternal?: boolean;
 }
 
-export default function ProfileCard({ profile }: ProfileCardProps) {
+export default function ProfileCard({
+  profile,
+  isExternal = false,
+}: ProfileCardProps) {
   const t = useTranslations("mypage.profile");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { mutate: uploadImage, isPending: isUploading } =
     useUpdateProfileImage();
   const { mutate: deleteImage, isPending: isDeleting } =
     useDeleteProfileImage();
+  // 마이페이지 응답에는 학생회 여부가 없어 /api/users/me 캐시에서 읽는다
+  const { data: me } = useGetCurrentUser();
+  const isStudentCouncil = me?.studentCouncil === true;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -73,9 +82,12 @@ export default function ProfileCard({ profile }: ProfileCardProps) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate text-[22px] font-semibold tracking-[-0.5px] text-gray-900">
-            {profile.name}
-          </h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-[22px] font-semibold tracking-[-0.5px] text-gray-900">
+              {profile.name}
+            </h2>
+            {isStudentCouncil && <StudentCouncilBadge />}
+          </div>
           <p className="text-[14px] text-gray-500">
             {[profile.studentNumber, gradeClass].filter(Boolean).join(" · ") ||
               profile.email}
@@ -110,37 +122,41 @@ export default function ProfileCard({ profile }: ProfileCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-medium text-gray-400">{t("teams")}</span>
-        {profile.teams.length === 0 ? (
-          <p className="text-[14px] text-gray-500">{t("noTeams")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {profile.teams.map((team) => (
-              <li key={team.projectId}>
-                <Link
-                  href={`/projects/${team.projectId}`}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-gray-100 px-4 py-3 transition-colors hover:bg-gray-200"
-                >
-                  <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-[14px] font-medium text-gray-800">
-                      {team.teamName}
+      {!isExternal && (
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] font-medium text-gray-400">
+            {t("teams")}
+          </span>
+          {profile.teams.length === 0 ? (
+            <p className="text-[14px] text-gray-500">{t("noTeams")}</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {profile.teams.map((team) => (
+                <li key={team.projectId}>
+                  <Link
+                    href={`/projects/${team.projectId}`}
+                    className="flex items-center justify-between gap-3 rounded-lg bg-gray-100 px-4 py-3 transition-colors hover:bg-gray-200"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-[14px] font-medium text-gray-800">
+                        {team.teamName}
+                      </span>
+                      <span className="truncate text-[12px] text-gray-500">
+                        {team.projectName}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[12px] font-medium text-gray-600">
+                      {[roleLabel(team.role), team.part]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
-                    <span className="truncate text-[12px] text-gray-500">
-                      {team.projectName}
-                    </span>
-                  </div>
-                  <span className="shrink-0 text-[12px] font-medium text-gray-600">
-                    {[roleLabel(team.role), team.part]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }

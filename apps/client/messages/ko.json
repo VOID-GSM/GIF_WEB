@@ -1,4 +1,20 @@
 {
+  "metadata": {
+    "description": "광주소프트웨어마이스터고등학교 아이디어 페스티벌 팀 프로젝트 관리 및 자료 제출 서비스"
+  },
+  "markdownToolbar": {
+    "label": "마크다운 서식",
+    "bold": "굵게",
+    "italic": "기울임",
+    "underline": "밑줄",
+    "h1": "제목 1",
+    "h2": "제목 2",
+    "list": "목록",
+    "quote": "인용",
+    "code": "코드 블록",
+    "link": "링크",
+    "image": "이미지 추가 (준비 중)"
+  },
   "assessment": {
     "toast": {
       "startError": "검사를 시작하지 못했어요. 잠시 후 다시 시도해주세요."
@@ -252,7 +268,6 @@
       "contentPlaceholder": "문의 내용을 자세히 입력해주세요 (마크다운 문법 지원)",
       "attachment": "첨부파일",
       "optional": "(선택)",
-      "removeAttachment": "첨부파일 제거",
       "cancel": "취소",
       "pageTitle": "문의하기",
       "pageDesc": "서비스 이용 중 불편한 점이나 궁금한 점을 남겨주세요.",
@@ -353,6 +368,7 @@
       "nameRequired": "프로젝트명을 입력해주세요",
       "teamName": "팀명",
       "teamNameRequired": "팀명을 입력해주세요",
+      "teamNameLocked": "이미 서류로 제출한 팀명이라 변경할 수 없어요.",
       "description": "프로젝트 설명",
       "descriptionLimit": "500자 이내로 작성해주세요",
       "descriptionRequired": "프로젝트 설명을 입력해주세요",
@@ -471,19 +487,6 @@
       "contentPlaceholder": "마크다운으로 자유롭게 기록해보세요.",
       "emptyPreview": "미리볼 내용이 없습니다."
     },
-    "toolbar": {
-      "label": "마크다운 서식",
-      "bold": "굵게",
-      "italic": "기울임",
-      "underline": "밑줄",
-      "h1": "제목 1",
-      "h2": "제목 2",
-      "list": "목록",
-      "quote": "인용",
-      "code": "코드 블록",
-      "link": "링크",
-      "image": "이미지 추가 (준비 중)"
-    },
     "filter": {
       "categoryLabel": "카테고리 필터",
       "searchLabel": "회고록 검색",
@@ -547,6 +550,7 @@
       "edit": "수정",
       "unbookmark": "북마크 취소",
       "bookmark": "북마크에 추가",
+      "bookmarkCount": "북마크 {count}개",
       "relatedWork": "관련 작업",
       "untitled": "제목 없음",
       "grade": "{grade}학년",
@@ -619,7 +623,7 @@
         "closet": "옷장",
         "shop": "상점"
       },
-      "title": "Thyn 꾸미기",
+      "title": "띤 꾸미기",
       "description": "커밋 1회당 10코인씩 얻을 수 있어요!",
       "loadError": "아이템을 불러오지 못했어요.",
       "coin": "코인"
@@ -633,7 +637,9 @@
       "disconnectError": "연동 해제에 실패했습니다. 다시 시도해주세요.",
       "synced": "커밋 보상으로 {earned}코인을 받았어요!",
       "noNewCommits": "새로 반영된 커밋이 없어요.",
-      "syncError": "커밋 동기화에 실패했습니다. 잠시 후 다시 시도해주세요."
+      "syncError": "커밋 동기화에 실패했습니다. 잠시 후 다시 시도해주세요.",
+      "syncTokenExpired": "GitHub 연동이 만료되었어요. 다시 연동해주세요. 다시 연동하기 전에 올린 커밋은 코인으로 받을 수 없어요.",
+      "syncNoResponse": "동기화 응답이 늦어지고 있어요. 잠시 후 코인 잔액을 확인해주세요."
     }
   },
   "auth": {
@@ -710,7 +716,8 @@
       "notSubmitted": "미제출",
       "view": "보기",
       "edit": "수정",
-      "write": "작성"
+      "write": "작성",
+      "submissions": "제출 현황"
     },
     "calendar": {
       "month": "{month}월",
@@ -751,7 +758,8 @@
       "deadlineTime": "마감 시간",
       "submitted": "제출 여부",
       "submitter": "제출자",
-      "action": "작업"
+      "action": "작업",
+      "submissions": "제출 현황"
     },
     "submission": {
       "required": "필수 항목입니다.",
@@ -773,7 +781,10 @@
       "complete": "완료하기",
       "closed": "마감된 양식입니다. 열람만 가능합니다.",
       "edit": "수정하기",
-      "uploadErrorSubmit": "파일 업로드에 실패했습니다. 수정 페이지에서 파일을 다시 업로드해주세요.",
+      "uploadErrorSubmit": "일부 파일 업로드에 실패해 아직 제출이 완료되지 않았습니다. 빠진 파일을 다시 올려주세요.",
+      "incompleteWarning": "필수 항목 {count}개가 아직 제출되지 않았습니다: {fields}",
+      "incompleteHint": "수정하기를 눌러 빠진 항목을 마저 제출해주세요.",
+      "missing": "아직 제출되지 않은 필수 항목입니다.",
       "submittedToast": "답변이 제출되었습니다.",
       "submitError": "제출에 실패했습니다. 다시 시도해주세요.",
       "back": "← 뒤로",
@@ -799,6 +810,48 @@
       "method": "제출 방식",
       "tabFile": "파일 업로드",
       "tabLink": "링크 제출"
+    },
+    "councilSubmissions": {
+      "back": "← 뒤로",
+      "deadline": "마감 {date}",
+      "loading": "불러오는 중...",
+      "forbidden": "학생회만 볼 수 있는 페이지입니다.",
+      "loadError": "제출 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "reloginRequired": "학생회 권한이 아직 반영되지 않았습니다. 로그아웃 후 다시 로그인해 주세요.",
+      "empty": "아직 제출한 팀이 없습니다.",
+      "team": "팀명",
+      "submitter": "제출자",
+      "submittedAt": "제출 일시",
+      "compliance": "마감 준수",
+      "change": "변경",
+      "ownTeam": "우리 팀",
+      "ownTeamLocked": "자기 팀 제출의 마감 준수 여부는 변경할 수 없습니다.",
+      "met": "준수",
+      "notMet": "미준수",
+      "toMet": "준수로 변경",
+      "toNotMet": "미준수로 변경",
+      "changing": "변경 중...",
+      "noAnswers": "제출된 답변이 없습니다.",
+      "answer": {
+        "noFile": "파일 없음",
+        "downloading": "내려받는 중...",
+        "empty": "답변 없음"
+      },
+      "toast": {
+        "changedToMet": "마감 준수로 변경했습니다.",
+        "changedToNotMet": "마감 미준수로 변경했습니다.",
+        "forbidden": "자기 팀 제출의 마감 준수 여부는 변경할 수 없습니다.",
+        "changeError": "마감 준수 여부 변경에 실패했습니다."
+      },
+      "confirm": {
+        "title": "마감 준수 여부 변경",
+        "message": "<strong>{team}</strong> 팀의 제출을 <strong>{status}</strong>(으)로 변경할까요?",
+        "met": "준수",
+        "notMet": "미준수",
+        "cancel": "취소",
+        "confirm": "변경",
+        "changing": "변경 중..."
+      }
     }
   },
   "notice": {
@@ -807,18 +860,100 @@
       "loading": "불러오는 중",
       "loadError": "공지 내용을 불러오지 못했습니다.",
       "notTarget": "내 학년·팀이 대상이 아닌 공지입니다.",
-      "backToList": "공지사항 목록으로"
+      "backToList": "공지사항 목록으로",
+      "taggedTeachers": "태그",
+      "allTeachers": "선생님 전체"
     },
     "list": {
       "title": "공지사항",
       "description": "아이디어페스티벌 진행에 대한 공지를 확인할 수 있습니다.",
       "loading": "불러오는 중",
       "loadError": "공지사항을 불러오지 못했습니다.",
-      "empty": "등록된 공지가 없습니다."
+      "empty": "등록된 공지가 없습니다.",
+      "create": "공지 작성"
     },
     "target": {
       "grade": "{grade}학년",
-      "all": "전체"
+      "all": "전체",
+      "teacherOnly": "선생님 전용"
+    },
+    "toast": {
+      "created": "공지가 등록되었습니다.",
+      "createError": "공지 등록에 실패했습니다. 다시 시도해주세요."
+    },
+    "create": {
+      "title": "공지 작성",
+      "description": "학생 전체·학년·팀 또는 선생님에게만 공지를 등록하고, 알릴 선생님을 태그할 수 있습니다.",
+      "loading": "불러오는 중",
+      "titleLabel": "제목",
+      "titlePlaceholder": "공지 제목을 입력하세요",
+      "tabWrite": "작성",
+      "tabPreview": "미리보기",
+      "contentPlaceholder": "공지 내용을 입력해주세요 (마크다운 문법 지원)",
+      "emptyPreview": "미리볼 내용이 없습니다.",
+      "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
+      "maxLengthExceeded": "글자 수 제한으로 서식을 추가할 수 없습니다.",
+      "targetLabel": "받는 대상",
+      "mode": {
+        "ALL": {
+          "label": "전체",
+          "description": "모든 학년의 모든 팀에게 전달됩니다."
+        },
+        "GRADE": {
+          "label": "학년",
+          "description": "선택한 학년의 모든 팀에게 전달됩니다."
+        },
+        "TEAM": {
+          "label": "팀",
+          "description": "선택한 팀에게만 전달됩니다."
+        },
+        "TEACHER": {
+          "label": "선생님",
+          "description": "학생에게는 보이지 않는 선생님 전용 공지입니다. 디스코드로는 전송되지 않습니다."
+        },
+        "NONE": {
+          "label": "없음",
+          "description": "받는 대상 없이 태그한 선생님에게만 알림이 전송됩니다. 공지는 학생도 볼 수 있습니다."
+        }
+      },
+      "allTagWarning": "선생님을 태그하면 디스코드에서는 선생님 역할만 멘션되고, 학생에게는 알림이 가지 않습니다.",
+      "gradeSelect": "학년 선택",
+      "grade": "{grade}학년",
+      "teamSelect": "팀 선택",
+      "selectedCount": "{count}개 선택됨",
+      "noTeams": "{grade}학년 팀이 없습니다.",
+      "teamSelected": "선택됨",
+      "select": "선택",
+      "teacherRecipients": "받는 선생님",
+      "teacherTag": "선생님 태그",
+      "optional": "선택",
+      "teacherHint": {
+        "teacherOnly": "선택한 선생님에게 알림이 전송됩니다. 선택하지 않으면 알림 없이 게시만 됩니다.",
+        "none": "받는 대상이 없으므로 알림을 받을 선생님을 한 명 이상 태그해야 합니다.",
+        "default": "태그한 선생님에게 알림이 전송됩니다."
+      },
+      "cancel": "취소",
+      "submit": "공지 등록하기",
+      "submitting": "등록 중...",
+      "error": {
+        "emptyFields": "제목과 내용을 입력해주세요.",
+        "noGrade": "공지를 받을 학년을 선택해주세요.",
+        "noTeam": "공지를 받을 팀을 선택해주세요.",
+        "noTeacherTag": "받는 대상이 없으면 알림을 받을 선생님을 태그해주세요."
+      }
+    },
+    "teacherTag": {
+      "allTeachers": "선생님 전체",
+      "removeAll": "선생님 전체 태그 해제",
+      "allNotified": "모든 선생님에게 알림이 전송됩니다.",
+      "allOptionHint": "모든 선생님에게 알림",
+      "removeTeacher": "{name} 선생님 태그 해제",
+      "placeholder": "선생님 이름으로 검색 또는 전체 태그",
+      "loading": "불러오는 중",
+      "loadError": "선생님 목록을 불러오지 못했습니다.",
+      "noMatch": "‘{query}’에 해당하는 선생님이 없습니다.",
+      "empty": "태그할 수 있는 선생님이 없습니다.",
+      "maxReached": "개별 태그는 최대 {max}명까지 가능합니다. 더 많은 선생님께 알리려면 ‘선생님 전체’를 선택하세요."
     }
   },
   "dashboard": {
@@ -919,7 +1054,7 @@
         "retrospective": "내 회고록",
         "bookmark": "북마크",
         "assessment": "역량검사",
-        "thyn": "Thyn 꾸미기",
+        "thyn": "띤 꾸미기",
         "comment": "작성한 댓글",
         "like": "좋아요"
       },
@@ -935,12 +1070,20 @@
       "inProgress": "진행 중",
       "earnedCoin": "+{coin}코인",
       "stopped": "중단",
-      "thynError": "Thyn 아이템을 불러오지 못했어요.",
+      "thynError": "띤 아이템을 불러오지 못했어요.",
       "goDecorate": "꾸미러 가기",
       "ownedCount": "구매한 아이템 {count}개",
       "noOwned": "아직 구매한 아이템이 없어요.",
-      "commentComingSoon": "작성한 댓글 목록은 준비 중이에요.",
-      "likeComingSoon": "좋아요한 프로젝트 목록은 준비 중이에요."
+      "commentError": "작성한 댓글을 불러오지 못했어요.",
+      "noComment": "아직 작성한 댓글이 없어요.",
+      "commentCount": "작성한 댓글 {count}개",
+      "hiddenComment": "관리자가 숨긴 댓글이에요. 프로젝트 화면에는 보이지 않아요.",
+      "likeError": "좋아요한 프로젝트를 불러오지 못했어요.",
+      "noLike": "아직 좋아요한 프로젝트가 없어요.",
+      "likedCount": "좋아요한 프로젝트 {count}개",
+      "likeCount": "좋아요 {count}",
+      "loadMore": "더 보기",
+      "loadMoreError": "더 불러오지 못했어요. 다시 시도해 주세요."
     }
   }
 }

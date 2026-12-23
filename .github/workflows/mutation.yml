@@ -1,0 +1,71 @@
+name: GIF-WAB Mutation Test
+
+# mutation test 는 mutant 마다 테스트를 다시 돌려 수 분이 걸린다.
+# 모든 PR 에서 돌리지 않고, 대상 코드·테스트가 바뀐 PR / 주 1회 / 수동 실행에서만 돌린다.
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths:
+      - 'packages/lib/src/**'
+      - 'packages/lib/stryker.config.*'
+      - 'packages/lib/vitest.config.*'
+  schedule:
+    - cron: '0 18 * * 0' # 매주 월요일 03:00 KST
+  workflow_dispatch:
+
+# checkout 과 artifact 업로드만 하므로 읽기 권한으로 제한한다.
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run mutation test
+        run: npm run test:mutation
+
+      - name: Write mutation summary
+        if: ${{ always() }}
+        run: |
+          f=packages/lib/reports/mutation/mutation.json
+          [ -f "$f" ] || exit 0
+          node -e '
+            const r = require(process.argv[1]);
+            const rows = Object.entries(r.files).map(([file, d]) => {
+              const count = (s) => d.mutants.filter((m) => s.includes(m.status)).length;
+              const detected = count(["Killed", "Timeout"]);
+              const total = d.mutants.filter((m) => !["CompileError", "RuntimeError", "Ignored"].includes(m.status)).length;
+              return { file, detected, survived: count(["Survived"]), noCov: count(["NoCoverage"]), total };
+            });
+            const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+            const pct = (d, t) => (t ? ((d / t) * 100).toFixed(2) : "0.00") + "%";
+            console.log("## 🧬 Mutation Score: " + pct(sum("detected"), sum("total")));
+            console.log("");
+            console.log("| 파일 | Score | Killed | Survived | No coverage |");
+            console.log("|---|---|---|---|---|");
+            for (const r of rows) console.log(`| ${r.file} | ${pct(r.detected, r.total)} | ${r.detected} | ${r.survived} | ${r.noCov} |`);
+          ' "$PWD/$f" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mutation report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: packages/lib/reports/mutation/
+          if-no-files-found: ignore

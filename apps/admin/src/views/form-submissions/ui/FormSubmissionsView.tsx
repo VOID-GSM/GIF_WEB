@@ -66,6 +66,9 @@ export default function FormSubmissionsView({ formId }: Props) {
       teamName: project.teamName,
       submitId: submission?.submitId ?? null,
       submitted: !!submission,
+      // 제출 건은 있지만 필수 항목(예: 업로드 실패한 파일)이 비어 있는 경우.
+      // complete 를 내려주지 않는 구버전 서버에선 완료로 간주한다.
+      incomplete: !!submission && submission.complete === false,
     };
   });
 
@@ -214,13 +217,18 @@ export default function FormSubmissionsView({ formId }: Props) {
               {/* 제출 여부 */}
               <div className="flex justify-start">
                 <span
+                  title={
+                    row.incomplete ? "필수 항목 중 제출되지 않은 항목이 있습니다." : undefined
+                  }
                   className={`inline-flex w-16 items-center justify-center rounded-lg border py-1 text-sm ${
-                    row.submitted
-                      ? "border-yellow-600 bg-yellow-50 text-gray-900"
-                      : "border-gray-200 bg-gray-100 text-gray-500"
+                    row.incomplete
+                      ? "border-red-300 bg-red-50 text-red-600"
+                      : row.submitted
+                        ? "border-yellow-600 bg-yellow-50 text-gray-900"
+                        : "border-gray-200 bg-gray-100 text-gray-500"
                   }`}
                 >
-                  {row.submitted ? "제출" : "미제출"}
+                  {row.incomplete ? "미완료" : row.submitted ? "제출" : "미제출"}
                 </span>
               </div>
             </div>

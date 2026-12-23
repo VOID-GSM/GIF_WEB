@@ -1,13 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
   connectGithub,
   disconnectGithub,
-  getCurrentUser,
   syncGithub,
 } from "../api/userApi";
 import { CURRENT_USER_QUERY_KEY } from "./useCurrentUser";
@@ -48,23 +48,37 @@ export function useSyncGithub() {
   const queryClient = useQueryClient();
   const t = useTranslations("github.toast");
   return useMutation({
-    // sync 응답에는 이번 획득량이 없어(서버가 사용자 정보만 반환) 잔액 차이로 계산한다.
-    // 오래된 캐시 대신 sync 직전 잔액을 서버에서 받아 비교해야 다른 경로로 얻은 코인이 섞이지 않는다.
-    // TODO: 서버 sync 응답에 earnedCoin 이 추가되면(VOID-GSM/GIF_SERVER#230) 사전 조회를 제거하고 응답 값을 쓴다.
-    mutationFn: async () => {
-      const before = await getCurrentUser();
-      const user = await syncGithub();
-      return { user, earned: user.coinBalance - before.coinBalance };
-    },
-    onSuccess: ({ user, earned }) => {
+    // 서버가 이번 동기화로 얻은 코인(earnedCoin)을 함께 내려주므로 사전 잔액 조회 없이 응답만 쓴다.
+    mutationFn: syncGithub,
+    onSuccess: ({ earnedCoin, ...user }) => {
       queryClient.setQueryData(CURRENT_USER_QUERY_KEY, user);
       toast.success(
-        earned > 0
-          ? t("synced", { earned })
+        earnedCoin > 0
+          ? t("synced", { earned: earnedCoin })
           : t("noNewCommits"),
       );
     },
-    onError: () => {
+    onError: (error) => {
+      if (!isAxiosError<{ message?: string }>(error)) {
+        toast.error(t("syncError"));
+        return;
+      }
+      // 응답이 없으면(타임아웃·네트워크 끊김) 서버는 이미 코인을 지급했을 수 있어 잔액을 다시 불러온다.
+      if (!error.response) {
+        queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+        toast.error(t("syncNoResponse"));
+        return;
+      }
+      // 502 중 토큰 만료(GitHub 401)만 재연동이 필요하다. 호출 한도 초과·통신 실패는 기다리면 풀리므로
+      // 재연동을 권하지 않는다(재연동하면 연동 이전 미동기화 커밋은 보상받지 못함).
+      // 서버가 502 사유를 별도 코드 없이 message 로만 구분해 문구로 판별한다.
+      if (
+        error.response.status === 502 &&
+        error.response.data?.message?.includes("연동이 만료")
+      ) {
+        toast.error(t("syncTokenExpired"));
+        return;
+      }
       toast.error(t("syncError"));
     },
   });

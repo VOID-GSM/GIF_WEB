@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Chevron, File as FileIcon, Markdown } from "@repo/ui";
+import { AttachmentCard, Chevron, Markdown } from "@repo/ui";
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
-import { useGetMyInquiryDetail } from "@/entities/inquiry";
+import {
+  useDownloadInquiryFile,
+  useGetMyInquiryDetail,
+} from "@/entities/inquiry";
 import type { InquiryStatus } from "@/entities/inquiry";
 
 const STATUS_META: Record<
@@ -22,11 +25,6 @@ const STATUS_META: Record<
   },
 };
 
-const formatFileSize = (bytes: number) => {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
-};
-
 interface MyInquiryDetailViewProps {
   inquiryId: number;
 }
@@ -36,6 +34,12 @@ export default function MyInquiryDetailView({
 }: MyInquiryDetailViewProps) {
   const router = useRouter();
   const { data, isPending, isError } = useGetMyInquiryDetail(inquiryId);
+  const { mutate: download, isPending: isDownloading } =
+    useDownloadInquiryFile();
+
+  // 원본 파일명이 없으면 경로 마지막(UUID)을 이름으로 쓴다.
+  const attachmentName =
+    data?.originalFileName ?? data?.filePath?.split("/").pop() ?? "첨부파일";
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
@@ -97,23 +101,19 @@ export default function MyInquiryDetailView({
                   <span className="text-[13px] font-medium text-gray-700">
                     첨부파일
                   </span>
-                  <div className="flex items-center justify-between gap-3 rounded-[10px] border border-gray-200 bg-white px-3.5 py-2.5">
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <FileIcon className="h-[18px] w-[15px] shrink-0" />
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-[13px] font-medium text-gray-700">
-                          {data.originalFileName ??
-                            data.filePath.split("/").pop() ??
-                            "첨부파일"}
-                        </span>
-                        {typeof data.fileSize === "number" && (
-                          <span className="text-[11px] text-gray-500">
-                            {formatFileSize(data.fileSize)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                  <AttachmentCard
+                    filePath={data.filePath}
+                    fileName={attachmentName}
+                    fileSize={data.fileSize}
+                    onDownload={() => {
+                      if (!data.filePath) return;
+                      download({
+                        fileUrl: data.filePath,
+                        fileName: attachmentName,
+                      });
+                    }}
+                    isDownloading={isDownloading}
+                  />
                 </div>
               )}
 

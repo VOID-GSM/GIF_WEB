@@ -20,6 +20,8 @@ export interface FormByIdResponse {
 }
 
 export interface UpdateFormField {
+  /** 기존 항목 ID — 보내면 서버가 그 항목을 수정하고, 생략하면 새 항목으로 만든다 */
+  id?: number;
   title: string;
   description: string;
   type: "TEXT" | "FILE" | "CALENDAR";

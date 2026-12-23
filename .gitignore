@@ -5,3 +5,6 @@ dist/
 .env
 .env.local
 .env*.local
+coverage/
+reports/
+.stryker-tmp/

@@ -14,11 +14,22 @@ import AnnouncedSaveConfirmModal from "./AnnouncedSaveConfirmModal";
 
 const FORM_TITLE_MAX_LENGTH = 50;
 
+type FieldType = "TEXT" | "FILE" | "CALENDAR" | "";
+
 type FieldWithId = {
+  // UI 렌더링·드래그용 key (새 항목은 임시 UUID)
   id: string;
+  // 서버에 저장된 기존 항목 ID — 새로 추가한 항목은 없다.
+  // 수정 요청에 함께 보내야 서버가 기존 항목을 유지(수정)하고,
+  // 빠지면 서버가 기존 항목을 지우고 새 항목으로 다시 만든다.
+  serverId?: number;
+  // 기존 항목의 원래 유형 — 유형이 바뀌면 기존 답변과 맞지 않으므로 새 항목으로 보낸다.
+  originalType?: FieldType;
+  // 서버가 내려준 원래 유형 — UI가 모르는 유형("")이어도 그대로 보내 항목이 지워지지 않게 한다.
+  originalApiType?: string;
   title: string;
   description: string;
-  type: "TEXT" | "FILE" | "CALENDAR" | "";
+  type: FieldType;
   orderIndex: number;
   required: boolean;
   allowedExtensions: string[];
@@ -28,7 +39,7 @@ type FieldWithId = {
 const DEFAULT_REQUIRED = true;
 
 // API는 "DATE"를 반환하지만 FormCard UI는 "CALENDAR"를 사용
-function toUiType(apiType: string): "TEXT" | "FILE" | "CALENDAR" | "" {
+function toUiType(apiType: string): FieldType {
   if (apiType === "DATE") return "CALENDAR";
   if (apiType === "TEXT" || apiType === "FILE" || apiType === "CALENDAR")
     return apiType;
@@ -58,6 +69,9 @@ function FormEditor({
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .map((f) => ({
         id: String(f.id),
+        serverId: f.id,
+        originalType: toUiType(f.type),
+        originalApiType: f.type,
         title: f.title,
         description: f.description,
         type: toUiType(f.type),
@@ -107,9 +121,16 @@ function FormEditor({
           title: formTitle,
           deadline,
           fields: fields
-            .filter((f) => f.type !== "")
+            // 유형 미선택 새 항목은 빼되, UI가 모르는 유형의 기존 항목은 보존한다.
+            .filter(
+              (f) =>
+                f.type !== "" || (f.serverId != null && f.originalType === ""),
+            )
             .map(
               ({
+                serverId,
+                originalType,
+                originalApiType,
                 title,
                 description,
                 type,
@@ -117,9 +138,15 @@ function FormEditor({
                 required,
                 allowedExtensions,
               }) => ({
+                // 유형을 바꾼 기존 항목은 id 없이 보내 새 항목으로 만든다 (기존 답변이 다른 유형에 붙지 않도록).
+                ...(serverId != null && type === originalType
+                  ? { id: serverId }
+                  : {}),
                 title,
                 description,
-                type: type as UpdateFormField["type"],
+                type: (type === ""
+                  ? originalApiType
+                  : type) as UpdateFormField["type"],
                 orderIndex,
                 required,
                 ...(type === "FILE" ? { allowedExtensions } : {}),
@@ -245,7 +272,11 @@ function FormEditor({
 
 export default function FormEditView({ formId }: { formId: number }) {
   const router = useRouter();
-  const { data: formDetail, isLoading, isError } = useGetFormById(formId);
+  const {
+    data: formDetail,
+    isError,
+    isFetchedAfterMount,
+  } = useGetFormById(formId);
 
   // 양식 수정은 아이디어페스티벌 담당(MASTER)만 가능 — 그 외 역할·에러는 목록으로 돌려보낸다.
   const {
@@ -282,7 +313,8 @@ export default function FormEditView({ formId }: { formId: number }) {
     );
   }
 
-  if (isLoading) {
+  // 캐시 데이터로 FormEditor 상태가 초기화되지 않도록 마운트 후 새로 받은 데이터를 기다린다.
+  if (!isFetchedAfterMount && !isError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <p className="text-gray-500">불러오는 중...</p>

@@ -23,7 +23,9 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
   const { viewer, isPending: isViewerPending } = useNoticeViewer();
 
   // 목록·배너에서 걸러도 URL로 직접 들어오면 열리므로 상세에서도 대상을 확인한다.
-  const isBlocked = !!data && !isNoticeVisible(data, viewer);
+  // 학생회는 목록에서 모든 공지를 보므로 상세도 막지 않는다 (GIF_SERVER#321).
+  const isBlocked =
+    !!data && !viewer.isCouncil && !isNoticeVisible(data, viewer);
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
@@ -73,11 +75,31 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
                 <NoticeTargetBadges
                   targetGrades={data.targetGrades}
                   targetTeamNames={data.targetTeamNames}
+                  teacherOnly={data.teacherOnly}
                 />
                 <span className="text-[12px] text-gray-400">
                   {formatTimestamp(data.createdAt)}
                 </span>
               </div>
+              {/* 태그된 선생님 — 공지 대상 배지와 구분되게 회색으로 표시 */}
+              {(data.taggedAllTeachers || !!data.taggedTeachers?.length) && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[12px] text-gray-400">
+                    {t("taggedTeachers")}
+                  </span>
+                  {(data.taggedAllTeachers
+                    ? [{ userId: 0, name: t("allTeachers") }]
+                    : (data.taggedTeachers ?? [])
+                  ).map((teacher) => (
+                    <span
+                      key={teacher.userId}
+                      className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600"
+                    >
+                      @{teacher.name}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* 내용 — 배경 없이 본문 그대로 흐르게 둔다 */}

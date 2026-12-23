@@ -113,10 +113,11 @@ export function CreateProjectView() {
         className="flex w-full max-w-[830px] flex-col gap-14"
       >
         <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-          <div className="mx-auto flex w-[240px] shrink-0 flex-col gap-1.5">
+          {/* 미리보기를 목록 카드·상세 로고와 같은 224×112(2:1)로 맞춰 보이는 영역이 같게 한다 */}
+          <div className="mx-auto flex w-[224px] shrink-0 flex-col gap-1.5">
             <FileUpload
               onChange={setThumbnail}
-              className="h-[160px] w-[240px]"
+              className="h-[112px] w-[224px]"
             />
             <span className="text-center text-xs text-gray-400">
               {t("logoHint")}

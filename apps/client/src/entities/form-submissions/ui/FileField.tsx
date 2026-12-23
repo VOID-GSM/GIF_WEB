@@ -16,6 +16,8 @@ import { isExternalSubmissionUrl } from "@repo/lib";
 import { useDeleteFormUpload } from "../hooks/useDeleteFormUpload";
 import { useDownloadFile } from "../hooks/useDownloadFile";
 
+// 서버 max-file-size(10MB)와 맞춘다. 요청 전체 한도는 서버가 12MB로 여유를 둔다. (GIF_SERVER#303)
+// 10MB를 크게 넘는 파일은 서버가 413 대신 연결을 끊을 수 있어 여기서 미리 막는다.
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 type SubmitMode = "file" | "link";

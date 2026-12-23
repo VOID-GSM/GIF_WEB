@@ -41,3 +41,41 @@ export interface CreateCommentRequest {
 
 // 프로젝트 상세 캐시(["project","detail",id]) 중 참여 지표 필드
 export type ProjectEngagementFields = EngagementFields;
+
+export const MY_ENGAGEMENT_PAGE_SIZE = 20;
+
+/** GET /api/users/me/comments 항목 */
+export interface MyComment {
+  id: number;
+  content: string;
+  /** ISO-8601 instant (UTC) */
+  createdAt: string;
+  /** 관리자가 숨긴 댓글 — 프로젝트 댓글 목록에는 보이지 않는다 */
+  hidden: boolean;
+  projectId: number;
+  projectName: string;
+  teamName: string;
+}
+
+export interface MyCommentPageResponse {
+  content: MyComment[];
+  totalElements: number;
+  hasNext: boolean;
+}
+
+/** GET /api/users/me/likes 항목 */
+export interface MyLikedProject {
+  projectId: number;
+  projectName: string;
+  teamName: string;
+  logo: string | null;
+  likeCount: number;
+  /** ISO-8601 instant (UTC) */
+  likedAt: string;
+}
+
+export interface MyLikedProjectPageResponse {
+  content: MyLikedProject[];
+  totalElements: number;
+  hasNext: boolean;
+}
