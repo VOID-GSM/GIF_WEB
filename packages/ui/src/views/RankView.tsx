@@ -8,6 +8,7 @@ import { useGetRank, useGetScoreNotice } from "@repo/lib";
 
 import GradeSelector from "../components/GradeSelector/GradeSelector";
 import type { Grade } from "../components/GradeSelector/GradeSelector";
+import AwardWinnerSection from "../components/Rank/AwardWinnerSection";
 import RankBoard from "../components/Rank/RankBoard";
 import RankSkeleton from "../components/Rank/RankSkeleton";
 
@@ -62,6 +63,13 @@ export default function RankView({
         ) : (
           <RankBoard items={data} />
         )}
+
+        {/* 인기상·워스트상은 MASTER가 공개한 상만 공지 응답에 들어온다. */}
+        <AwardWinnerSection
+          grade={grade}
+          popular={notice?.popular}
+          worst={notice?.worst}
+        />
       </section>
     </div>
   );

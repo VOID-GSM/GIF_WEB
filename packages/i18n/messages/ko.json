@@ -179,7 +179,17 @@
   },
   "rank": {
     "error": "등수 정보를 불러오지 못했습니다",
-    "empty": "아직 등수를 공지하지 않았습니다"
+    "empty": "아직 등수를 공지하지 않았습니다",
+    "award": {
+      "title": {
+        "POPULAR": "인기상",
+        "WORST": "워스트상"
+      },
+      "empty": "수상팀이 없습니다",
+      "tied": "공동 수상",
+      "votes": "{count}표",
+      "rate": "{rate}%"
+    }
   },
   "intro": {
     "nav": {

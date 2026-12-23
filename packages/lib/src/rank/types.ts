@@ -1,3 +1,5 @@
+import type { AwardWinner } from "../award/types";
+
 export interface GetRankParams {
   grade: 1 | 2;
 }
@@ -39,4 +41,7 @@ export interface ScoreNoticeResponse {
   isPublished: boolean;
   publishedAt: string | null;
   scores: ScoreNoticeItem[];
+  // 인기상·워스트상 수상팀. MASTER가 공개하기 전에는 null, 공개했지만 표가 없으면 빈 배열
+  popular?: AwardWinner[] | null;
+  worst?: AwardWinner[] | null;
 }
