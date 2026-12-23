@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 
+import { AUTH_COOKIE_KEYS } from "@repo/lib";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useGetDgCallback } from "@/entities/auth";
@@ -39,13 +40,13 @@ const CallbackContent = () => {
         if (!isMounted) return;
 
         // 토큰을 저장하기 전에 차단해야 학생이 admin 세션을 갖지 않는다.
-        // 같은 브라우저에 남아 있던 이전 관리자 세션도 함께 정리한다.
-        if (data.role !== "ADMIN") {
-          deleteCookie(COOKIE_KEYS.ACCESS_TOKEN);
-          throw new Error(NOT_ADMIN_MESSAGE);
-        }
+        // 인증 쿠키는 client 와 공유하므로 여기서 지우면 client 세션까지 로그아웃된다. 기존 쿠키는 건드리지 않는다.
+        if (data.role !== "ADMIN") throw new Error(NOT_ADMIN_MESSAGE);
 
         setCookie(COOKIE_KEYS.ACCESS_TOKEN, data.accessToken);
+        // client 에 남아 있던 이전 계정의 역할 쿠키가 새 토큰과 섞이지 않도록 지운다.
+        deleteCookie(AUTH_COOKIE_KEYS.CLIENT_ROLE);
+        deleteCookie(AUTH_COOKIE_KEYS.ACCOUNT_TYPE);
         // 모든 관리자는 DataGSM 계정으로 가입한다. 역할이 없으면 가입 절차로 보낸다.
         router.replace(data.adminRole ? "/" : "/signup");
       } catch (err) {
@@ -57,7 +58,6 @@ const CallbackContent = () => {
           (err as { response?: { data?: { message?: string } } })?.response
             ?.data?.message;
         // 서버가 ADMIN이 아닌 계정을 403으로 막아도 client와 같은 고정 문구를 보여준다.
-        if (status === 403) deleteCookie(COOKIE_KEYS.ACCESS_TOKEN);
         const message =
           status === 403
             ? NOT_ADMIN_MESSAGE
