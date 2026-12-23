@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getApiErrorCode, getAwardVoteErrorCode } from "./errors";
+import { trimSummaryPrefix } from "./summary";
 import { getVotedProjectId, type AwardVoteSelections } from "./types";
 
 const axiosError = (data: unknown) => ({ response: { status: 400, data } });
@@ -37,7 +38,10 @@ describe("getAwardVoteErrorCode", () => {
 });
 
 describe("getVotedProjectId", () => {
-  const votes: AwardVoteSelections = { POPULAR: { "1": 12, "2": 34 }, WORST: {} };
+  const votes: AwardVoteSelections = {
+    POPULAR: { "1": 12, "2": 34 },
+    WORST: {},
+  };
 
   it("상·학년에 고른 프로젝트 ID를 찾는다 (JSON 키는 문자열 학년)", () => {
     expect(getVotedProjectId(votes, "POPULAR", 1)).toBe(12);
@@ -47,5 +51,45 @@ describe("getVotedProjectId", () => {
   it("안 고른 상·학년이나 현황이 없으면 undefined", () => {
     expect(getVotedProjectId(votes, "WORST", 1)).toBeUndefined();
     expect(getVotedProjectId(undefined, "POPULAR", 1)).toBeUndefined();
+  });
+});
+
+describe("trimSummaryPrefix", () => {
+  it.each([
+    [
+      "프로젝트 'Postu'는 VCC 팀이 개발한 서비스",
+      "Postu",
+      "VCC 팀이 개발한 서비스",
+    ],
+    [
+      '프로젝트 "CIPHER"는 카메라가 쓰레기를 인식',
+      "CIPHER",
+      "카메라가 쓰레기를 인식",
+    ],
+    ["프로젝트 Toolnet은 lua로 코딩하여", "Toolnet", "lua로 코딩하여"],
+    [
+      "'GsmPlaySports'는 팀 '승헌쓰'가 만든",
+      "GsmPlaySports",
+      "팀 '승헌쓰'가 만든",
+    ],
+    ["프로젝트 '하루 잇'은 일정 관리 앱", "하루잇", "일정 관리 앱"],
+  ])("%s → 앞부분을 뗀다", (summary, name, expected) => {
+    expect(trimSummaryPrefix(summary, name)).toBe(expected);
+  });
+
+  it("앞부분 꼴이 아니면 그대로 둔다", () => {
+    expect(
+      trimSummaryPrefix("학생들이 직접 물건을 사고파는 플랫폼", "GSM Market"),
+    ).toBe("학생들이 직접 물건을 사고파는 플랫폼");
+  });
+
+  it("프로젝트명에 정규식 특수문자가 있어도 동작한다", () => {
+    expect(trimSummaryPrefix("프로젝트 'A.A.'는 커피챗 플랫폼", "A.A.")).toBe(
+      "커피챗 플랫폼",
+    );
+  });
+
+  it("떼고 나면 남는 내용이 없으면 원문을 쓴다", () => {
+    expect(trimSummaryPrefix("프로젝트 'X'는", "X")).toBe("프로젝트 'X'는");
   });
 });

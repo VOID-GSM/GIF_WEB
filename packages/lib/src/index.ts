@@ -9,6 +9,7 @@ export * from "./rank/api";
 export * from "./rank/useGetRank";
 export * from "./rank/useGetScoreNotice";
 export * from "./award/types";
+export * from "./award/summary";
 export * from "./award/errors";
 export * from "./award/queryKeys";
 export * from "./award/api";
