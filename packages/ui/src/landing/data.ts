@@ -1,6 +1,23 @@
 // 랜딩 페이지 콘텐츠. 실제 값이 확정되면 이 파일만 교체하면 된다.
 // 화면에 보이는 문구는 번역 리소스("intro" 네임스페이스)에 있고, 여기에는 그 키만 둔다.
 
+export interface IntroNavItem {
+  /** intro.nav.* 번역 키 */
+  labelKey: string;
+  path: string;
+}
+
+// /intro 하위 페이지 메뉴 — 헤더와 푸터가 함께 쓴다.
+export const INTRO_NAV: IntroNavItem[] = [
+  { labelKey: "main", path: "/intro" },
+  { labelKey: "about", path: "/intro/about" },
+  { labelKey: "winners", path: "/intro/winners" },
+  { labelKey: "void", path: "/intro/void" },
+];
+
+// Team VOID GitHub 조직
+export const VOID_GITHUB = "https://github.com/VOID-GSM";
+
 export interface StatItem {
   value: string;
   /** intro.about.stats.* 번역 키 */
@@ -70,9 +87,9 @@ export const SCHEDULE: ScheduleItem[] = [
 
 export const STATS: StatItem[] = [
   { value: "26", key: "teams" },
-  { value: "133", key: "students" },
+  { value: "128", key: "students" },
   { value: "1·2", key: "grades" },
-  { value: "3", key: "areas" },
+  { value: "2", key: "focusPeriods" },
 ];
 
 export const FEATURES: FeatureItem[] = [
@@ -179,12 +196,6 @@ export const MEMBERS: MemberItem[] = [
     github: "https://github.com/sooooooobinn",
   },
   {
-    name: "박채은",
-    role: "DevOps",
-    initial: "채은",
-    github: "https://github.com/chaeeun-09",
-  },
-  {
     name: "이하경",
     role: "Backend",
     initial: "하경",
@@ -200,5 +211,6 @@ export const MEMBERS: MemberItem[] = [
     name: "조하율",
     role: "Design",
     initial: "하율",
+    github: "https://github.com/johayul77",
   },
 ];
