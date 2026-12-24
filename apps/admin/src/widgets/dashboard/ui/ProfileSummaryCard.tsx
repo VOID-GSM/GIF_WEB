@@ -27,7 +27,7 @@ export default function ProfileSummaryCard() {
   const role = roleParts.length > 0 ? roleParts.join(" · ") : "-";
 
   const handleLogout = async () => {
-    // 푸시 구독 해제 → refresh token 폐기 → 인증 쿠키 삭제
+    // 푸시 구독 해제 → refresh token 폐기 → client 와 공유하는 인증 쿠키(역할 포함) 삭제
     await logout();
     router.replace("/signin");
     router.refresh();

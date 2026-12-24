@@ -19,7 +19,10 @@ export function useGetRank({ grade }: GetRankParams) {
       ]);
       const projectById = new Map(projects.map((project) => [project.id, project]));
       const projectByTeamName = new Map(projects.map((project) => [project.teamName, project]));
-      return ranked
+      // 공동 순위 여부는 잘라내기 전 전체 목록 기준으로 센다(5위 공동이 잘려도 공동으로 보이도록).
+      const countByRank = new Map<number, number>();
+      for (const item of ranked) countByRank.set(item.rank, (countByRank.get(item.rank) ?? 0) + 1);
+      return [...ranked]
         .sort((a, b) => a.rank - b.rank)
         .slice(0, 5)
         .map((item) => {
@@ -28,8 +31,9 @@ export function useGetRank({ grade }: GetRankParams) {
             projectByTeamName.get(item.teamName);
           return {
             rank: item.rank,
-            name: item.name,
+            name: item.name ?? project?.name ?? item.teamName,
             teamName: item.teamName,
+            isTied: (countByRank.get(item.rank) ?? 0) > 1,
             logo:
               item.logo ??
               item.projectLogo ??

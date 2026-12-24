@@ -4,9 +4,10 @@ import ProjectLogo from "../ProjectLogo/ProjectLogo";
 
 interface RankListItemProps {
   item: RankItem;
+  tiedLabel: string;
 }
 
-export default function RankListItem({ item }: RankListItemProps) {
+export default function RankListItem({ item, tiedLabel }: RankListItemProps) {
   return (
     <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
@@ -20,7 +21,7 @@ export default function RankListItem({ item }: RankListItemProps) {
           fallbackClassName="h-full w-full bg-gray-50 object-contain p-2"
         />
       </div>
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-base font-semibold text-gray-900 md:text-lg">
           {item.name}
         </span>
@@ -28,6 +29,11 @@ export default function RankListItem({ item }: RankListItemProps) {
           {item.teamName}
         </span>
       </div>
+      {item.isTied && (
+        <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">
+          {tiedLabel}
+        </span>
+      )}
     </div>
   );
 }

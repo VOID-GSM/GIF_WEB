@@ -1,7 +1,7 @@
 import axios, { isAxiosError } from "axios";
 
-import { getCookieValue, setCookieValue } from "./cookie";
-import { AUTH_COOKIE_KEYS, AUTH_COOKIE_MAX_AGE } from "./cookie-keys";
+import { getCookieValue, setAuthCookie } from "./cookie";
+import { AUTH_COOKIE_KEYS } from "./cookie-keys";
 
 export const REISSUE_PATH = "/api/auth/reissue";
 export const LOGOUT_PATH = "/api/auth/logout";
@@ -41,12 +41,10 @@ export const authClient = axios.create({
 
 export const getAccessToken = () => getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
 
+// client·admin 이 공유하는 도메인 규칙(NEXT_PUBLIC_COOKIE_DOMAIN)으로 저장해야
+// 한쪽에서 재발급한 토큰을 다른 쪽이 읽고, 같은 refresh token 을 다시 보내지 않는다.
 export const saveAccessToken = (token: string) => {
-  setCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN, token, {
-    path: "/",
-    maxAge: AUTH_COOKIE_MAX_AGE,
-    sameSite: "Lax",
-  });
+  setAuthCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN, token);
 };
 
 // 5xx·429·네트워크 오류는 서버가 잠시 처리하지 못한 것이라 로그아웃시키지 않는다.

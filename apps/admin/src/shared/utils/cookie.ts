@@ -1,9 +1,9 @@
-import { AUTH_COOKIE_MAX_AGE } from "@repo/lib/cookie-keys";
+import { removeAuthCookie, setAuthCookie } from "@repo/lib";
 
-// 인증 쿠키(토큰·계정 유형·역할)가 쓰므로 기본 유지 시간을 refresh token 유효 기간과 맞춘다.
-export function setCookie(name: string, value: string, maxAge = AUTH_COOKIE_MAX_AGE): void {
-  if (typeof document === "undefined") return;
-  document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
+// 인증 쿠키는 NEXT_PUBLIC_COOKIE_DOMAIN 규칙을 따라 client·admin 이 함께 쓴다.
+// 유지 시간을 넘기지 않으면 refresh token 유효 기간(AUTH_COOKIE_MAX_AGE)을 따른다.
+export function setCookie(name: string, value: string, maxAge?: number): void {
+  setAuthCookie(name, value, maxAge);
 }
 
 export function getCookie(name: string): string | undefined {
@@ -15,6 +15,5 @@ export function getCookie(name: string): string | undefined {
 }
 
 export function deleteCookie(name: string): void {
-  if (typeof document === "undefined") return;
-  document.cookie = `${name}=; path=/; max-age=0`;
+  removeAuthCookie(name);
 }
