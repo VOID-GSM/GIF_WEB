@@ -9,7 +9,12 @@ import { logout } from "./logout";
 import { apiJson, apiStatus } from "./test/http";
 import { stubLocation } from "./test/location";
 import { server } from "./test/server";
-import { reissueAccessToken, saveAccessToken, startAuthSession } from "./token";
+import {
+  discardIssuedSession,
+  reissueAccessToken,
+  saveAccessToken,
+  startAuthSession,
+} from "./token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const REISSUE_URL = `${API_URL}/api/auth/reissue`;
@@ -468,5 +473,38 @@ describe("logout", () => {
     await logout();
 
     expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+});
+
+describe("discardIssuedSession: 콜백에서 로그인을 거부할 때", () => {
+  const LOGOUT_URL = `${API_URL}/api/auth/logout`;
+
+  it("방금 발급된 refresh token 을 폐기하고, 쓰던 계정의 인증 쿠키는 남긴다", async () => {
+    login();
+    let revoked = 0;
+    server.use(
+      http.post(LOGOUT_URL, () => {
+        revoked += 1;
+        return apiStatus(204);
+      }),
+    );
+
+    await discardIssuedSession();
+
+    expect(revoked).toBe(1);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe(OLD_TOKEN);
+  });
+
+  it("이후 쓰던 계정의 토큰이 만료돼도 거부한 계정의 토큰으로 재발급하지 않는다", async () => {
+    login();
+    const location = stubPage("/forms");
+    server.use(protectedApi(), http.post(LOGOUT_URL, () => apiStatus(503)));
+    const reissue = mockReissue();
+
+    await discardIssuedSession();
+    await apiClient.get("/me").catch(() => undefined);
+
+    expect(reissue.count).toBe(0);
+    expect(location.href).toBe("/signin?redirect=%2Fforms");
   });
 });

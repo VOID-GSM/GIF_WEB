@@ -226,6 +226,18 @@ export const startAuthSession = (accessToken: string) => {
 };
 
 /**
+ * OAuth 콜백 응답을 받은 뒤 프론트에서 로그인을 거부할 때(관리자 아님·3학년 등) 호출한다.
+ * 콜백이 200 을 준 시점에 서버는 이미 refresh token 쿠키를 그 계정 것으로 바꿨을 수 있어,
+ * 그대로 두면 쓰던 계정의 accessToken 이 만료될 때 거부한 계정의 토큰으로 재발급된다.
+ * 방금 발급된 refresh token 을 폐기하고, 폐기가 실패해도 다시 로그인할 때까지 재발급하지 않도록 표시를 남긴다.
+ * 인증 쿠키는 client·admin 이 공유하므로 지우지 않는다.
+ */
+export const discardIssuedSession = async (): Promise<void> => {
+  markSignedOut();
+  await withReissueLock(() => revokeRefreshToken(), LOGOUT_LOCK_WAIT_MS);
+};
+
+/**
  * 로그아웃 — 진행 중인 재발급 결과를 버리고, refresh token 을 폐기한 뒤 인증 쿠키를 지운다.
  * 폐기가 실패해도 로그아웃 표시가 남아 다시 로그인할 때까지 어느 탭에서도 재발급하지 않는다.
  * @returns refresh token 폐기 성공 여부

@@ -2,7 +2,11 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { AUTH_COOKIE_KEYS, startAuthSession } from "@repo/lib";
+import {
+  AUTH_COOKIE_KEYS,
+  discardIssuedSession,
+  startAuthSession,
+} from "@repo/lib";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useGetDgCallback } from "@/entities/auth";
@@ -40,7 +44,11 @@ const CallbackContent = () => {
 
         // 토큰을 저장하기 전에 차단해야 학생이 admin 세션을 갖지 않는다.
         // 인증 쿠키는 client 와 공유하므로 여기서 지우면 client 세션까지 로그아웃된다. 기존 쿠키는 건드리지 않는다.
-        if (data.role !== "ADMIN") throw new Error(NOT_ADMIN_MESSAGE);
+        // 다만 서버가 이미 심었을 수 있는 이 계정의 refresh token 은 폐기해, 이후 재발급으로 계정이 바뀌지 않게 한다.
+        if (data.role !== "ADMIN") {
+          await discardIssuedSession();
+          throw new Error(NOT_ADMIN_MESSAGE);
+        }
 
         startAuthSession(data.accessToken);
         // client 에 남아 있던 이전 계정의 역할 쿠키가 새 토큰과 섞이지 않도록 지운다.

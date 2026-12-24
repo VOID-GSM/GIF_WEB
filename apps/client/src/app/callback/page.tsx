@@ -3,7 +3,11 @@
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { AUTH_COOKIE_DOMAIN, startAuthSession } from "@repo/lib";
+import {
+  AUTH_COOKIE_DOMAIN,
+  discardIssuedSession,
+  startAuthSession,
+} from "@repo/lib";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -103,6 +107,8 @@ const CallbackContent = () => {
         if (!code || !state) throw new Error(t("missingCode"));
 
         const { data } = await getOAuthCallback({ provider, code, state });
+        // 아래에서 로그인을 거부하는 분기는 서버가 방금 심은 refresh token 을 먼저 폐기한다.
+        // (그대로 두면 이전 계정의 accessToken 이 만료될 때 거부한 계정의 토큰으로 재발급된다)
         const isExternal = data.accountType === "EXTERNAL";
         // adminRole 은 첫 로그인한 선생님이면 null 이므로 role 로 먼저 판단한다.
         const isAdmin = data.role === "ADMIN";
@@ -111,11 +117,13 @@ const CallbackContent = () => {
           const configError = getAdminRedirectConfigError();
           if (configError) {
             console.error(`[관리자 로그인] ${configError}`);
+            await discardIssuedSession();
             throw new Error(t("error"));
           }
         }
 
         if (!isExternal && !isAdmin && data.studentNumber?.startsWith("3")) {
+          await discardIssuedSession();
           throw new Error(t("grade3Blocked"));
         }
 
