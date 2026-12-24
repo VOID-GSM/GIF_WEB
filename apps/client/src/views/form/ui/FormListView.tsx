@@ -54,7 +54,7 @@ export default function FormListView() {
 
   return (
     <div
-      className={`flex min-h-dvh flex-col items-center bg-background px-4 ${
+      className={`flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh flex-col items-center bg-background px-4 ${
         showMessage ? "justify-center" : "justify-start"
       }`}
     >

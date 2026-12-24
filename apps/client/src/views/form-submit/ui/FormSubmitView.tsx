@@ -217,7 +217,7 @@ export default function FormSubmitView({ formId }: Props) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center pt-6 md:pt-20 px-5 bg-background">
+    <div className="min-h-[calc(100vh-3.5rem)] md:min-h-screen flex flex-col items-center pt-6 md:pt-20 px-5 bg-background">
       <div className="mx-auto w-full max-w-[560px]">
         <button
           type="button"

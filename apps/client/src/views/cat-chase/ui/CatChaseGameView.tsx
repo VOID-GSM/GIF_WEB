@@ -404,7 +404,7 @@ function QuitControl({
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-6 md:px-8">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full items-center justify-center bg-background px-4 py-6 md:px-8">
       {children}
     </div>
   );

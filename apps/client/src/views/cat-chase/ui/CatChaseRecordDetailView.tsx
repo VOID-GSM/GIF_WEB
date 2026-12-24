@@ -36,7 +36,7 @@ export default function CatChaseRecordDetailView({
     questions.find((q) => q.sequence === selectedSequence) ?? questions[0];
 
   return (
-    <div className="min-h-dvh w-full bg-background px-4 py-8 md:px-8 md:py-10">
+    <div className="min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full bg-background px-4 py-8 md:px-8 md:py-10">
       <div className="mx-auto w-full max-w-[960px]">
         <Link
           href="/assessment/cat-chase/records"

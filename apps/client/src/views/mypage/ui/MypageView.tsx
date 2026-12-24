@@ -16,7 +16,7 @@ export default function MypageView() {
   const { isExternal } = useAuthSession();
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-background px-6 py-8 lg:px-[93px]">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full flex-col bg-background px-6 py-8 lg:px-[93px]">
       <h1 className="mb-6 text-[26px] font-semibold leading-[1.2] tracking-[-0.6px] text-black">
         {t("title")}
       </h1>
