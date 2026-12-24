@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { apiClient, setSessionExpected } from "./axios";
 import { getCookieValue, setCookieValue } from "./cookie";
@@ -29,6 +29,16 @@ const requestWithStatus = async (status: number) => {
     (error: unknown) => error,
   );
 };
+
+beforeEach(() => {
+  // 이 파일은 "재발급도 실패한(refresh token 만료) 401" 의 처리 결정을 검증한다.
+  // 재발급 성공 흐름은 token.test.ts 에서 다룬다.
+  server.use(
+    http.post(`${API_URL}/api/auth/reissue`, () =>
+      apiJson({ code: "REFRESH_TOKEN_EXPIRED" }, 401),
+    ),
+  );
+});
 
 afterEach(() => {
   // 모듈 전역 상태라 테스트끼리 새지 않도록 기본값으로 되돌린다.
@@ -98,7 +108,7 @@ describe("요청 인터셉터: 토큰 첨부", () => {
   });
 });
 
-describe("응답 인터셉터: 세션 만료 처리 결정 테이블", () => {
+describe("응답 인터셉터: 세션 만료 처리 결정 테이블 (refresh token 도 만료)", () => {
   // status × 토큰 유무 × 로그인 화면 여부 × 현재 경로 조합마다
   // "로그인 페이지로 보내는가" 가 기대대로 갈리는지 한 번에 검증한다.
   // 이 분기가 틀리면 사용자가 이유 없이 로그아웃되거나(과잉), 만료된 화면에 갇힌다(누락).
@@ -187,7 +197,10 @@ describe("setSessionExpected 기본값", () => {
     const fresh = await import("./axios.js");
     const location = stubLocation("/projects");
     location.href = ORIGINAL_HREF;
-    server.use(http.get(`${API_URL}/test`, () => apiStatus(401)));
+    server.use(
+      http.get(`${API_URL}/test`, () => apiStatus(401)),
+      http.post(`${API_URL}/api/auth/reissue`, () => apiStatus(401)),
+    );
 
     await fresh.apiClient.get("/test").catch(() => undefined);
 
