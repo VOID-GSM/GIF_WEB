@@ -1,4 +1,4 @@
-import axios, { isAxiosError } from "axios";
+import axios, { type AxiosRequestConfig, isAxiosError } from "axios";
 
 import { clearAuthCookies } from "./auth";
 import { getCookieValue, removeAuthCookie, setAuthCookie } from "./cookie";
@@ -64,6 +64,16 @@ const isRetryableFailure = (error: unknown) => {
   return status >= 500 || status === 429;
 };
 
+// 서버는 요청을 받으면 refresh token 을 교체(rotation)하므로, 응답의 Set-Cookie 를 놓치면
+// 브라우저에 남은 이전 토큰이 다음 재발급에서 재사용으로 판정돼 모든 기기가 로그아웃된다.
+// - 클라이언트 타임아웃으로 끊지 않는다. (서버는 이미 교체를 끝냈을 수 있다)
+// - keepalive fetch 로 보내 도중에 새로고침·페이지 이동을 해도 응답 쿠키를 받게 한다.
+const REISSUE_REQUEST_CONFIG = {
+  adapter: "fetch",
+  fetchOptions: { keepalive: true },
+  timeout: 0,
+} satisfies AxiosRequestConfig;
+
 // 다른 탭·앱에서 로그아웃했거나 로그인을 거부해 다시 로그인하기 전까지 재발급하면 안 되는 상태
 export const isSignedOut = () => getCookieValue(SIGNED_OUT_COOKIE_KEY) !== null;
 
@@ -86,7 +96,11 @@ const requestReissue = async (staleToken: string | null, generation: number) => 
 
   let data: ReissueResponse;
   try {
-    ({ data } = await authClient.post<ReissueResponse>(REISSUE_PATH));
+    ({ data } = await authClient.post<ReissueResponse>(
+      REISSUE_PATH,
+      null,
+      REISSUE_REQUEST_CONFIG,
+    ));
   } catch (error) {
     if (isRetryableFailure(error)) throw error;
     throw new SessionExpiredError(error);

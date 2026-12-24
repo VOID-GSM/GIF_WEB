@@ -35,11 +35,10 @@ const protectedApi = (path = "/me") =>
 const mockReissue = (respond: () => Response = () =>
   apiJson({ accessToken: NEW_TOKEN, accessTokenExpiresIn: 3600 }),
 ) => {
-  const calls = { count: 0, credentials: [] as RequestCredentials[] };
+  const calls = { count: 0 };
   server.use(
-    http.post(REISSUE_URL, ({ request }) => {
+    http.post(REISSUE_URL, () => {
       calls.count += 1;
-      calls.credentials.push(request.credentials);
       return respond();
     }),
   );
@@ -72,15 +71,24 @@ describe("apiClient: 401 → 재발급 → 재시도", () => {
   });
 
   // refresh token 은 API 서버의 HttpOnly 쿠키라 credentials 가 include 여야 실린다.
-  it("재발급 요청에 쿠키를 함께 보낸다", async () => {
+  // 도중에 페이지를 떠나도 rotation 된 refresh token 의 Set-Cookie 를 받도록 keepalive 로 보낸다.
+  // (msw 는 가로챈 요청을 복제하며 두 값을 잃으므로 fetch 에 넘어간 Request 를 직접 본다)
+  it("재발급 요청은 쿠키를 함께 실어 keepalive 로 보낸다", async () => {
     login();
     stubPage();
     server.use(protectedApi());
-    const reissue = mockReissue();
+    mockReissue();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     await apiClient.get("/me");
 
-    expect(reissue.credentials).toEqual(["include"]);
+    const reissueRequests = fetchSpy.mock.calls
+      .map(([input]) => input)
+      .filter((input): input is Request => input instanceof Request)
+      .filter((request) => request.url === REISSUE_URL);
+    expect(reissueRequests).toHaveLength(1);
+    expect(reissueRequests[0]).toMatchObject({ credentials: "include", keepalive: true });
+    fetchSpy.mockRestore();
   });
 
   // 같은 refresh token 을 두 번 보내면 서버가 탈취로 보고 모든 기기를 로그아웃시킨다.
