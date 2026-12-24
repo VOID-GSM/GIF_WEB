@@ -136,10 +136,8 @@ const CallbackContent = () => {
         queryClient.clear();
 
         if (isAdmin) {
-          // 가입을 마친 관리자는 메인, 첫 로그인한 선생님은 관리자 가입 화면으로 보낸다.
-          window.location.replace(
-            data.adminRole ? `${ADMIN_URL}/` : `${ADMIN_URL}/signup`,
-          );
+          // 서버가 역할 없는 선생님에게 기본 역할을 주므로 가입 절차 없이 관리자 메인으로 보낸다.
+          window.location.replace(`${ADMIN_URL}/`);
           return;
         }
 
