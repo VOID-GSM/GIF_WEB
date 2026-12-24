@@ -64,7 +64,7 @@ export default function PublicProjectListView() {
 
   return (
     <div className="flex w-full flex-col gap-6 bg-background px-0 min-[900px]:flex-row min-[900px]:items-start min-[900px]:px-6">
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col items-start gap-8 px-4 pt-16 pb-6 min-[900px]:gap-12 min-[900px]:py-10">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col items-start gap-8 px-4 pt-2 pb-6 md:pt-16 min-[900px]:gap-12 min-[900px]:py-10">
         <div className="flex flex-col gap-2">
           <h1 className="text-[22px] font-semibold tracking-[-0.5px] text-gray-900">
             {t("browseTitle")}

@@ -80,7 +80,7 @@ export default function ProjectDetailView({
   }
 
   return (
-    <div className="flex min-h-dvh justify-center bg-background px-4 pb-8 pt-[67px]">
+    <div className="flex min-h-dvh justify-center bg-background px-4 pb-8 pt-3 md:pt-[67px]">
       <div className="flex w-full min-w-0 max-w-[830px] flex-col">
         <button
           type="button"

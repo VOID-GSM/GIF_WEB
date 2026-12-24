@@ -69,7 +69,7 @@ export default function FormSubmissionsView({ formId }: Props) {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-background px-4 pt-[60px] sm:pt-[100px]">
+    <div className="flex min-h-dvh flex-col items-center bg-background px-4 pt-1 sm:pt-11 md:pt-[100px]">
       <div className="flex w-full max-w-[848px] flex-col gap-5 px-2 py-6 sm:px-6">
         <button
           type="button"
