@@ -13,7 +13,7 @@ import {
   useGetFilteredProjects,
   useStoredGrade,
 } from "@/entities/project";
-import GradeFilter from "@/features/project-filter/ui/GradeFilter";
+import GradeSegment from "@/features/project-filter/ui/GradeSegment";
 import { getEmptyMessageKey } from "@/features/project-filter/lib/getEmptyMessage";
 import {
   PUBLIC_HOME_PATH,
@@ -63,47 +63,52 @@ export default function PublicProjectListView() {
   ) : null;
 
   return (
-    <div className="flex w-full flex-col gap-6 bg-background px-0 min-[900px]:flex-row min-[900px]:items-start min-[900px]:px-6">
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col items-start gap-8 px-4 pt-16 pb-6 min-[900px]:gap-12 min-[900px]:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[22px] font-semibold tracking-[-0.5px] text-gray-900">
-            {t("browseTitle")}
-          </h1>
-          <p className="text-[14px] text-gray-500">
-            {t("browseDesc")}
-          </p>
+    <div className="flex w-full flex-col gap-8 bg-background px-0 min-[900px]:flex-row min-[900px]:items-start min-[900px]:px-8">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col gap-8 px-4 pt-16 pb-10 min-[900px]:gap-10 min-[900px]:pt-14">
+        {/* 제목 + 학년 선택 */}
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3">
+            <h1 className="text-[30px] font-bold leading-tight tracking-[-0.03em] text-gray-900 sm:text-[36px]">
+              {t("browseTitle")}
+            </h1>
+            <p className="break-keep text-[15px] leading-relaxed text-gray-500">
+              {t("browseDesc")}
+              {visibleProjects && visibleProjects.length > 0 && (
+                <span className="ml-2 font-semibold text-gray-900">
+                  {t("count", { count: visibleProjects.length })}
+                </span>
+              )}
+            </p>
+          </div>
+          {grade !== null && (
+            <div className="shrink-0">
+              <GradeSegment value={grade} onChange={setGrade} />
+            </div>
+          )}
         </div>
 
         {/* 모바일에서는 안내 카드를 목록 위에 둔다 */}
         {sideCard && <div className="w-full min-[900px]:hidden">{sideCard}</div>}
 
-        {grade === null ? (
-          <p className="text-gray-600">{t("loading")}</p>
+        {grade === null || isPending ? (
+          <p className="text-gray-500">{t("loading")}</p>
+        ) : isError ? (
+          <p className="text-gray-500">{t("loadError")}</p>
+        ) : !visibleProjects || visibleProjects.length === 0 ? (
+          <p className="w-full py-20 text-center text-gray-500">
+            {t(emptyKey)}
+          </p>
         ) : (
-          <>
-            <GradeFilter value={grade} onChange={setGrade} />
-
-            {isPending ? (
-              <p className="text-gray-600">{t("loading")}</p>
-            ) : isError ? (
-              <p className="text-gray-600">{t("loadError")}</p>
-            ) : !visibleProjects || visibleProjects.length === 0 ? (
-              <p className="w-full py-20 text-center text-gray-600">
-                {t(emptyKey)}
-              </p>
-            ) : (
-              <div className="grid w-full max-w-[1000px] grid-cols-[repeat(auto-fill,224px)] justify-start gap-6">
-                {visibleProjects.map((project) => (
-                  <ProjectCard key={project.id} project={project} />
-                ))}
-              </div>
-            )}
-          </>
+          <div className="grid w-full grid-cols-1 gap-5 min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {visibleProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} variant="fluid" />
+            ))}
+          </div>
         )}
       </div>
 
       {sideCard && (
-        <aside className="hidden w-[340px] shrink-0 flex-col gap-6 py-10 min-[900px]:flex">
+        <aside className="sticky top-0 hidden w-[320px] shrink-0 flex-col gap-6 pt-14 min-[900px]:flex">
           {sideCard}
         </aside>
       )}
