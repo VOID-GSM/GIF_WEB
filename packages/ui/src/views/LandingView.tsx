@@ -8,7 +8,7 @@ import { FEATURES, STEPS } from "../landing/data";
 import { BTN_PRIMARY, SectionHeading, highlight } from "../landing/styles";
 
 interface LandingViewProps {
-  /** 로그인 페이지 경로 (기본 /signin) */
+  /** "시작하기" 버튼 경로 — 로그아웃 상태면 로그인 페이지, 로그인 상태면 서비스 홈을 넘긴다 (기본 /signin) */
   signinHref?: string;
   /** 로그인 없이 볼 수 있는 공개 프로젝트 목록 경로 — 전달하면 둘러보기 진입점을 보여준다 */
   projectsHref?: string;

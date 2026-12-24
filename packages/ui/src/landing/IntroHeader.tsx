@@ -63,12 +63,15 @@ interface IntroHeaderProps {
   projectsHref?: string;
   /** 언어 전환(JP/KR) 버튼 노출 여부 */
   showLanguageToggle?: boolean;
+  /** 로그인 상태면 로그인 버튼 대신 서비스 바로가기 문구를 보여준다 (signinHref도 홈 경로로 넘긴다) */
+  isLoggedIn?: boolean;
 }
 
 export default function IntroHeader({
   signinHref = "/signin",
   projectsHref,
   showLanguageToggle = false,
+  isLoggedIn = false,
 }: IntroHeaderProps) {
   const t = useTranslations("intro.nav");
   const [isOpen, setIsOpen] = useState(false);
@@ -185,7 +188,7 @@ export default function IntroHeader({
                 : "bg-gray-900 text-white hover:bg-gray-800 dark:bg-yellow-600 dark:text-[#171717] dark:hover:bg-yellow-500"
             }`}
           >
-            {t("signin")}
+            {t(isLoggedIn ? "goApp" : "signin")}
           </Link>
           <button
             type="button"
@@ -255,7 +258,7 @@ export default function IntroHeader({
               onClick={() => setIsOpen(false)}
               className="mt-2 flex h-12 items-center justify-center rounded-full bg-gray-900 text-[15px] font-semibold text-white dark:bg-yellow-600 dark:text-[#171717]"
             >
-              {t("signin")}
+              {t(isLoggedIn ? "goApp" : "signin")}
             </Link>
           </nav>
         </div>

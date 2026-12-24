@@ -10,6 +10,8 @@ interface IntroLayoutProps {
   projectsHref?: string;
   /** 언어 전환(JP/KR) 버튼 노출 여부 */
   showLanguageToggle?: boolean;
+  /** 로그인 상태 — 헤더의 로그인 버튼이 서비스 바로가기로 바뀐다 */
+  isLoggedIn?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export default function IntroLayout({
   signinHref = "/signin",
   projectsHref,
   showLanguageToggle = false,
+  isLoggedIn = false,
 }: IntroLayoutProps) {
   return (
     <div className="gif-intro min-h-screen w-full overflow-x-hidden bg-white text-gray-900">
@@ -27,6 +30,7 @@ export default function IntroLayout({
         signinHref={signinHref}
         projectsHref={projectsHref}
         showLanguageToggle={showLanguageToggle}
+        isLoggedIn={isLoggedIn}
       />
       {children}
       <IntroFooter />
