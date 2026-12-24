@@ -22,7 +22,7 @@ export default function IntroLayout({
   showLanguageToggle = false,
 }: IntroLayoutProps) {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-white text-gray-900">
+    <div className="gif-intro min-h-screen w-full overflow-x-hidden bg-white text-gray-900">
       <IntroHeader
         signinHref={signinHref}
         projectsHref={projectsHref}
