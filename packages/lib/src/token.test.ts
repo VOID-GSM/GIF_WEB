@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { authFetch } from "./auth-fetch";
 import { apiClient, setSessionExpected } from "./axios";
 import { getCookieValue, setCookieValue } from "./cookie";
-import { AUTH_COOKIE_KEYS } from "./cookie-keys";
+import { AUTH_COOKIE_KEYS, SIGNED_OUT_COOKIE_KEY } from "./cookie-keys";
 import { logout } from "./logout";
 import { apiJson, apiStatus } from "./test/http";
 import { stubLocation } from "./test/location";
 import { server } from "./test/server";
-import { reissueAccessToken } from "./token";
+import { reissueAccessToken, startAuthSession } from "./token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const REISSUE_URL = `${API_URL}/api/auth/reissue`;
@@ -292,6 +292,75 @@ describe("authFetch", () => {
 });
 
 describe("logout", () => {
+  const LOGOUT_URL = `${API_URL}/api/auth/logout`;
+
+  it("로그아웃 전에 시작한 재발급의 응답이 늦게 와도 토큰을 다시 저장하지 않는다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi(), http.post(LOGOUT_URL, () => apiStatus(204)));
+    let respond!: () => void;
+    const released = new Promise<void>((resolve) => {
+      respond = resolve;
+    });
+    server.use(
+      http.post(REISSUE_URL, async () => {
+        await released;
+        return apiJson({ accessToken: NEW_TOKEN, accessTokenExpiresIn: 3600 });
+      }),
+    );
+
+    const pending = apiClient.get("/me").catch((e: unknown) => e);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await logout();
+    respond();
+    const error = await pending;
+
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+
+  it("폐기가 실패해도 로그아웃 표시가 남아 다시 로그인하기 전까지 재발급하지 않는다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi(), http.post(LOGOUT_URL, () => apiStatus(503)));
+    const reissue = mockReissue();
+
+    await logout();
+    // 다른 탭이 토큰 없이 보낸 요청의 401
+    await apiClient.get("/me").catch(() => undefined);
+
+    expect(reissue.count).toBe(0);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+
+  it("다시 로그인하면 로그아웃 표시를 지워 재발급을 허용한다", async () => {
+    setCookieValue(SIGNED_OUT_COOKIE_KEY, "1", { path: "/" });
+    startAuthSession(OLD_TOKEN);
+    stubPage();
+    server.use(protectedApi());
+    const reissue = mockReissue();
+
+    const response = await apiClient.get("/me");
+
+    expect(response.status).toBe(200);
+    expect(reissue.count).toBe(1);
+    expect(getCookieValue(SIGNED_OUT_COOKIE_KEY)).toBeNull();
+  });
+
+  it("폐기 요청이 일시적으로 실패하면 한 번 더 시도한다", async () => {
+    login();
+    let attempts = 0;
+    server.use(
+      http.post(LOGOUT_URL, () => {
+        attempts += 1;
+        return apiStatus(attempts === 1 ? 503 : 204);
+      }),
+    );
+
+    await expect(logout()).resolves.toBe(true);
+    expect(attempts).toBe(2);
+  });
+
   it("서버에 refresh token 폐기를 요청하고 인증 쿠키를 지운다", async () => {
     login();
     let revoked = 0;

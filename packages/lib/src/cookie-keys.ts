@@ -10,3 +10,7 @@ export const AUTH_COOKIE_KEYS = {
 // accessToken 자체는 1시간이면 만료되지만, 쿠키가 먼저 사라지면 proxy 가 로그인 페이지로 보내
 // refresh token 으로 재발급할 기회가 없어진다. 만료된 accessToken 은 401 → 재발급으로 바꾼다.
 export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 14;
+
+// 로그아웃 표시 — refresh token 폐기 요청이 실패해 HttpOnly 쿠키가 남아도, 다시 로그인할 때까지
+// 어느 탭·앱에서도 재발급하지 않게 공유 쿠키로 남긴다. 로그아웃 때 지우면 안 되므로 AUTH_COOKIE_KEYS 에 넣지 않는다.
+export const SIGNED_OUT_COOKIE_KEY = "signed_out";

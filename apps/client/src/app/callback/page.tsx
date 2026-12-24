@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { AUTH_COOKIE_DOMAIN } from "@repo/lib";
+import { AUTH_COOKIE_DOMAIN, startAuthSession } from "@repo/lib";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -119,7 +119,7 @@ const CallbackContent = () => {
           throw new Error(t("grade3Blocked"));
         }
 
-        setCookie(COOKIE_KEYS.ACCESS_TOKEN, data.accessToken);
+        startAuthSession(data.accessToken);
         // 이전 계정의 값이 남지 않도록 응답에 없으면 지운다.
         setOrDeleteCookie(COOKIE_KEYS.ACCOUNT_TYPE, data.accountType);
         setOrDeleteCookie(COOKIE_KEYS.CLIENT_ROLE, data.clientRole);

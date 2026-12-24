@@ -1,7 +1,8 @@
 import axios, { isAxiosError } from "axios";
 
-import { getCookieValue, setAuthCookie } from "./cookie";
-import { AUTH_COOKIE_KEYS } from "./cookie-keys";
+import { clearAuthCookies } from "./auth";
+import { getCookieValue, removeAuthCookie, setAuthCookie } from "./cookie";
+import { AUTH_COOKIE_KEYS, SIGNED_OUT_COOKIE_KEY } from "./cookie-keys";
 
 export const REISSUE_PATH = "/api/auth/reissue";
 export const LOGOUT_PATH = "/api/auth/logout";
@@ -31,6 +32,14 @@ export class SessionExpiredError extends Error {
 export const isSessionExpiredError = (error: unknown): error is SessionExpiredError =>
   error instanceof SessionExpiredError;
 
+// 로그아웃이 시작돼 재발급 결과를 버린 경우. 로그인 페이지로 보내지 않고 원래 요청만 실패시킨다.
+export class ReissueCancelledError extends Error {
+  constructor() {
+    super("로그아웃 중이라 토큰 재발급을 취소했습니다.");
+    this.name = "ReissueCancelledError";
+  }
+}
+
 // 인증 API 전용 클라이언트 — apiClient 의 401 인터셉터를 거치지 않아 재발급이 재귀하지 않는다.
 // refresh token 은 HttpOnly 쿠키(Path=/api/auth)라 withCredentials 로만 실린다.
 export const authClient = axios.create({
@@ -55,27 +64,66 @@ const isRetryableFailure = (error: unknown) => {
   return status >= 500 || status === 429;
 };
 
-const requestReissue = async (staleToken: string | null) => {
+// 다른 탭·앱에서 로그아웃했거나 로그인을 거부해 다시 로그인하기 전까지 재발급하면 안 되는 상태
+export const isSignedOut = () => getCookieValue(SIGNED_OUT_COOKIE_KEY) !== null;
+
+// 이 탭의 세션 세대 — 로그아웃할 때마다 올린다.
+// 로그아웃 전에 시작한 재발급의 응답이 늦게 와도 세대가 바뀌었으면 저장하지 않고 버린다.
+let sessionGeneration = 0;
+let isLoggingOut = false;
+
+const isStale = (generation: number) =>
+  isLoggingOut || generation !== sessionGeneration;
+
+const requestReissue = async (staleToken: string | null, generation: number) => {
+  if (isStale(generation)) throw new ReissueCancelledError();
+  if (isSignedOut()) throw new SessionExpiredError();
+
   // 잠금을 기다리는 사이 다른 탭이 이미 재발급했다면 그 토큰을 그대로 쓴다.
   // (같은 refresh token 을 다시 보내면 재사용으로 판정된다.)
   const current = getAccessToken();
   if (current && current !== staleToken) return current;
 
+  let data: ReissueResponse;
   try {
-    const { data } = await authClient.post<ReissueResponse>(REISSUE_PATH);
-    saveAccessToken(data.accessToken);
-    return data.accessToken;
+    ({ data } = await authClient.post<ReissueResponse>(REISSUE_PATH));
   } catch (error) {
     if (isRetryableFailure(error)) throw error;
     throw new SessionExpiredError(error);
   }
+
+  // 응답을 기다리는 사이 로그아웃했으면 로그아웃한 사용자의 토큰을 다시 저장하지 않는다.
+  if (isStale(generation) || isSignedOut()) throw new ReissueCancelledError();
+  saveAccessToken(data.accessToken);
+  return data.accessToken;
 };
 
-const withReissueLock = <T>(task: () => Promise<T>): Promise<T> => {
+/**
+ * 같은 origin 의 탭끼리 하나씩 실행한다. (재발급·폐기가 겹치지 않게)
+ * waitMs 를 넘기면 잠금을 오래 기다리지 않고 잠금 없이 실행한다.
+ */
+const withReissueLock = <T>(
+  task: () => Promise<T>,
+  waitMs?: number,
+): Promise<T> => {
   const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
-  return locks
-    ? (locks.request(REISSUE_LOCK_NAME, task) as Promise<T>)
-    : task();
+  if (!locks) return task();
+  if (waitMs === undefined) {
+    return locks.request(REISSUE_LOCK_NAME, task) as Promise<T>;
+  }
+
+  let started = false;
+  const signal = AbortSignal.timeout(waitMs);
+  const run = () => {
+    started = true;
+    return task();
+  };
+  return (locks.request(REISSUE_LOCK_NAME, { signal }, run) as Promise<T>).catch(
+    (error: unknown) => {
+      if (started || !signal.aborted) throw error;
+      return task();
+    },
+  );
 };
 
 let pendingReissue: Promise<string> | null = null;
@@ -90,7 +138,10 @@ let pendingReissue: Promise<string> | null = null;
 export const reissueAccessToken = (
   staleToken: string | null = getAccessToken(),
 ): Promise<string> => {
-  pendingReissue ??= withReissueLock(() => requestReissue(staleToken)).finally(
+  const generation = sessionGeneration;
+  pendingReissue ??= withReissueLock(() =>
+    requestReissue(staleToken, generation),
+  ).finally(
     () => {
       pendingReissue = null;
     },
@@ -100,10 +151,55 @@ export const reissueAccessToken = (
 
 // 서버 응답이 늦어도 로그아웃이 오래 막히지 않도록 기다리는 시간을 제한한다.
 const LOGOUT_TIMEOUT_MS = 3000;
+const LOGOUT_ATTEMPTS = 2;
+// 진행 중인 재발급이 잠금을 오래 쥐고 있어도 로그아웃은 이 시간 뒤에 진행한다.
+// (그 재발급의 응답은 세션 세대·로그아웃 표시로 버려진다)
+const LOGOUT_LOCK_WAIT_MS = 5000;
 
-// 서버의 refresh token 을 폐기한다. 실패해도 로그아웃(쿠키 정리)은 계속돼야 하므로 에러를 삼킨다.
-export const revokeRefreshToken = async () => {
-  await authClient
-    .post(LOGOUT_PATH, null, { timeout: LOGOUT_TIMEOUT_MS })
-    .catch(() => undefined);
+/**
+ * 서버의 refresh token 을 폐기한다. 일시적 실패(타임아웃·5xx·네트워크)는 한 번 더 시도한다.
+ * 실패해도 로그아웃(쿠키 정리)은 계속돼야 하므로 에러 대신 성공 여부를 돌려준다.
+ */
+export const revokeRefreshToken = async (): Promise<boolean> => {
+  for (let attempt = 1; attempt <= LOGOUT_ATTEMPTS; attempt += 1) {
+    try {
+      await authClient.post(LOGOUT_PATH, null, { timeout: LOGOUT_TIMEOUT_MS });
+      return true;
+    } catch (error) {
+      if (!isRetryableFailure(error)) return false;
+    }
+  }
+  return false;
+};
+
+const markSignedOut = () => setAuthCookie(SIGNED_OUT_COOKIE_KEY, "1");
+
+/**
+ * 로그인(OAuth 콜백)으로 받은 accessToken 을 저장한다.
+ * 로그아웃 표시를 지워 이 세션부터 재발급을 다시 허용한다.
+ */
+export const startAuthSession = (accessToken: string) => {
+  removeAuthCookie(SIGNED_OUT_COOKIE_KEY);
+  saveAccessToken(accessToken);
+};
+
+/**
+ * 로그아웃 — 진행 중인 재발급 결과를 버리고, refresh token 을 폐기한 뒤 인증 쿠키를 지운다.
+ * 폐기가 실패해도 로그아웃 표시가 남아 다시 로그인할 때까지 어느 탭에서도 재발급하지 않는다.
+ * @returns refresh token 폐기 성공 여부
+ */
+export const endAuthSession = async (): Promise<boolean> => {
+  sessionGeneration += 1;
+  isLoggingOut = true;
+  markSignedOut();
+  try {
+    // 다른 탭의 재발급과 겹치지 않도록 같은 잠금 안에서 폐기·쿠키 삭제를 한다.
+    return await withReissueLock(async () => {
+      const revoked = await revokeRefreshToken();
+      clearAuthCookies();
+      return revoked;
+    }, LOGOUT_LOCK_WAIT_MS);
+  } finally {
+    isLoggingOut = false;
+  }
 };

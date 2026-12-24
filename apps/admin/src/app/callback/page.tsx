@@ -2,12 +2,11 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { AUTH_COOKIE_KEYS } from "@repo/lib";
+import { AUTH_COOKIE_KEYS, startAuthSession } from "@repo/lib";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useGetDgCallback } from "@/entities/auth";
-import { COOKIE_KEYS } from "@/shared/constants";
-import { deleteCookie, setCookie } from "@/shared/utils";
+import { deleteCookie } from "@/shared/utils";
 
 // 서버는 DataGSM 선생님 계정에만 ADMIN 역할을 준다. ADMIN이 아닌 계정(학생·외부 등)은 admin에 들어올 수 없다.
 const NOT_ADMIN_MESSAGE =
@@ -43,7 +42,7 @@ const CallbackContent = () => {
         // 인증 쿠키는 client 와 공유하므로 여기서 지우면 client 세션까지 로그아웃된다. 기존 쿠키는 건드리지 않는다.
         if (data.role !== "ADMIN") throw new Error(NOT_ADMIN_MESSAGE);
 
-        setCookie(COOKIE_KEYS.ACCESS_TOKEN, data.accessToken);
+        startAuthSession(data.accessToken);
         // client 에 남아 있던 이전 계정의 역할 쿠키가 새 토큰과 섞이지 않도록 지운다.
         deleteCookie(AUTH_COOKIE_KEYS.CLIENT_ROLE);
         deleteCookie(AUTH_COOKIE_KEYS.ACCOUNT_TYPE);
