@@ -1,4 +1,7 @@
-export function setCookie(name: string, value: string, maxAge = 3600): void {
+import { AUTH_COOKIE_MAX_AGE } from "@repo/lib/cookie-keys";
+
+// 인증 쿠키(토큰·계정 유형·역할)가 쓰므로 기본 유지 시간을 refresh token 유효 기간과 맞춘다.
+export function setCookie(name: string, value: string, maxAge = AUTH_COOKIE_MAX_AGE): void {
   if (typeof document === "undefined") return;
   document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
