@@ -2,15 +2,10 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import {
-  AUTH_COOKIE_KEYS,
-  discardIssuedSession,
-  startAuthSession,
-} from "@repo/lib";
+import { discardIssuedSession } from "@repo/lib";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { useGetDgCallback } from "@/entities/auth";
-import { deleteCookie } from "@/shared/utils";
+import { saveAdminSession, useGetDgCallback } from "@/entities/auth";
 
 // 서버는 DataGSM 선생님 계정에만 ADMIN 역할을 준다. ADMIN이 아닌 계정(학생·외부 등)은 admin에 들어올 수 없다.
 const NOT_ADMIN_MESSAGE =
@@ -50,12 +45,9 @@ const CallbackContent = () => {
           throw new Error(NOT_ADMIN_MESSAGE);
         }
 
-        startAuthSession(data.accessToken);
-        // client 에 남아 있던 이전 계정의 역할 쿠키가 새 토큰과 섞이지 않도록 지운다.
-        deleteCookie(AUTH_COOKIE_KEYS.CLIENT_ROLE);
-        deleteCookie(AUTH_COOKIE_KEYS.ACCOUNT_TYPE);
-        // 모든 관리자는 DataGSM 계정으로 가입한다. 역할이 없으면 가입 절차로 보낸다.
-        router.replace(data.adminRole ? "/" : "/signup");
+        saveAdminSession(data.accessToken);
+        // 서버가 역할 없는 선생님에게 기본 역할을 주므로 가입 절차 없이 바로 메인으로 보낸다.
+        router.replace("/");
       } catch (err) {
         if (!isMounted) return;
 

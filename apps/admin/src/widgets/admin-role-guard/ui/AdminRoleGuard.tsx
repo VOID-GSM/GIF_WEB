@@ -13,31 +13,23 @@ const NOT_ADMIN_MESSAGE = "선생님 계정만 관리자 페이지를 이용할 
 
 interface AdminRoleGuardProps {
   children: ReactNode;
-  // true 면 관리자 가입(adminRole)까지 마친 계정만 들어올 수 있다.
-  requireSignedUp?: boolean;
 }
 
-export default function AdminRoleGuard({
-  children,
-  requireSignedUp = false,
-}: AdminRoleGuardProps) {
+export default function AdminRoleGuard({ children }: AdminRoleGuardProps) {
   const router = useRouter();
   const { data, isLoading, isError } = useGetMyInfo();
 
   const isAdmin = data?.role === "ADMIN";
-  const needsSignup = isAdmin && requireSignedUp && !data?.adminRole;
 
   useEffect(() => {
     if (!data) return;
     if (!isAdmin) {
       toast.error(NOT_ADMIN_MESSAGE);
       router.replace("/signin");
-      return;
     }
-    if (needsSignup) router.replace("/signup");
-  }, [data, isAdmin, needsSignup, router]);
+  }, [data, isAdmin, router]);
 
-  if (isLoading || (data && (!isAdmin || needsSignup))) {
+  if (isLoading || (data && !isAdmin)) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-background">
         <p className="text-sm text-gray-600">불러오는 중...</p>
