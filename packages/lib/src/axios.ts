@@ -30,6 +30,12 @@ const getSentToken = (config: RetriableConfig | undefined) => {
   return authorization.replace(/^Bearer\s+/i, "") || null;
 };
 
+// 로그인·OAuth 콜백 등 인증 API 의 401 은 세션 만료가 아니라 그 요청 자체의 실패다.
+// 재발급하면 남아 있던 이전 계정의 refresh token 으로 로그인될 수 있어 원래 401 을 그대로 넘긴다.
+const AUTH_API_PATTERN = /^(?:[a-z][a-z\d+.-]*:\/\/[^/]+)?\/api\/auth\//i;
+const isAuthRequest = (config: RetriableConfig | undefined) =>
+  AUTH_API_PATTERN.test(config?.url ?? "");
+
 apiClient.interceptors.response.use(
   (res) => res,
   async (error) => {
@@ -37,7 +43,10 @@ apiClient.interceptors.response.use(
     // 403(권한 없음/금지)은 인증은 유효한 상태이므로 각 요청의 onError(토스트 등)에서 처리하도록 그대로 전파한다.
     const config = error?.config as RetriableConfig | undefined;
     const sentToken = getSentToken(config);
-    if (!isSessionExpiry(error?.response?.status, Boolean(sentToken))) {
+    if (
+      isAuthRequest(config) ||
+      !isSessionExpiry(error?.response?.status, Boolean(sentToken))
+    ) {
       return Promise.reject(error);
     }
 

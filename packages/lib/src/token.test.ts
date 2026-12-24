@@ -202,6 +202,25 @@ describe("apiClient: 재발급 실패", () => {
     expect(reissue.count).toBe(1);
   });
 
+  it.each`
+    path
+    ${"/api/auth/signin"}
+    ${"/api/auth/dg/callback"}
+    ${"/api/auth/google/callback"}
+  `("로그인 API($path)의 401 은 재발급하지 않고 그대로 전파한다", async ({ path }) => {
+    login();
+    const location = stubPage("/callback");
+    server.use(http.get(`${API_URL}${path}`, () => apiStatus(401)));
+    const reissue = mockReissue();
+
+    const error = await apiClient.get(path).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(reissue.count).toBe(0);
+    expect(location.href).toBe(ORIGINAL_HREF);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe(OLD_TOKEN);
+  });
+
   it("비로그인 화면에서 토큰 없이 받은 401 은 재발급하지 않는다", async () => {
     setSessionExpected(false);
     stubPage("/notice");
