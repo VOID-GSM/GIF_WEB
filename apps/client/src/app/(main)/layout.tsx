@@ -73,6 +73,8 @@ export default async function MainLayout({
       <Navbar
         navItems={navItems}
         isGuest={!isLoggedIn}
+        // 외부 사용자는 양식·제출 등 알림 대상 기능을 쓰지 않으므로 알림을 끈다.
+        showNotifications={!isExternal}
         homePath={isPublicOnly ? PUBLIC_HOME_PATH : "/"}
         showLanguageToggle
       />
