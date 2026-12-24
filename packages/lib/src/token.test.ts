@@ -1,0 +1,300 @@
+import { http, HttpResponse } from "msw";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { authFetch } from "./auth-fetch";
+import { apiClient, setSessionExpected } from "./axios";
+import { getCookieValue, setCookieValue } from "./cookie";
+import { AUTH_COOKIE_KEYS } from "./cookie-keys";
+import { logout } from "./logout";
+import { apiJson, apiStatus } from "./test/http";
+import { stubLocation } from "./test/location";
+import { server } from "./test/server";
+import { reissueAccessToken } from "./token";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const REISSUE_URL = `${API_URL}/api/auth/reissue`;
+const ORIGINAL_HREF = "https://gif.test/current";
+
+const OLD_TOKEN = "old-token";
+const NEW_TOKEN = "new-token";
+
+const login = (token = OLD_TOKEN) => {
+  setCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN, token, { path: "/" });
+  setCookieValue(AUTH_COOKIE_KEYS.CLIENT_ROLE, "STUDENT", { path: "/" });
+};
+
+// 새 토큰만 통과시키고 나머지는 401 로 응답하는 보호 API
+const protectedApi = (path = "/me") =>
+  http.get(`${API_URL}${path}`, ({ request }) =>
+    request.headers.get("Authorization") === `Bearer ${NEW_TOKEN}`
+      ? apiJson({ ok: true })
+      : apiStatus(401),
+  );
+
+// 재발급 응답을 정하고, 호출 횟수를 센다.
+const mockReissue = (respond: () => Response = () =>
+  apiJson({ accessToken: NEW_TOKEN, accessTokenExpiresIn: 3600 }),
+) => {
+  const calls = { count: 0, credentials: [] as RequestCredentials[] };
+  server.use(
+    http.post(REISSUE_URL, ({ request }) => {
+      calls.count += 1;
+      calls.credentials.push(request.credentials);
+      return respond();
+    }),
+  );
+  return calls;
+};
+
+const stubPage = (path = "/projects") => {
+  const location = stubLocation(path);
+  location.href = ORIGINAL_HREF;
+  return location;
+};
+
+afterEach(() => {
+  setSessionExpected(true);
+  vi.unstubAllGlobals();
+});
+
+describe("apiClient: 401 → 재발급 → 재시도", () => {
+  it("새 accessToken 으로 다시 보내 결과를 돌려주고 쿠키를 바꾼다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi());
+    const reissue = mockReissue();
+
+    const response = await apiClient.get("/me");
+
+    expect(response.data).toEqual({ ok: true });
+    expect(reissue.count).toBe(1);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe(NEW_TOKEN);
+  });
+
+  // refresh token 은 API 서버의 HttpOnly 쿠키라 credentials 가 include 여야 실린다.
+  it("재발급 요청에 쿠키를 함께 보낸다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi());
+    const reissue = mockReissue();
+
+    await apiClient.get("/me");
+
+    expect(reissue.credentials).toEqual(["include"]);
+  });
+
+  // 같은 refresh token 을 두 번 보내면 서버가 탈취로 보고 모든 기기를 로그아웃시킨다.
+  it("동시에 401 을 받은 요청들은 재발급을 한 번만 한다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi("/a"), protectedApi("/b"), protectedApi("/c"));
+    const reissue = mockReissue();
+
+    const results = await Promise.all(
+      ["/a", "/b", "/c"].map((path) => apiClient.get(path)),
+    );
+
+    expect(results.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(reissue.count).toBe(1);
+  });
+
+  it("다른 탭이 이미 재발급해 쿠키 토큰이 바뀌었으면 재발급하지 않고 그 토큰을 쓴다", async () => {
+    login();
+    stubPage();
+    const reissue = mockReissue();
+    server.use(
+      http.get(`${API_URL}/me`, ({ request }) => {
+        if (request.headers.get("Authorization") === `Bearer ${NEW_TOKEN}`) {
+          return apiJson({ ok: true });
+        }
+        // 이 요청이 실패하는 사이 다른 탭이 새 토큰을 저장했다.
+        login(NEW_TOKEN);
+        return apiStatus(401);
+      }),
+    );
+
+    const response = await apiClient.get("/me");
+
+    expect(response.status).toBe(200);
+    expect(reissue.count).toBe(0);
+  });
+
+  it("재발급한 토큰으로도 401 이면 다시 재발급하지 않고 로그인으로 보낸다", async () => {
+    login();
+    const location = stubPage("/projects");
+    server.use(http.get(`${API_URL}/me`, () => apiStatus(401)));
+    const reissue = mockReissue();
+
+    const error = await apiClient.get("/me").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(reissue.count).toBe(1);
+    expect(location.href).toBe("/signin?redirect=%2Fprojects");
+  });
+
+  it("재시도한 요청의 다른 에러(403)는 그대로 호출 측에 전달한다", async () => {
+    login();
+    const location = stubPage();
+    server.use(
+      http.get(`${API_URL}/me`, ({ request }) =>
+        apiStatus(
+          request.headers.get("Authorization") === `Bearer ${NEW_TOKEN}` ? 403 : 401,
+        ),
+      ),
+    );
+    mockReissue();
+
+    const error = await apiClient.get("/me").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ response: { status: 403 } });
+    expect(location.href).toBe(ORIGINAL_HREF);
+  });
+});
+
+describe("apiClient: 재발급 실패", () => {
+  it.each`
+    scenario                                     | code
+    ${"refresh token 만료"}                      | ${"REFRESH_TOKEN_EXPIRED"}
+    ${"이미 사용된 토큰(모든 기기 로그아웃)"}         | ${"REFRESH_TOKEN_REUSED"}
+    ${"refresh token 쿠키 없음"}                  | ${"REFRESH_TOKEN_MISSING"}
+  `("$scenario(401) → 인증 쿠키를 지우고 로그인으로 보낸다", async ({ code }) => {
+    login();
+    const location = stubPage("/projects");
+    server.use(protectedApi());
+    mockReissue(() => apiJson({ code }, 401));
+
+    const error = await apiClient.get("/me").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(location.href).toBe("/signin?redirect=%2Fprojects");
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+    expect(getCookieValue(AUTH_COOKIE_KEYS.CLIENT_ROLE)).toBeNull();
+  });
+
+  it.each`
+    scenario                  | respond
+    ${"요청이 몰림(503)"}       | ${() => apiStatus(503)}
+    ${"네트워크 오류"}           | ${() => HttpResponse.error()}
+  `("$scenario → 로그아웃시키지 않고 원래 401 을 전파한다", async ({ respond }) => {
+    login();
+    const location = stubPage();
+    server.use(protectedApi());
+    mockReissue(respond);
+
+    const error = await apiClient.get("/me").catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ response: { status: 401 } });
+    expect(location.href).toBe(ORIGINAL_HREF);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe(OLD_TOKEN);
+  });
+
+  it("실패한 재발급은 다음 401 에서 다시 시도할 수 있다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi());
+    mockReissue(() => apiStatus(503));
+    await apiClient.get("/me").catch(() => undefined);
+
+    const reissue = mockReissue();
+    const response = await apiClient.get("/me");
+
+    expect(response.status).toBe(200);
+    expect(reissue.count).toBe(1);
+  });
+
+  it("비로그인 화면에서 토큰 없이 받은 401 은 재발급하지 않는다", async () => {
+    setSessionExpected(false);
+    stubPage("/notice");
+    server.use(http.get(`${API_URL}/public`, () => apiStatus(401)));
+    const reissue = mockReissue();
+
+    await apiClient.get("/public").catch(() => undefined);
+
+    expect(reissue.count).toBe(0);
+  });
+});
+
+describe("reissueAccessToken: 탭 간 잠금", () => {
+  it("Web Locks 를 지원하면 잠금을 잡은 상태로 재발급한다", async () => {
+    const request = vi.fn(
+      (_name: string, task: () => Promise<unknown>) => task(),
+    );
+    vi.stubGlobal("navigator", { ...navigator, locks: { request } });
+    mockReissue();
+
+    await expect(reissueAccessToken(OLD_TOKEN)).resolves.toBe(NEW_TOKEN);
+    expect(request).toHaveBeenCalledWith("gif:auth-reissue", expect.any(Function));
+  });
+});
+
+describe("authFetch", () => {
+  it("토큰을 실어 보내고 401 이면 재발급한 토큰으로 다시 보낸다", async () => {
+    login();
+    stubPage();
+    server.use(protectedApi("/file"));
+    const reissue = mockReissue();
+
+    const res = await authFetch(`${API_URL}/file`);
+
+    expect(res.status).toBe(200);
+    expect(reissue.count).toBe(1);
+  });
+
+  it("refresh token 도 만료됐으면 로그인으로 보내고 401 응답을 돌려준다", async () => {
+    login();
+    const location = stubPage("/forms");
+    server.use(protectedApi("/file"));
+    mockReissue(() => apiStatus(401));
+
+    const res = await authFetch(`${API_URL}/file`);
+
+    expect(res.status).toBe(401);
+    expect(location.href).toBe("/signin?redirect=%2Fforms");
+  });
+
+  it("호출 측이 넘긴 헤더를 유지한다", async () => {
+    login(NEW_TOKEN);
+    let contentType: string | null = null;
+    server.use(
+      http.post(`${API_URL}/submit`, ({ request }) => {
+        contentType = request.headers.get("Content-Type");
+        return apiJson({ ok: true });
+      }),
+    );
+
+    await authFetch(`${API_URL}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+
+    expect(contentType).toBe("application/json");
+  });
+});
+
+describe("logout", () => {
+  it("서버에 refresh token 폐기를 요청하고 인증 쿠키를 지운다", async () => {
+    login();
+    let revoked = 0;
+    server.use(
+      http.post(`${API_URL}/api/auth/logout`, () => {
+        revoked += 1;
+        return apiStatus(204);
+      }),
+    );
+
+    await logout();
+
+    expect(revoked).toBe(1);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+
+  it("폐기 요청이 실패해도 인증 쿠키는 지운다", async () => {
+    login();
+    server.use(http.post(`${API_URL}/api/auth/logout`, () => apiStatus(503)));
+
+    await logout();
+
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+});
