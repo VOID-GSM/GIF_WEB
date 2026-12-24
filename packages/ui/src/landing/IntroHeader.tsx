@@ -230,6 +230,7 @@ export default function IntroHeader({
               <Link
                 key={path}
                 href={path}
+                onClick={() => setIsOpen(false)}
                 className={`rounded-xl px-3 py-3 text-[16px] font-medium transition-colors ${
                   pathname === path
                     ? "bg-gray-100 text-gray-900"
@@ -242,6 +243,7 @@ export default function IntroHeader({
             {projectsHref && (
               <Link
                 href={projectsHref}
+                onClick={() => setIsOpen(false)}
                 className="flex items-center gap-1.5 rounded-xl px-3 py-3 text-[16px] font-semibold text-gray-900 transition-colors hover:bg-gray-100"
               >
                 {t("projectsShort")}
@@ -250,6 +252,7 @@ export default function IntroHeader({
             )}
             <Link
               href={signinHref}
+              onClick={() => setIsOpen(false)}
               className="mt-2 flex h-12 items-center justify-center rounded-full bg-gray-900 text-[15px] font-semibold text-white dark:bg-yellow-600 dark:text-[#171717]"
             >
               {t("signin")}
