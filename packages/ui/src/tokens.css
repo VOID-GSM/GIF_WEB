@@ -309,3 +309,66 @@
 .dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-gray-800);
 }
+
+/*
+ * /intro 소개 페이지 전용 다크 팔레트.
+ * 앱 전역 다크 오버라이드(#262626 회색 배경)는 소개 페이지에서 칙칙해 보여,
+ * IntroLayout 루트(.gif-intro) 안에서만 더 깊은 검정 배경과 대비가 분명한 회색 단계로 덮어쓴다.
+ * 전역 규칙(.dark .x)보다 클래스가 하나 더 붙어 우선한다. hover 규칙도 같이 덮어써야 순서 때문에 묻히지 않는다.
+ */
+.dark .gif-intro {
+  --color-surface: #141414;
+  --color-border: #2a2a2a;
+  --color-text-primary: #ededed;
+  --color-text-secondary: #a1a1a1;
+}
+.dark .gif-intro.bg-white {
+  background-color: #0a0a0a;
+}
+.dark .gif-intro .bg-white {
+  background-color: #111111;
+}
+.dark .gif-intro .bg-gray-100 {
+  background-color: #161616;
+}
+.dark .gif-intro .bg-gray-200 {
+  background-color: #222222;
+}
+.dark .gif-intro .hover\:bg-gray-100:hover {
+  background-color: #1a1a1a;
+}
+.dark .gif-intro .border-gray-200 {
+  border-color: #222222;
+}
+.dark .gif-intro .border-gray-300 {
+  border-color: #333333;
+}
+.dark .gif-intro .hover\:border-gray-300:hover,
+.dark .gif-intro .hover\:border-gray-400:hover {
+  border-color: #4a4a4a;
+}
+.dark .gif-intro .text-gray-900 {
+  color: #ededed;
+}
+.dark .gif-intro .text-gray-700 {
+  color: #c4c4c4;
+}
+.dark .gif-intro .text-gray-600 {
+  color: #a1a1a1;
+}
+.dark .gif-intro .text-gray-500 {
+  color: #8a8a8a;
+}
+.dark .gif-intro .text-gray-400 {
+  color: #666666;
+}
+.dark .gif-intro .text-yellow-700 {
+  color: var(--color-yellow-500);
+}
+.dark .gif-intro .hover\:text-gray-900:hover,
+.dark .gif-intro .group:hover .group-hover\:text-gray-900 {
+  color: #ffffff;
+}
+.dark .gif-intro .hover\:bg-gray-200:hover {
+  background-color: #262626;
+}

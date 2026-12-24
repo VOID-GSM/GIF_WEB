@@ -8,14 +8,15 @@ import { COOKIE_KEYS, PUBLIC_HOME_PATH } from "@/shared/constants";
 // 1. Next.js전용 Script 컴포넌트를 import 합니다.
 import Script from "next/script";
 
-// 비로그인 사용자는 공개 프로젝트 목록만 이용한다.
+// 비로그인 사용자는 소개 페이지와 공개 프로젝트 목록을 이용한다.
+// 소개(/intro)에서 프로젝트 목록으로 넘어온 뒤 다시 돌아갈 수 있도록 소개를 맨 앞에 둔다.
 const PUBLIC_NAV_ITEMS: NavItem[] = [
+  { labelKey: "intro", path: "/intro" },
   { labelKey: "projects", path: PUBLIC_HOME_PATH },
 ];
 
-// 외부 사용자(Google 로그인)는 공개 목록에 더해 소개·투표·역량검사·띤 꾸미기·마이페이지를 이용한다.
+// 외부 사용자(Google 로그인)는 공개 메뉴에 더해 투표·역량검사·띤 꾸미기·마이페이지를 이용한다.
 const EXTERNAL_NAV_ITEMS: NavItem[] = [
-  { labelKey: "intro", path: "/intro" },
   ...PUBLIC_NAV_ITEMS,
   { labelKey: "vote", path: "/vote" },
   { labelKey: "assessment", path: "/assessment" },
@@ -72,6 +73,8 @@ export default async function MainLayout({
       <Navbar
         navItems={navItems}
         isGuest={!isLoggedIn}
+        // 외부 사용자는 양식·제출 등 알림 대상 기능을 쓰지 않으므로 알림을 끈다.
+        showNotifications={!isExternal}
         homePath={isPublicOnly ? PUBLIC_HOME_PATH : "/"}
         showLanguageToggle
       />

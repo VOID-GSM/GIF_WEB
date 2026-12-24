@@ -7,6 +7,7 @@ import {
   setAuthCookie,
   setCookieValue,
 } from "./cookie";
+import { AUTH_COOKIE_MAX_AGE } from "./cookie-keys";
 
 // document.cookie 는 읽을 때 속성(path, max-age 등)을 돌려주지 않아, 실제로 쓰인 문자열을 확인한다.
 const captureCookieWrite = () => {
@@ -85,7 +86,7 @@ describe("setAuthCookie / removeAuthCookie: 인증 쿠키 도메인 규칙", () 
     setAuthCookie("access_token", "t");
 
     expect(writes).toEqual([
-      "access_token=t; path=/; max-age=3600; SameSite=Lax; Secure",
+      `access_token=t; path=/; max-age=${AUTH_COOKIE_MAX_AGE}; SameSite=Lax; Secure`,
     ]);
   });
 
@@ -109,7 +110,7 @@ describe("setAuthCookie / removeAuthCookie: 인증 쿠키 도메인 규칙", () 
     expect(cookie.AUTH_COOKIE_DOMAIN).toBe("gif.test");
     expect(writes).toEqual([
       "access_token=; path=/; max-age=0",
-      "access_token=t; path=/; max-age=3600; domain=gif.test; SameSite=Lax; Secure",
+      `access_token=t; path=/; max-age=${AUTH_COOKIE_MAX_AGE}; domain=gif.test; SameSite=Lax; Secure`,
     ]);
   });
 
