@@ -2,14 +2,14 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { authFetch } from "./auth-fetch";
-import { apiClient, setSessionExpected } from "./axios";
+import { apiClient, setGuestPathMatcher, setSessionExpected } from "./axios";
 import { getCookieValue, setCookieValue } from "./cookie";
 import { AUTH_COOKIE_KEYS, SIGNED_OUT_COOKIE_KEY } from "./cookie-keys";
 import { logout } from "./logout";
 import { apiJson, apiStatus } from "./test/http";
 import { stubLocation } from "./test/location";
 import { server } from "./test/server";
-import { reissueAccessToken, startAuthSession } from "./token";
+import { reissueAccessToken, saveAccessToken, startAuthSession } from "./token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const REISSUE_URL = `${API_URL}/api/auth/reissue`;
@@ -53,6 +53,8 @@ const stubPage = (path = "/projects") => {
 
 afterEach(() => {
   setSessionExpected(true);
+  setGuestPathMatcher(() => false);
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -238,6 +240,80 @@ describe("apiClient: 재발급 실패", () => {
     await apiClient.get("/public").catch(() => undefined);
 
     expect(reissue.count).toBe(0);
+  });
+});
+
+describe("재발급 실패: 비로그인으로 볼 수 있는 화면", () => {
+  it("공개 페이지면 로그인으로 보내지 않고 인증 쿠키만 지운 뒤 게스트로 다시 그린다", async () => {
+    setGuestPathMatcher((pathname) => pathname.startsWith("/projects"));
+    login();
+    const location = stubPage("/projects/12");
+    server.use(protectedApi());
+    mockReissue(() => apiJson({ code: "REFRESH_TOKEN_EXPIRED" }, 401));
+
+    await apiClient.get("/me").catch(() => undefined);
+
+    expect(location.reload).toHaveBeenCalled();
+    expect(location.href).toBe(ORIGINAL_HREF);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBeNull();
+  });
+
+  it("로그인이 필요한 페이지는 그대로 로그인으로 보낸다", async () => {
+    setGuestPathMatcher((pathname) => pathname.startsWith("/projects"));
+    login();
+    const location = stubPage("/forms");
+    server.use(protectedApi());
+    mockReissue(() => apiJson({ code: "REFRESH_TOKEN_EXPIRED" }, 401));
+
+    await apiClient.get("/me").catch(() => undefined);
+
+    expect(location.reload).not.toHaveBeenCalled();
+    expect(location.href).toBe("/signin?redirect=%2Fforms");
+  });
+});
+
+describe("인증 쿠키 수명", () => {
+  // document.cookie 로는 만료 시각을 읽을 수 없어 쓰기를 가로채 max-age 를 본다.
+  const captureMaxAge = (key: string) => {
+    const descriptor = Object.getOwnPropertyDescriptor(Document.prototype, "cookie")!;
+    const maxAges: number[] = [];
+    vi.spyOn(document, "cookie", "set").mockImplementation((value: string) => {
+      const [pair] = value.split(";");
+      const match = value.match(/max-age=(\d+)/);
+      if (pair?.startsWith(`${key}=`) && pair !== `${key}=` && match) {
+        maxAges.push(Number(match[1]));
+      }
+      descriptor.set!.call(document, value);
+    });
+    return maxAges;
+  };
+
+  it("재발급한 토큰은 로그인 시점 기준 남은 시간만큼만 둔다", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+    startAuthSession(OLD_TOKEN);
+
+    vi.setSystemTime(new Date("2026-12-11T00:00:00Z"));
+    const maxAges = captureMaxAge(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
+    saveAccessToken(NEW_TOKEN);
+    vi.restoreAllMocks();
+
+    // 14일 중 10일이 지났으므로 4일만 남는다.
+    expect(maxAges).toEqual([60 * 60 * 24 * 4]);
+    expect(getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN)).toBe(NEW_TOKEN);
+  });
+
+  it("다시 로그인하면 기간을 처음부터 다시 잰다", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T00:00:00Z"));
+    startAuthSession(OLD_TOKEN);
+
+    vi.setSystemTime(new Date("2026-12-11T00:00:00Z"));
+    const maxAges = captureMaxAge(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
+    startAuthSession(NEW_TOKEN);
+    vi.restoreAllMocks();
+
+    expect(maxAges).toEqual([60 * 60 * 24 * 14]);
   });
 });
 

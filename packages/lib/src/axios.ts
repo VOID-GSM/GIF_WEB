@@ -4,7 +4,7 @@ import { isSessionExpiry, redirectToSignIn } from "./session";
 import { getAccessToken, isSessionExpiredError, reissueAccessToken } from "./token";
 
 export * from "./cookie";
-export { setSessionExpected } from "./session";
+export { setGuestPathMatcher, setSessionExpected } from "./session";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,

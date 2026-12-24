@@ -2,7 +2,11 @@ import axios, { type AxiosRequestConfig, isAxiosError } from "axios";
 
 import { clearAuthCookies } from "./auth";
 import { getCookieValue, removeAuthCookie, setAuthCookie } from "./cookie";
-import { AUTH_COOKIE_KEYS, SIGNED_OUT_COOKIE_KEY } from "./cookie-keys";
+import {
+  AUTH_COOKIE_KEYS,
+  AUTH_COOKIE_MAX_AGE,
+  SIGNED_OUT_COOKIE_KEY,
+} from "./cookie-keys";
 
 export const REISSUE_PATH = "/api/auth/reissue";
 export const LOGOUT_PATH = "/api/auth/logout";
@@ -50,10 +54,33 @@ export const authClient = axios.create({
 
 export const getAccessToken = () => getCookieValue(AUTH_COOKIE_KEYS.ACCESS_TOKEN);
 
-// client·admin 이 공유하는 도메인 규칙(NEXT_PUBLIC_COOKIE_DOMAIN)으로 저장해야
-// 한쪽에서 재발급한 토큰을 다른 쪽이 읽고, 같은 refresh token 을 다시 보내지 않는다.
+// refresh token 은 로그인 시점부터 기간이 고정이라, 그 만료 시각을 쿠키로 남겨 둔다.
+const startSessionClock = () => {
+  const expiresAt = Date.now() + AUTH_COOKIE_MAX_AGE * 1000;
+  setAuthCookie(AUTH_COOKIE_KEYS.SESSION_EXPIRES_AT, String(expiresAt));
+};
+
+// 로그인 시점 기준 세션의 남은 시간(초). 만료 시각을 모르면 null.
+const getRemainingSessionAge = () => {
+  const expiresAt = Number(getCookieValue(AUTH_COOKIE_KEYS.SESSION_EXPIRES_AT));
+  if (!Number.isFinite(expiresAt) || expiresAt <= 0) return null;
+  return Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+};
+
+/**
+ * accessToken 을 쿠키에 저장한다. 쿠키 수명은 늘리지 않고 로그인 시점 기준 남은 시간만큼 둔다.
+ * (재발급마다 14일씩 늘리면 refresh token 이 만료된 뒤에도 쿠키가 남아 로그인 상태로 그려진다)
+ * client·admin 이 공유하는 도메인 규칙(NEXT_PUBLIC_COOKIE_DOMAIN)으로 저장해야
+ * 한쪽에서 재발급한 토큰을 다른 쪽이 읽고, 같은 refresh token 을 다시 보내지 않는다.
+ */
 export const saveAccessToken = (token: string) => {
-  setAuthCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN, token);
+  let maxAge = getRemainingSessionAge();
+  // 만료 시각을 남기기 전에 로그인한 세션은 지금부터 계산하고, 이후로는 늘리지 않는다.
+  if (maxAge === null) {
+    startSessionClock();
+    maxAge = AUTH_COOKIE_MAX_AGE;
+  }
+  setAuthCookie(AUTH_COOKIE_KEYS.ACCESS_TOKEN, token, maxAge);
 };
 
 // 5xx·429·네트워크 오류는 서버가 잠시 처리하지 못한 것이라 로그아웃시키지 않는다.
@@ -189,11 +216,12 @@ export const revokeRefreshToken = async (): Promise<boolean> => {
 const markSignedOut = () => setAuthCookie(SIGNED_OUT_COOKIE_KEY, "1");
 
 /**
- * 로그인(OAuth 콜백)으로 받은 accessToken 을 저장한다.
+ * 로그인(OAuth 콜백)으로 받은 accessToken 을 저장하고, 세션 만료 시각을 지금부터 다시 잰다.
  * 로그아웃 표시를 지워 이 세션부터 재발급을 다시 허용한다.
  */
 export const startAuthSession = (accessToken: string) => {
   removeAuthCookie(SIGNED_OUT_COOKIE_KEY);
+  startSessionClock();
   saveAccessToken(accessToken);
 };
 
