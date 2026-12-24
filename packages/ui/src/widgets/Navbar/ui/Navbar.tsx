@@ -15,14 +15,16 @@ import {
 export default function Navbar({
   navItems,
   isGuest = false,
+  showNotifications = true,
   homePath = "/",
   showLanguageToggle = false,
 }: NavbarProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // 알림 벨은 모바일·데스크톱에 두 번 렌더링되므로
   // 구독 동기화와 푸시 수신 처리는 Navbar 에서 한 번만 실행한다.
-  // 비로그인 상태에서는 인증이 필요한 알림·푸시 요청을 보내지 않는다.
-  useSyncPushSubscription({ enabled: !isGuest });
+  // 비로그인 상태나 알림을 쓰지 않는 계정은 인증이 필요한 알림·푸시 요청을 보내지 않는다.
+  const isNotificationEnabled = !isGuest && showNotifications;
+  useSyncPushSubscription({ enabled: isNotificationEnabled });
   useNotificationPushListener();
   // 등수 메뉴가 있을 때만 공개 여부를 조회한다.
   const hasRankItem = navItems.some((item) => item.path === "/rank");
@@ -49,7 +51,7 @@ export default function Navbar({
 
         <div className="ml-auto flex items-center gap-3">
           {showLanguageToggle && <LanguageToggle />}
-          {!isGuest && <NotificationBell align="right" />}
+          {isNotificationEnabled && <NotificationBell align="right" />}
         </div>
       </div>
 
@@ -65,6 +67,7 @@ export default function Navbar({
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         isGuest={isGuest}
+        showNotifications={isNotificationEnabled}
         homePath={homePath}
         showLanguageToggle={showLanguageToggle}
       />
