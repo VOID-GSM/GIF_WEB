@@ -50,14 +50,12 @@ export interface WinnerItem {
 
 export interface MemberItem {
   name: string;
-  /** 담당 분야 (부장 표기는 lead 로 따로 붙인다) */
+  /** 담당 분야 */
   role: string;
   /** 아바타에 표시할 짧은 라벨 */
   initial: string;
   /** GitHub 프로필 URL. 없으면 클릭 이동을 하지 않는다. */
   github?: string;
-  /** 부장 여부 — 카드 강조에 사용 */
-  lead?: boolean;
 }
 
 // 진행 흐름 — 랜딩에서 페스티벌 참여 과정을 안내한다.
@@ -181,7 +179,6 @@ export const MEMBERS: MemberItem[] = [
     role: "Frontend",
     initial: "지유",
     github: "https://github.com/jyuuuuu0",
-    lead: true,
   },
   {
     name: "김민아",
