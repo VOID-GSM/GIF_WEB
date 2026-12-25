@@ -104,7 +104,7 @@ export function CreateProjectView() {
     }`;
 
   return (
-    <div className="flex min-h-dvh items-start justify-center px-4 py-8 sm:items-center bg-background">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh items-start justify-center px-4 py-8 sm:items-center bg-background">
       <form
         onSubmit={(e) => {
           e.preventDefault();

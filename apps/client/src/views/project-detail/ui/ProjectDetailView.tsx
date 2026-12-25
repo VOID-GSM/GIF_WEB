@@ -71,7 +71,7 @@ export default function ProjectDetailView({
 
   if (isPending || isError || !project) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh items-center justify-center bg-background px-4">
         <p className="text-[14px] text-gray-600">
           {isError ? t("loadError") : t("loading")}
         </p>
@@ -80,7 +80,7 @@ export default function ProjectDetailView({
   }
 
   return (
-    <div className="flex min-h-dvh justify-center bg-background px-4 pb-8 pt-[67px]">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh justify-center bg-background px-4 pb-8 pt-3 md:pt-[67px]">
       <div className="flex w-full min-w-0 max-w-[830px] flex-col">
         <button
           type="button"

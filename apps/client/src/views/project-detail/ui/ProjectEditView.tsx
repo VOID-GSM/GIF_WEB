@@ -23,7 +23,7 @@ export default function ProjectEditView({ projectId }: ProjectEditViewProps) {
 
   if (isPending || isMePending || isError || !project || !me) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh items-center justify-center bg-background px-4">
         <p className="text-[14px] text-gray-600">
           {isError ? t("loadError") : t("loading")}
         </p>
@@ -32,7 +32,7 @@ export default function ProjectEditView({ projectId }: ProjectEditViewProps) {
   }
 
   return (
-    <div className="flex min-h-dvh items-start justify-center bg-background px-4 py-8 sm:items-center">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh items-start justify-center bg-background px-4 py-8 sm:items-center">
       <ProjectEditForm
         project={project}
         onDone={() => router.push(`/projects/${projectId}`)}

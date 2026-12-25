@@ -78,7 +78,7 @@ export default async function MainLayout({
         homePath={isPublicOnly ? PUBLIC_HOME_PATH : "/"}
         showLanguageToggle
       />
-      <main className="md:pl-[220px]">{children}</main>
+      <main className="pt-14 md:pt-0 md:pl-[220px]">{children}</main>
     </AuthSessionProvider>
   );
 }

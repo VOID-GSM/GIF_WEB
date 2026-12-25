@@ -61,7 +61,7 @@ export default function PublicProjectListView() {
 
   return (
     <div className="flex w-full flex-col gap-8 bg-background px-0 xl:flex-row xl:items-start xl:px-8">
-      <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-8 px-4 pt-16 md:px-8 xl:px-4 pb-10 xl:gap-10 xl:pt-14">
+      <div className="@container flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh min-w-0 flex-1 flex-col gap-8 px-4 pt-2 md:px-8 md:pt-16 xl:px-4 pb-10 xl:gap-10 xl:pt-14">
         {/* 제목 + 학년 선택 */}
         <div className="flex flex-col gap-6 @[600px]:flex-row @[600px]:items-end @[600px]:justify-between">
           <div className="flex flex-col gap-3">
