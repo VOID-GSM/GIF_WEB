@@ -1,16 +1,10 @@
-import { apiClient, getCookieValue } from "@repo/lib";
+import { apiClient, authFetch } from "@repo/lib";
 import type { UpdateFormRequest, FormByIdResponse } from "../model/type";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const fetchForm = async (path: string): Promise<FormByIdResponse> => {
-  const token = getCookieValue("access_token");
-  const res = await fetch(`${BASE_URL}${path}`, {
-    credentials: "include",
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+  const res = await authFetch(`${BASE_URL}${path}`);
   if (!res.ok) throw new Error(`API Error: ${res.status}`);
   return res.json();
 };

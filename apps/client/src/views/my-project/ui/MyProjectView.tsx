@@ -24,7 +24,7 @@ export default function MyProjectView() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col items-center justify-center bg-background px-4 md:min-h-dvh">
       {isPending ? (
         <p className="py-20 text-center text-gray-500">{t("loading")}</p>
       ) : isError ? (

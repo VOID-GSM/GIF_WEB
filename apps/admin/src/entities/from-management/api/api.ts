@@ -1,4 +1,4 @@
-import { apiClient, getCookieValue } from "@repo/lib";
+import { apiClient, authFetch } from "@repo/lib";
 import {
   AdminForm,
   AdminFormDetail,
@@ -18,13 +18,10 @@ async function fetchWithAuth<T>(
   options?: RequestInit,
 ): Promise<T> {
   if (!BASE_URL) throw new Error("NEXT_PUBLIC_API_URL is not set");
-  const token = getCookieValue("access_token");
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
+  const res = await authFetch(`${BASE_URL}${endpoint}`, {
     ...options,
-    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options?.headers,
     },
   });
@@ -86,13 +83,7 @@ export const getSubmitSummary = async (submitId: number): Promise<string> => {
     return "제출된 답변을 바탕으로 생성한 AI 요약입니다. (목업 데이터)";
   }
   if (!BASE_URL) throw new Error("NEXT_PUBLIC_API_URL is not set");
-  const token = getCookieValue("access_token");
-  const res = await fetch(`${BASE_URL}/api/form/submit/${submitId}/summary`, {
-    credentials: "include",
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+  const res = await authFetch(`${BASE_URL}/api/form/submit/${submitId}/summary`);
   if (!res.ok) throw new Error(`API Error: ${res.status}`);
 
   const text = await res.text();

@@ -52,7 +52,7 @@ export default function ProjectBrowse() {
   const visibleProjects = projects && sortProjects(projects, sort);
 
   return (
-    <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:gap-10 min-[900px]:py-10">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-8 bg-background px-4 pt-2 pb-6 md:min-h-dvh md:pt-16 min-[900px]:gap-10 min-[900px]:py-10">
       <NoticeBanner />
 
       <section className="flex flex-col gap-5">

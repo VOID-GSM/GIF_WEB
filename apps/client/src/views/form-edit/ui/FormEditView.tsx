@@ -405,7 +405,7 @@ export default function FormMySubmitView({
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center pt-20 px-5 bg-background">
+    <div className="min-h-[calc(100vh-3.5rem)] md:min-h-screen flex flex-col items-center pt-6 md:pt-20 px-5 bg-background">
       {detailLoading || submitLoading ? (
         <div className="flex w-full justify-center pt-20 text-gray-500 font-medium">
           {t("loading")}

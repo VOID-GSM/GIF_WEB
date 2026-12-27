@@ -4,121 +4,122 @@ import { useTranslations } from "next-intl";
 
 import Reveal from "../landing/Reveal";
 import { STATS, SCHEDULE } from "../landing/data";
+import { SectionHeading, highlight } from "../landing/styles";
 
-const POINT_KEYS = ["freeTopic", "teamProject", "areaReview", "gradeAward"] as const;
-
-const highlight = (chunks: React.ReactNode) => (
-  <span className="rounded-md bg-yellow-200 px-2">{chunks}</span>
-);
+const POINT_KEYS = [
+  "freeTopic",
+  "teamProject",
+  "areaReview",
+  "gradeAward",
+] as const;
 
 export default function AboutView() {
   const t = useTranslations("intro.about");
   return (
-    <main className="mx-auto max-w-5xl px-6 pb-28 pt-32">
+    <main className="mx-auto max-w-6xl px-6 pb-32 pt-32 sm:pt-40">
+      {/* ===== 소개 ===== */}
       <Reveal>
-        <h1 className="text-[36px] font-bold leading-tight text-gray-900 sm:text-[52px]">
-          {t.rich("title", { hl: highlight })}
-        </h1>
+        <SectionHeading as="h1" title={t.rich("title", { hl: highlight })} />
       </Reveal>
-
       <Reveal delay={120}>
-        <p className="mt-6 max-w-3xl text-[16px] leading-relaxed text-gray-600 sm:text-[18px]">
-          {t("intro1")}
-        </p>
-      </Reveal>
-
-      <Reveal delay={180}>
-        <p className="mt-4 max-w-3xl text-[16px] leading-relaxed text-gray-600 sm:text-[18px]">
-          {t("intro2")}
-        </p>
-      </Reveal>
-
-      {/* 수치 요약 */}
-      <Reveal delay={220}>
-        <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {STATS.map((s) => (
-            <div
-              key={s.key}
-              className="rounded-2xl border border-yellow-600 bg-yellow-50 px-5 py-7 text-center"
-            >
-              <div className="text-[34px] font-extrabold text-gray-900">
-                {s.value}
-              </div>
-              <div className="mt-1 text-[13px] font-medium text-gray-500">
-                {t(`stats.${s.key}`)}
-              </div>
-            </div>
-          ))}
+        <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-12">
+          <p className="break-keep text-[16px] leading-[1.8] text-gray-600 sm:text-[17px]">
+            {t("intro1")}
+          </p>
+          <p className="break-keep text-[16px] leading-[1.8] text-gray-600 sm:text-[17px]">
+            {t("intro2")}
+          </p>
         </div>
       </Reveal>
 
-      {/* 특징 */}
-      <Reveal delay={260}>
-        <h2 className="mt-20 text-[24px] font-bold text-gray-900 sm:text-[30px]">
-          {t.rich("pointsTitle", { hl: highlight })}
-        </h2>
-      </Reveal>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        {POINT_KEYS.map((key, i) => (
-          <Reveal key={key} delay={(i % 2) * 120}>
-            <div className="h-full rounded-3xl border border-yellow-100 bg-white p-6 shadow-sm transition hover:border-yellow-300 hover:shadow-new">
-              <span className="block h-1.5 w-10 rounded-full bg-yellow-400" />
-              <h3 className="mt-4 text-[18px] font-bold text-gray-900">
-                {t(`points.${key}.title`)}
-              </h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-gray-500">
-                {t(`points.${key}.desc`)}
-              </p>
+      {/* 수치 요약 */}
+      <Reveal delay={180}>
+        <dl className="mt-16 grid grid-cols-2 overflow-hidden rounded-[24px] border border-gray-200 sm:grid-cols-4">
+          {STATS.map((s, i) => (
+            <div
+              key={s.key}
+              className={`flex flex-col-reverse gap-1 p-6 sm:p-8 ${
+                i % 2 === 1 ? "border-l border-gray-200" : ""
+              } ${i >= 2 ? "border-t border-gray-200 sm:border-t-0" : ""} ${
+                i === 2 ? "sm:border-l" : ""
+              }`}
+            >
+              <dt className="text-[14px] text-gray-500">
+                {t(`stats.${s.key}`)}
+              </dt>
+              <dd className="text-[34px] font-bold tracking-[-0.03em] text-gray-900 sm:text-[40px]">
+                {s.value}
+              </dd>
             </div>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* 일정 */}
-      <Reveal>
-        <h2 className="mt-20 text-[24px] font-bold text-gray-900 sm:text-[30px]">
-          {t.rich("scheduleTitle", { hl: highlight })}
-        </h2>
-        <p className="mt-3 text-[14px] text-gray-500">
-          {t("scheduleDesc")}
-        </p>
+          ))}
+        </dl>
       </Reveal>
-      <ol className="mt-8 space-y-4 border-l-2 border-yellow-200 pl-6 sm:pl-8">
-        {SCHEDULE.map((s, i) => (
-          <Reveal key={s.period} delay={(i % 3) * 90}>
-            <li className="relative">
-              <span
-                className={`absolute top-4 h-3.5 w-3.5 rounded-full border-2 ${
-                  s.focus
-                    ? "border-yellow-600 bg-yellow-400"
-                    : "border-yellow-500 bg-white"
-                } ${"-left-[33px] sm:-left-[41px]"}`}
-              />
-              <div
-                className={`flex flex-col gap-1 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5 ${
-                  s.focus
-                    ? "border border-yellow-600 bg-yellow-50"
-                    : "border border-yellow-100 bg-white shadow-sm"
-                }`}
+
+      {/* ===== 특징 ===== */}
+      <section className="pt-28 sm:pt-36">
+        <Reveal>
+          <SectionHeading title={t.rich("pointsTitle", { hl: highlight })} />
+        </Reveal>
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {POINT_KEYS.map((key, i) => (
+            <Reveal key={key} delay={i * 100}>
+              <div className="border-t border-gray-900 pt-6 dark:border-white/25">
+                <span className="text-[13px] font-semibold tabular-nums text-yellow-700">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 text-[19px] font-semibold tracking-[-0.02em] text-gray-900">
+                  {t(`points.${key}.title`)}
+                </h3>
+                <p className="mt-2 break-keep text-[15px] leading-relaxed text-gray-500">
+                  {t(`points.${key}.desc`)}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== 일정 ===== */}
+      <section className="pt-28 sm:pt-36">
+        <Reveal>
+          <SectionHeading
+            title={t.rich("scheduleTitle", { hl: highlight })}
+            description={t("scheduleDesc")}
+          />
+        </Reveal>
+        <Reveal delay={100}>
+          <ol className="mt-12 border-t border-gray-200">
+            {SCHEDULE.map((s) => (
+              <li
+                key={s.period}
+                className="grid grid-cols-[96px_1fr] items-baseline gap-4 border-b border-gray-200 py-6 sm:grid-cols-[180px_1fr_auto] sm:gap-8"
               >
-                <span className="shrink-0 text-[14px] font-bold text-gray-900 sm:w-32">
+                <span className="text-[14px] font-medium tabular-nums text-gray-500 sm:text-[15px]">
                   {s.period}
                 </span>
                 <div>
-                  <p className="text-[16px] font-bold text-gray-900">
+                  <p className="text-[17px] font-semibold tracking-[-0.02em] text-gray-900 sm:text-[19px]">
                     {t(`schedule.${s.key}`)}
                   </p>
                   {s.focus && (
-                    <p className="mt-0.5 text-[13px] text-gray-500">
+                    <p className="mt-1 break-keep text-[14px] text-gray-500 sm:hidden">
                       {t("focusNote")}
                     </p>
                   )}
                 </div>
-              </div>
-            </li>
-          </Reveal>
-        ))}
-      </ol>
+                {s.focus ? (
+                  <span className="hidden items-center gap-2 text-[14px] text-gray-500 sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-yellow-600" />
+                    {t("focusNote")}
+                  </span>
+                ) : (
+                  <span className="hidden sm:block" />
+                )}
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </section>
     </main>
   );
 }

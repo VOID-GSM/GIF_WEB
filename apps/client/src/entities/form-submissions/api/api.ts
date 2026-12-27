@@ -1,4 +1,4 @@
-import { getCookieValue } from "@repo/lib";
+import { authFetch } from "@repo/lib";
 import type {
   PostFormSubmitRequest,
   PatchFormSubmitRequest,
@@ -18,15 +18,7 @@ async function fetchWithAuth<T>(
   options?: RequestInit,
 ): Promise<T> {
   if (!BASE_URL) throw new Error("NEXT_PUBLIC_API_URL is not set");
-  const token = getCookieValue("access_token");
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      ...(options?.headers ?? {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
+  const res = await authFetch(`${BASE_URL}${endpoint}`, options);
   if (!res.ok) {
     const errBody = await res.text().catch(() => "");
     console.error(`[API ${res.status}] ${options?.method ?? "GET"} ${endpoint}`, errBody);
@@ -123,11 +115,7 @@ export const patchDeadlineCompliance = async ({
 };
 
 export const downloadFile = async (fileUrl: string): Promise<Blob> => {
-  const token = getCookieValue("access_token");
-  const res = await fetch(fileUrl, {
-    credentials: "include",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const res = await authFetch(fileUrl);
   if (!res.ok) throw new Error(`Download failed: ${res.status}`);
   return res.blob();
 };

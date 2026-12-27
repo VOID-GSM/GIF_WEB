@@ -1,3 +1,5 @@
+import { AUTH_COOKIE_MAX_AGE } from "./cookie-keys";
+
 // client·admin 이 서로 다른 서브도메인이면 상위 도메인(예: `.example.com`)을 넣어 로그인 쿠키를 함께 쓴다.
 // 비워 두면 현재 호스트에만 저장한다. (같은 호스트의 다른 포트는 원래 쿠키가 공유된다)
 export const AUTH_COOKIE_DOMAIN = process.env.NEXT_PUBLIC_COOKIE_DOMAIN || undefined;
@@ -40,7 +42,12 @@ export const removeCookieValue = (key: string, domain?: string) => {
 };
 
 // 인증 쿠키는 client·admin 이 같은 도메인 규칙으로 저장해야 한쪽에서 로그인·로그아웃한 결과가 다른 쪽에도 반영된다.
-export const setAuthCookie = (key: string, value: string, maxAge = 3600) => {
+// 유지 시간 기본값은 refresh token 유효 기간 — 쿠키가 먼저 사라지면 proxy 가 로그인으로 보내 재발급할 기회가 없다.
+export const setAuthCookie = (
+  key: string,
+  value: string,
+  maxAge = AUTH_COOKIE_MAX_AGE,
+) => {
   // 도메인 쿠키로 바꾸기 전 호스트 전용 쿠키가 남아 있으면 읽을 때 그 값이 먼저 잡힌다.
   if (AUTH_COOKIE_DOMAIN) removeCookieValue(key);
   setCookieValue(key, value, {

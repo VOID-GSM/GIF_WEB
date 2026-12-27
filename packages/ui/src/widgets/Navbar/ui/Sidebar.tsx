@@ -24,6 +24,7 @@ export default function Sidebar({
   isOpen,
   onClose,
   isGuest = false,
+  showNotifications = true,
   homePath = "/",
   showLanguageToggle = false,
 }: SidebarProps) {
@@ -119,7 +120,7 @@ export default function Sidebar({
         </button>
 
         {/* 모바일에서는 상단 헤더(Navbar)에 벨이 있으므로 사이드바에서는 숨긴다. */}
-        {!isGuest && (
+        {!isGuest && showNotifications && (
           <NotificationBell align="left" className="hidden md:block" />
         )}
       </div>

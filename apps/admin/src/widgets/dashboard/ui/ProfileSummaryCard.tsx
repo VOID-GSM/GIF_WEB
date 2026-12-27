@@ -6,27 +6,13 @@ import { Logout } from "@repo/ui";
 import { useGetMyInfo } from "@/entities/mypage";
 import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 
-const ADMIN_ROLE_LABEL: Record<string, string> = {
-  GENERAL_TEACHER: "보통 교과",
-  MAJOR_TEACHER: "전공 교과",
-  MASTER: "아이디어 페스티벌 담당",
-};
-
 export default function ProfileSummaryCard() {
   const router = useRouter();
   const { data, isLoading, isError } = useGetMyInfo();
   const isPrivilegedAdmin = data?.email === PRIVILEGED_ADMIN_EMAIL;
 
-  // 교과 역할과 학년부 부장 여부를 칩으로 함께 표시한다. (예: [전공 교과] [학년부 부장])
-  const roles = [
-    data?.adminRole
-      ? (ADMIN_ROLE_LABEL[data.adminRole] ?? data.adminRole)
-      : null,
-    data?.gradeHead ? "학년부 부장" : null,
-  ].filter((role): role is string => Boolean(role));
-
   const handleLogout = async () => {
-    // 푸시 구독을 해제한 뒤 client 와 공유하는 인증 쿠키(역할 포함)를 모두 지운다.
+    // 푸시 구독 해제 → refresh token 폐기 → client 와 공유하는 인증 쿠키(역할 포함) 삭제
     await logout();
     router.replace("/signin");
     router.refresh();
@@ -56,17 +42,12 @@ export default function ProfileSummaryCard() {
           >
             {name.charAt(0) || "?"}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 className="truncate text-[16px] font-semibold tracking-[-0.4px] text-gray-900">
-              {name || "-"}
-              <span className="ml-1 text-[13px] font-medium text-gray-400">
-                {isPrivilegedAdmin ? "관리자" : "선생님"}
-              </span>
-            </h2>
-            <p className="truncate text-[13px] text-gray-500">
-              {roles.length > 0 ? roles.join(" · ") : "역할 미배정"}
-            </p>
-          </div>
+          <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.4px] text-gray-900">
+            {name || "-"}
+            <span className="ml-1 text-[13px] font-medium text-gray-400">
+              {isPrivilegedAdmin ? "관리자" : "선생님"}
+            </span>
+          </h2>
         </>
       )}
 

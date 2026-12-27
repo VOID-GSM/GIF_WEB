@@ -10,6 +10,7 @@ export const stubLocation = (path: string, origin = window.location.origin) => {
     search: url.search,
     hash: url.hash,
     href: url.href,
+    reload: vi.fn(),
   };
   vi.stubGlobal("location", location);
   return location;

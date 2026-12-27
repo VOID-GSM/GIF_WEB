@@ -1,7 +1,8 @@
 import { removeAuthCookie, setAuthCookie } from "@repo/lib";
 
 // 인증 쿠키는 NEXT_PUBLIC_COOKIE_DOMAIN 규칙을 따라 client·admin 이 함께 쓴다.
-export function setCookie(name: string, value: string, maxAge = 3600): void {
+// 유지 시간을 넘기지 않으면 refresh token 유효 기간(AUTH_COOKIE_MAX_AGE)을 따른다.
+export function setCookie(name: string, value: string, maxAge?: number): void {
   setAuthCookie(name, value, maxAge);
 }
 

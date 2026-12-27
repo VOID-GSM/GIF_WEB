@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { getCookieValue, resolveApiFileUrl } from "@repo/lib";
+import { authFetch, resolveApiFileUrl } from "@repo/lib";
 
 export type FileObjectUrlStatus = "idle" | "loading" | "ready" | "error";
 
@@ -37,11 +37,7 @@ export function useFileObjectUrl(
 
     (async () => {
       try {
-        const token = getCookieValue("access_token");
-        const res = await fetch(resolveApiFileUrl(source), {
-          credentials: "include",
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
+        const res = await authFetch(resolveApiFileUrl(source));
         if (!res.ok) throw new Error(`preview failed: ${res.status}`);
 
         const blob = await res.blob();

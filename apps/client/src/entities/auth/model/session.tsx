@@ -2,9 +2,14 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
-import { setSessionExpected } from "@repo/lib";
+import { setGuestPathMatcher, setSessionExpected } from "@repo/lib";
+
+import { isPublicPath } from "@/shared/constants";
 
 import type { AccountType } from "./types";
+
+// 공개 페이지(프로젝트 목록·상세 등)에서 세션이 끝나면 로그인으로 보내지 않고 게스트 화면으로 다시 그린다.
+setGuestPathMatcher(isPublicPath);
 
 interface AuthSessionValue {
   isLoggedIn: boolean;

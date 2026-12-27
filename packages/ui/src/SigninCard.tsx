@@ -15,6 +15,8 @@ interface SigninCardProps {
     // 버튼 위에 붙는 안내 문구
     caption?: string;
   };
+  // 버튼 아래에 붙는 추가 영역 (예: admin 의 선생님 인증번호 로그인 폼)
+  footer?: ReactNode;
 }
 
 const GoogleLogo = () => (
@@ -70,6 +72,7 @@ export default function SigninCard({
   onLogin,
   provider = "datagsm",
   secondary,
+  footer,
 }: SigninCardProps) {
   const t = useTranslations("signin");
   const { buttonClassName, logo } = PROVIDER_CONFIG[provider];
@@ -106,7 +109,7 @@ export default function SigninCard({
       </div>
 
       <div className="bg-white flex flex-col justify-center px-8 py-8 md:w-[333px] md:px-10 md:py-[50px]">
-        <div className="flex flex-col gap-4 md:h-[252px] md:w-[253px] justify-center">
+        <div className="flex flex-col gap-4 md:min-h-[252px] md:w-[253px] justify-center">
           <div className="flex flex-col gap-3">
             <p className="text-base text-black">{t("title")}</p>
             <p className="text-[12px] text-gray-800">{description}</p>
@@ -136,6 +139,7 @@ export default function SigninCard({
               </button>
             </div>
           )}
+          {footer}
         </div>
       </div>
     </div>

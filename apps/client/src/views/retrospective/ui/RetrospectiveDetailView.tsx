@@ -45,7 +45,7 @@ export default function RetrospectiveDetailView({
   };
 
   return (
-    <div className="flex min-h-dvh w-full justify-center bg-background px-4 py-8">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full justify-center bg-background px-4 py-8">
       <div className="w-full max-w-[720px]">
         {/* 상단 이동 */}
         <button

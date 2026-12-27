@@ -28,7 +28,6 @@ import {
   SEARCH_PARAM_KEYS,
 } from "@/shared/constants";
 import ProjectCollection from "@/widgets/project-list/ui/ProjectCollection";
-import ExternalProfileCard from "@/widgets/project-list/ui/ExternalProfileCard";
 import SigninPromptCard from "@/widgets/project-list/ui/SigninPromptCard";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 
@@ -53,7 +52,7 @@ export default function PublicProjectListView() {
   const t = useTranslations("project.list");
   useRedirectReasonNotice();
 
-  const { isGuest, isExternal } = useAuthSession();
+  const { isGuest } = useAuthSession();
   const { grade, setGrade } = useStoredGrade();
   const { viewMode, setViewMode } = useStoredViewMode();
   const [sort, setSort] = useState<ProjectSort>("name");
@@ -73,14 +72,12 @@ export default function PublicProjectListView() {
   const visibleProjects = projects && sortProjects(projects, sort);
   const emptyKey = getEmptyMessageKey(grade);
 
-  const sideCard = isGuest ? (
-    <SigninPromptCard />
-  ) : isExternal ? (
-    <ExternalProfileCard />
-  ) : null;
+  // 비로그인 사용자에게만 로그인 안내 카드를 보여준다.
+  // 외부 사용자의 프로필·로그아웃은 마이페이지에 있으므로 목록 화면에서는 생략하고 목록을 넓게 쓴다.
+  const sideCard = isGuest ? <SigninPromptCard /> : null;
 
   return (
-    <div className="flex min-h-dvh w-full flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:gap-10 min-[900px]:px-10 min-[900px]:py-10">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col gap-8 bg-background px-4 pt-2 pb-6 md:min-h-dvh md:pt-16 min-[900px]:gap-10 min-[900px]:px-10 min-[900px]:py-10">
       {/* 오른쪽 칸을 두면 아래가 비어 보여서, 안내는 목록 위 가로 배너로 둔다 */}
       {sideCard}
 

@@ -99,7 +99,7 @@ export default function JudgmentCard({
         alt={catLabel}
         width={240}
         height={240}
-        className="mt-[2.5dvh] h-auto w-[clamp(88px,17dvh,200px)]"
+        className="mt-[2.5dvh] h-auto w-[clamp(72px,13dvh,200px)] md:w-[clamp(88px,17dvh,200px)]"
       />
 
       <div
@@ -124,7 +124,7 @@ export default function JudgmentCard({
                 alt=""
                 width={240}
                 height={240}
-                className={`h-auto w-[clamp(88px,17dvh,200px)] rounded-[16.67%] transition-all duration-200 ${
+                className={`h-auto w-[clamp(72px,13dvh,200px)] md:w-[clamp(88px,17dvh,200px)] rounded-[16.67%] transition-all duration-200 ${
                   selected
                     ? "scale-[1.03] ring-4 ring-yellow-600"
                     : judgment

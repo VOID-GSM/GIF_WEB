@@ -34,7 +34,7 @@ export default function RetrospectiveListView() {
   });
 
   return (
-    <div className="flex h-dvh w-full justify-center bg-background px-4 py-8">
+    <div className="flex h-[calc(100dvh-3.5rem)] w-full justify-center md:h-dvh bg-background px-4 py-8">
       <div className="flex w-full max-w-[960px] flex-col">
         {/* 헤더 */}
         <div className="flex shrink-0 flex-wrap items-end justify-between gap-3 border-b border-gray-200 pb-4">

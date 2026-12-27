@@ -357,7 +357,8 @@
       "browseDesc": "アイデアフェスティバルに参加したチームのプロジェクトをご覧ください。",
       "myTeam": "マイチーム",
       "searchEmpty": "検索結果はありません。",
-      "title": "プロジェクト"
+      "title": "プロジェクト",
+      "count": "{count}件のプロジェクト"
     },
     "signinPrompt": {
       "label": "ログイン",

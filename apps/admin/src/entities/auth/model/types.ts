@@ -30,3 +30,11 @@ export interface GetMyInfoResponse {
 }
 
 export type GetDgCallbackResponse = SignInResponse;
+
+// 선생님 공통 인증번호 + 이름 로그인 (POST /api/auth/teacher/code)
+export interface PostTeacherCodeSignInRequest {
+  code: string;
+  name: string;
+}
+
+export type PostTeacherCodeSignInResponse = SignInResponse;

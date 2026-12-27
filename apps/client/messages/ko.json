@@ -357,7 +357,8 @@
       "browseDesc": "아이디어 페스티벌에 참가한 팀들의 프로젝트를 확인해 보세요.",
       "myTeam": "내 팀",
       "searchEmpty": "검색 결과가 없습니다.",
-      "title": "프로젝트"
+      "title": "프로젝트",
+      "count": "{count}개 프로젝트"
     },
     "signinPrompt": {
       "label": "로그인",
