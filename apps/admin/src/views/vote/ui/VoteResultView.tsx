@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GradeSelector } from "@repo/ui";
+import { GradeSelector, PillToggle } from "@repo/ui";
 
 import {
   AWARD_TYPES,
@@ -22,7 +22,12 @@ const AWARD_TYPE_LABEL: Record<AwardType, string> = {
   WORST: "워스트상",
 };
 
-// 상별·학년별 득표 결과 (역할이 있는 관리자). 투표 기간 중에도 실시간으로 볼 수 있다.
+const AWARD_TYPE_OPTIONS = AWARD_TYPES.map((type) => ({
+  value: type,
+  label: AWARD_TYPE_LABEL[type],
+}));
+
+// 상별·학년별 득표 결과 (아이디어 페스티벌 담당). 투표 기간 중에도 실시간으로 볼 수 있다.
 export default function VoteResultView() {
   const { data: myInfo, isPending: isMyInfoPending } = useGetMyInfo();
   const [type, setType] = useState<AwardType>("POPULAR");
@@ -34,30 +39,19 @@ export default function VoteResultView() {
         <p className="text-gray-500">불러오는 중...</p>
       ) : !canViewAwardResult(myInfo) ? (
         <p className="pt-20 text-center text-gray-500">
-          역할이 지정된 관리자만 투표 결과를 볼 수 있습니다.
+          투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다.
         </p>
       ) : (
         <div className="flex w-full flex-col gap-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div role="tablist" aria-label="상 종류" className="flex gap-2">
-              {AWARD_TYPES.map((awardType) => (
-                <button
-                  key={awardType}
-                  type="button"
-                  role="tab"
-                  aria-selected={awardType === type}
-                  onClick={() => setType(awardType)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-[15px] font-semibold transition-colors ${
-                    awardType === type
-                      ? "border-yellow-400 bg-yellow-50 text-gray-900"
-                      : "border-gray-200 bg-white text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  {AWARD_TYPE_LABEL[awardType]}
-                </button>
-              ))}
-            </div>
-            <GradeSelector grade={grade} onGradeChange={setGrade} size="sm" />
+            <GradeSelector size="sm" grade={grade} onGradeChange={setGrade} />
+            <PillToggle
+              size="sm"
+              aria-label="상 종류"
+              value={type}
+              options={AWARD_TYPE_OPTIONS}
+              onChange={setType}
+            />
           </div>
 
           <ResultBoard type={type} grade={grade} />
@@ -75,7 +69,7 @@ function ResultBoard({ type, grade }: { type: AwardType; grade: AwardGrade }) {
     return (
       <p className="pt-20 text-center text-gray-500">
         {getApiErrorCode(error) === "RESULT_FORBIDDEN"
-          ? "역할이 지정된 관리자만 투표 결과를 볼 수 있습니다."
+          ? "투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다."
           : "투표 결과를 불러오지 못했습니다."}
       </p>
     );

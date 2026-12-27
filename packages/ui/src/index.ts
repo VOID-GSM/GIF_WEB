@@ -45,6 +45,7 @@ export {
   GRADES,
 } from "./components/GradeSelector/GradeSelector";
 export type { Grade } from "./components/GradeSelector/GradeSelector";
+export { default as PillToggle } from "./components/PillToggle/PillToggle";
 export { default as GradeDropdown } from "./components/GradeDropdown/GradeDropdown";
 export {
   default as TeacherTagSelector,

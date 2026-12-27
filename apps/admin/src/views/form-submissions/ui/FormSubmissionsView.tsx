@@ -138,7 +138,7 @@ export default function FormSubmissionsView({ formId }: Props) {
             teamNames={rows.map((row) => row.teamName)}
             value={teamQuery}
             onChange={setTeamQuery}
-            widthClassName="w-[140px] min-[880px]:w-[110px]"
+            widthClassName="min-w-0 max-w-[180px] flex-1"
           />
         </div>
       </div>
