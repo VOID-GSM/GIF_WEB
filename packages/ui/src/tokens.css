@@ -337,7 +337,8 @@
 .dark .hover\:border-gray-600:hover {
   border-color: var(--color-gray-500);
 }
-.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+/* Tailwind 4의 divide-y는 마지막을 뺀 항목의 아래쪽에 선을 그리므로 같은 대상을 골라야 첫 줄이 빠지지 않는다. */
+.dark .divide-gray-100 > :not(:last-child) {
   border-color: var(--color-gray-800);
 }
 
