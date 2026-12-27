@@ -2,6 +2,7 @@ export {
   useGetRetrospectives,
   RETROSPECTIVE_QUERY_KEY,
 } from "./hooks/useGetRetrospectives";
+export { useGetUserRetrospectives } from "./hooks/useGetUserRetrospectives";
 export { useGetRetrospectiveDetail } from "./hooks/useGetRetrospectiveDetail";
 export { useGetDraftRetrospectives } from "./hooks/useGetDraftRetrospectives";
 export { useUpsertRetrospective } from "./hooks/useUpsertRetrospective";

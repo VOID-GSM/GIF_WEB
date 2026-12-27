@@ -28,10 +28,41 @@ export interface GithubConnectRequest {
   code: string;
 }
 
-// GET /api/users/{userId}/profile — 화면에서 쓰는 필드만 정의한다.
+export interface UserProfileTeam {
+  projectId: number;
+  projectName: string;
+  teamName: string;
+  /** LEADER / MEMBER */
+  role: string;
+  part: string | null;
+}
+
+export interface UserProfileLink {
+  id: number;
+  title: string | null;
+  url: string;
+}
+
+// GET /api/users/{userId}/profile — 다른 사용자의 공개 프로필.
+// 마이페이지 응답에서 email·customProfileImage 가 빠지고 accountType 이 더해진 형태.
+// 외부 사용자는 studentNumber·grade·classNo 가 null, teams 가 빈 배열이다.
+// 선생님 계정·없는 사용자는 404.
 export interface UserProfileResponse {
   id: number;
   name: string;
-  // 업로드한 이미지 > GitHub 아바타 > null
+  /** 업로드한 이미지 > GitHub 아바타 > null */
   profileImageUrl: string | null;
+  accountType: Exclude<AccountType, "TEACHER">;
+  studentNumber: string | null;
+  grade: number | null;
+  classNo: number | null;
+  major: string | null;
+  techStacks: string[];
+  /** 팀장인 팀이 먼저 온다 */
+  teams: UserProfileTeam[];
+  links: UserProfileLink[];
 }
+
+// 공개 프로필은 학생·외부 사용자만 조회된다 (선생님·알 수 없는 사용자는 404).
+export const canViewProfile = (accountType: AccountType | null | undefined) =>
+  accountType === "STUDENT" || accountType === "EXTERNAL";

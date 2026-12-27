@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -11,6 +12,7 @@ import {
   useGetProjectComments,
   type ProjectComment,
 } from "@/entities/engagement";
+import { canViewProfile } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
 import { formatRelativeTime, uniqueBy } from "@/shared/utils";
 
@@ -93,31 +95,58 @@ function CommentItem({ projectId, comment }: CommentItemProps) {
   const [confirming, setConfirming] = useState(false);
   const { author } = comment;
   const authorName = author.name ?? t("unknown");
+  // 작성자 프로필 — 내 댓글은 편집 가능한 마이페이지로 바로 보내고, 선생님은 프로필이 없어 링크를 걸지 않는다
+  const authorHref = comment.isMine
+    ? "/mypage"
+    : canViewProfile(author.accountType)
+      ? `/users/${author.id}`
+      : null;
+
+  const avatar = author.profileImage ? (
+    // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={author.profileImage}
+      alt={authorName}
+      className="h-9 w-9 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <div
+      aria-hidden="true"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
+    >
+      {author.name?.charAt(0) ?? "?"}
+    </div>
+  );
 
   return (
     <li className="flex gap-3 py-4">
-      {author.profileImage ? (
-        // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={author.profileImage}
-          alt={authorName}
-          className="h-9 w-9 shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
+      {authorHref ? (
+        <Link
+          href={authorHref}
+          aria-label={t("viewProfile", { name: authorName })}
+          className="shrink-0 self-start rounded-full transition-opacity hover:opacity-80"
         >
-          {author.name?.charAt(0) ?? "?"}
-        </div>
+          {avatar}
+        </Link>
+      ) : (
+        <div className="shrink-0 self-start">{avatar}</div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold text-gray-900">
-            {authorName}
-          </span>
+          {authorHref ? (
+            <Link
+              href={authorHref}
+              className="truncate text-sm font-semibold text-gray-900 hover:underline"
+            >
+              {authorName}
+            </Link>
+          ) : (
+            <span className="truncate text-sm font-semibold text-gray-900">
+              {authorName}
+            </span>
+          )}
           <time
             dateTime={comment.createdAt}
             className="shrink-0 text-xs text-gray-500"

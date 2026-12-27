@@ -224,6 +224,7 @@
     "submitting": "投稿中...",
     "submit": "投稿",
     "unknown": "不明",
+    "viewProfile": "{name}のプロフィールを見る",
     "deleteConfirm": "削除しますか？",
     "confirm": "確認",
     "cancel": "キャンセル",
@@ -1110,6 +1111,20 @@
       "loadMore": "もっと見る",
       "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }
+  },
+  "userProfile": {
+    "title": "プロフィール",
+    "back": "← 戻る",
+    "loading": "読み込み中...",
+    "loadError": "プロフィールを読み込めませんでした。",
+    "notFound": "プロフィールが見つかりません。",
+    "external": "外部ユーザー",
+    "noLinks": "登録されたリンクがありません。",
+    "thyn": "ティン",
+    "thynError": "ティンを読み込めませんでした。",
+    "retrospectives": "振り返り",
+    "retrospectiveError": "振り返りを読み込めませんでした。",
+    "noRetrospectives": "公開している振り返りがありません。"
   },
   "vote": {
     "guest": {

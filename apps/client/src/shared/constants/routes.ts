@@ -25,11 +25,12 @@ export const isPublicPath = (pathname: string) =>
 // 외부 사용자 첫 가입(이름·휴대전화번호·약관 동의) 페이지
 export const EXTERNAL_SIGNUP_PATH = "/signup/external";
 
-// 외부 사용자(Google 로그인)가 공개 페이지 외에 추가로 쓸 수 있는 기능 — 역량검사·띤 꾸미기·마이페이지·첫 가입
+// 외부 사용자(Google 로그인)가 공개 페이지 외에 추가로 쓸 수 있는 기능 — 역량검사·띤 꾸미기·마이페이지·다른 사용자 프로필·첫 가입
 const EXTERNAL_PATH_PREFIXES = [
   "/assessment",
   "/thyn",
   "/mypage",
+  "/users",
   EXTERNAL_SIGNUP_PATH,
 ];
 

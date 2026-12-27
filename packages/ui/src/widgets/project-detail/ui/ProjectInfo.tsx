@@ -43,10 +43,14 @@ interface ProjectInfoProps<TMember extends ProjectInfoMember> {
   tabs?: ProjectInfoTab[];
   // userId → 프로필 이미지 URL. 없거나 null 이면 이름 글자로 대신한다.
   memberImages?: Record<number, string | null | undefined>;
-  // 팀원 클릭 핸들러 (예: admin 상세에서 MASTER 관리자가 팀장을 양도).
-  // 전달되면 팀장이 아닌 팀원이 클릭 가능해진다.
+  // 팀원 클릭 핸들러 (예: admin 상세에서 MASTER 관리자가 팀장을 양도, client 에서 프로필 이동).
+  // 전달되면 isMemberClickable 을 통과한 팀원이 클릭 가능해진다.
   onMemberClick?: (member: TMember) => void;
+  // 클릭 가능한 팀원 판단. 기본값은 팀장 제외(양도 대상이 아니므로).
+  isMemberClickable?: (member: TMember) => boolean;
 }
+
+const isNotLeader = (member: ProjectInfoMember) => member.role !== "LEADER";
 
 const OVERVIEW_TAB = "overview";
 
@@ -59,6 +63,7 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
   links,
   memberImages,
   onMemberClick,
+  isMemberClickable = isNotLeader,
   children,
   tabs = [],
 }: ProjectInfoProps<TMember>) {
@@ -193,8 +198,7 @@ export default function ProjectInfo<TMember extends ProjectInfoMember>({
                 {orderedMembers.map((member, index) => {
                   const key = member.userId ?? `${member.name}-${index}`;
                   const isLeader = member.role === "LEADER";
-                  // 팀장은 양도 대상이 아니므로 클릭할 수 없다.
-                  const isClickable = onMemberClick && !isLeader;
+                  const isClickable = onMemberClick && isMemberClickable(member);
                   const image =
                     member.userId !== undefined
                       ? memberImages?.[member.userId]
