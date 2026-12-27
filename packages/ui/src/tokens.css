@@ -403,3 +403,15 @@
 .dark .gif-intro .hover\:bg-gray-200:hover {
   background-color: #262626;
 }
+
+/* 등수 페이지 시상대 카드가 나타나는 모션 (motion-safe 에서만 쓴다) */
+@keyframes podium-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
