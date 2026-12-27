@@ -16,4 +16,7 @@ export const projectQueryKeys = {
     ["ai", "project", "summary", projectId, lang] as const,
   filters: () => ["project", "filter"] as const,
   filter: (grade: GradeFilterValue) => ["project", "filter", grade] as const,
+  // 검색 결과도 filters() 아래에 둬서 좋아요·수정 시 목록 캐시와 함께 갱신된다.
+  search: (keyword: string, grade: GradeFilterValue) =>
+    ["project", "filter", "search", grade, keyword] as const,
 };

@@ -26,6 +26,7 @@ export { useUpdateProjectLink } from "./api/useUpdateProjectLink";
 export { useDeleteProjectLink } from "./api/useDeleteProjectLink";
 export { useGetMyProject } from "./hooks/useGetMyProject";
 export { useGetFilteredProjects } from "./hooks/useGetFilteredProjects";
+export { useGetProjectList } from "./hooks/useGetProjectList";
 export { useStoredGrade } from "./hooks/useStoredGrade";
 export { default as ProjectCard } from "./ui/ProjectCard";
 export { GRADES } from "./model/types";

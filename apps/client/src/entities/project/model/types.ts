@@ -52,6 +52,8 @@ export interface FilteredProject
   teamName: string;
   logo: string;
   grade: Grade;
+  // 조회수 — 서버가 빠뜨릴 수 있어 선택값으로 둔다 (조회순 정렬에만 쓴다)
+  viewCount?: number;
 }
 
 // GET /api/project/filter?grade= — 학년별 프로젝트 목록 (참여 지표 누락 가능)
