@@ -24,10 +24,7 @@ export default function VoteTeamList({ teams, picks, readOnly, onAssign }: Props
         return (
           <li
             key={team.id}
-            // 고른 팀은 왼쪽에 노란 막대 하나로만 표시한다.
-            className={`flex items-center gap-4 px-4 py-3.5 sm:px-6 ${
-              pickedSlot ? "shadow-[inset_3px_0_0_var(--color-yellow-600)]" : ""
-            }`}
+            className="flex items-center gap-4 px-4 py-3.5 sm:px-6"
           >
             {/* 저장 안 한 변경이 있으면 useUnsavedChangesGuard가 이동 전에 확인창을 띄운다. */}
             <Link href={`/projects/${team.id}`} className="group flex min-w-0 flex-1 items-center gap-3.5">
