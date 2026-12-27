@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 
 import { Navbar, CLIENT_NAV_ITEMS, type NavItem } from "@repo/ui";
 
 import { AuthSessionProvider, isAccountType } from "@/entities/auth";
 import { COOKIE_KEYS, PUBLIC_HOME_PATH } from "@/shared/constants";
+
+import StudentTermsGuard from "./StudentTermsGuard";
 
 // 1. Next.js전용 Script 컴포넌트를 import 합니다.
 import Script from "next/script";
@@ -78,6 +81,10 @@ export default async function MainLayout({
         homePath={isPublicOnly ? PUBLIC_HOME_PATH : "/"}
         showLanguageToggle
       />
+      {/* 약관에 동의하지 않은 재학생은 어느 페이지로 들어와도 약관 화면으로 보낸다. */}
+      <Suspense fallback={null}>
+        <StudentTermsGuard enabled={isLoggedIn && !isExternal} />
+      </Suspense>
       <main className="pt-14 md:pt-0 md:pl-[220px]">{children}</main>
     </AuthSessionProvider>
   );

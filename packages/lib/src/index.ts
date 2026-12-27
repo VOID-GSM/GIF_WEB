@@ -10,6 +10,7 @@ export * from "./rank/types";
 export * from "./rank/api";
 export * from "./rank/useGetRank";
 export * from "./rank/useGetScoreNotice";
+export * from "./rank/useGetRankProjectDetails";
 export * from "./award/types";
 export * from "./award/summary";
 export * from "./award/errors";

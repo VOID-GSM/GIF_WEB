@@ -20,6 +20,8 @@ export interface ScoreRankResponse {
 }
 
 export interface RankItem {
+  /** 프로젝트 상세로 이동할 때 쓴다. 응답과 프로젝트 목록 어디에서도 못 찾으면 없다. */
+  projectId?: number;
   rank: number;
   name: string;
   teamName: string;
@@ -49,4 +51,24 @@ export interface ScoreNoticeResponse {
   // 인기상·워스트상 수상팀. MASTER가 공개하기 전에는 null, 공개했지만 표가 없으면 빈 배열
   popular?: AwardWinner[] | null;
   worst?: AwardWinner[] | null;
+}
+
+// GET /api/project/{projectId} 중 등수 페이지가 쓰는 부분.
+// 비로그인·외부 사용자에게는 팀원 이름이 null로 올 수 있다.
+export interface RankProjectMember {
+  name: string | null;
+  /** LEADER / MEMBER */
+  role: string;
+}
+
+export interface RankProjectDetailResponse {
+  id: number;
+  description: string;
+  members: RankProjectMember[];
+}
+
+export interface RankProjectDetail {
+  description: string;
+  /** 팀장이 맨 앞. 이름이 없는(비공개) 팀원은 뺀다. */
+  members: { name: string; isLeader: boolean }[];
 }

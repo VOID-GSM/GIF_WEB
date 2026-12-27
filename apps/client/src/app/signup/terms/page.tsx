@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
-import TermsView from "@/views/signup/ui/TermsView";
+import StudentTermsView from "@/views/signup/ui/StudentTermsView";
 
-export default function TermsPage() {
+export default function StudentTermsPage() {
   return (
     <Suspense>
-      <TermsView />
+      <StudentTermsView />
     </Suspense>
   );
 }

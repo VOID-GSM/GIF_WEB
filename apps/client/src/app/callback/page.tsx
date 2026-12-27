@@ -15,21 +15,22 @@ import { toast } from "sonner";
 import { useGetOAuthCallback, type OAuthProvider } from "@/entities/auth";
 import {
   COOKIE_KEYS,
-  EXTERNAL_SIGNUP_PATH,
   isExternalAllowedPath,
   OAUTH_SESSION_KEYS,
   PUBLIC_HOME_PATH,
 } from "@/shared/constants";
 import {
-  buildSignupPath,
+  buildExternalSignupPath,
+  buildStudentTermsPath,
   deleteCookie,
   sanitizeReturnPath,
   setCookie,
 } from "@/shared/utils";
 
-// 3학년은 아이디어톤 대상이 아니므로 회원가입/로그인이 차단된다 (auth.callback.grade3Blocked).
-// 백엔드는 403 으로 응답하며, 프론트에서도 방어적으로 학번을 확인한다.
-// 교내(학생·선생님) 이메일로 Google 로그인하면 서버가 403 으로 막는다 (auth.callback.googleBlocked).
+// 재학생은 추가 정보 입력 없이 DataGSM 로그인만으로 계정이 만들어지고, 첫 로그인이면 약관 동의만 받는다(termsAgreed=false).
+// 3학년은 서버가 외부 사용자(accountType=EXTERNAL)로 로그인시키므로 외부 사용자 흐름을 탄다.
+// 승인되지 않은 DataGSM 계정(auth.callback.dgBlocked), 교내 이메일로 시도한 Google 로그인
+// (auth.callback.googleBlocked)은 서버가 403 으로 막는다.
 
 // 관리자(선생님·VOID)는 같은 로그인 페이지를 쓰지만 별도 앱인 admin 으로 보낸다.
 // 토큰은 URL 에 싣지 않고 인증 쿠키(NEXT_PUBLIC_COOKIE_DOMAIN)로 admin 과 공유한다.
@@ -122,11 +123,6 @@ const CallbackContent = () => {
           }
         }
 
-        if (!isExternal && !isAdmin && data.studentNumber?.startsWith("3")) {
-          await discardIssuedSession();
-          throw new Error(t("grade3Blocked"));
-        }
-
         startAuthSession(data.accessToken);
         // 이전 계정의 값이 남지 않도록 응답에 없으면 지운다.
         setOrDeleteCookie(COOKIE_KEYS.ACCOUNT_TYPE, data.accountType);
@@ -145,7 +141,7 @@ const CallbackContent = () => {
         const returnTo = sanitizeReturnPath(data.returnTo);
 
         if (isExternal) {
-          // 외부 사용자는 포지션 선택 없이 공개 페이지·허용된 기능만 이용한다.
+          // 외부 사용자는 공개 페이지·허용된 기능만 이용한다.
           const canReturn =
             returnTo && isExternalAllowedPath(returnTo.split(/[?#]/)[0]);
           const nextPath = canReturn ? returnTo : PUBLIC_HOME_PATH;
@@ -153,30 +149,32 @@ const CallbackContent = () => {
           // 필드가 없으면(프로필 API 배포 전 서버) 가입 화면에 갇히지 않도록 완료로 본다.
           router.replace(
             data.profileCompleted === false
-              ? buildSignupPath(nextPath, EXTERNAL_SIGNUP_PATH)
+              ? buildExternalSignupPath(nextPath)
               : nextPath,
           );
           return;
         }
 
-        if (data.clientRole) {
-          router.replace(returnTo ?? "/");
-          return;
-        }
-        // 첫 로그인이면 회원가입을 마친 뒤 원래 페이지로 돌아오도록 경로를 넘긴다.
-        router.replace(buildSignupPath(returnTo));
+        // 약관에 동의하지 않은 재학생은 약관 화면을 거쳐 원래 페이지로 돌아간다.
+        // 필드가 없으면(약관 API 배포 전 서버) 약관 화면에 갇히지 않도록 동의한 것으로 본다.
+        // 팀에 속하지 않은 학생은 clientRole 이 null 이지만 따로 고르는 단계는 없다.
+        router.replace(
+          data.termsAgreed === false
+            ? buildStudentTermsPath(returnTo)
+            : (returnTo ?? "/"),
+        );
       } catch (err) {
         const status = (err as { response?: { status?: number } })?.response
           ?.status;
         const axiosMessage =
           (err as { response?: { data?: { message?: string } } })?.response
             ?.data?.message;
-        // 403 은 3학년 차단·승인 대기 선생님 등 사유가 여러 가지라 서버 메시지를 우선 보여준다.
-        // 메시지가 없을 때만 제공자별 기본 문구(DataGSM: 3학년 차단, Google: 교내 계정 차단)를 쓴다.
+        // 403 은 미승인 계정·승인 대기 선생님 등 사유가 여러 가지라 서버 메시지를 우선 보여준다.
+        // 메시지가 없을 때만 제공자별 기본 문구(DataGSM: 미승인 계정, Google: 교내 계정 차단)를 쓴다.
         const message =
           status === 403
             ? (axiosMessage ??
-              (provider === "google" ? t("googleBlocked") : t("grade3Blocked")))
+              (provider === "google" ? t("googleBlocked") : t("dgBlocked")))
             : (axiosMessage ??
               (err instanceof Error
                 ? err.message

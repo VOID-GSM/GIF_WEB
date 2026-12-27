@@ -4,7 +4,8 @@ export interface TermsSection {
   required: boolean;
 }
 
-export const CLIENT_TERMS: TermsSection[] = [
+// 재학생(DataGSM 로그인) 첫 로그인 약관
+export const STUDENT_TERMS: TermsSection[] = [
   {
     id: "service",
     required: true,

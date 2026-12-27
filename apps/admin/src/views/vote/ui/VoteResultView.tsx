@@ -15,7 +15,7 @@ import {
 import { useGetMyInfo } from "@/entities/mypage";
 
 import { canViewAwardResult } from "./permissions";
-import VoteTabNav from "./VoteTabNav";
+import VotePageLayout from "./VotePageLayout";
 
 const AWARD_TYPE_LABEL: Record<AwardType, string> = {
   POPULAR: "인기상",
@@ -29,9 +29,7 @@ export default function VoteResultView() {
   const [grade, setGrade] = useState<AwardGrade>(1);
 
   return (
-    <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 py-10 sm:px-10">
-      <VoteTabNav />
-
+    <VotePageLayout>
       {isMyInfoPending ? (
         <p className="text-gray-500">불러오는 중...</p>
       ) : !canViewAwardResult(myInfo) ? (
@@ -39,7 +37,7 @@ export default function VoteResultView() {
           역할이 지정된 관리자만 투표 결과를 볼 수 있습니다.
         </p>
       ) : (
-        <div className="flex w-full max-w-[1000px] flex-col gap-6">
+        <div className="flex w-full flex-col gap-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div role="tablist" aria-label="상 종류" className="flex gap-2">
               {AWARD_TYPES.map((awardType) => (
@@ -59,13 +57,13 @@ export default function VoteResultView() {
                 </button>
               ))}
             </div>
-            <GradeSelector grade={grade} onGradeChange={setGrade} />
+            <GradeSelector grade={grade} onGradeChange={setGrade} size="sm" />
           </div>
 
           <ResultBoard type={type} grade={grade} />
         </div>
       )}
-    </div>
+    </VotePageLayout>
   );
 }
 
