@@ -4,6 +4,8 @@ import { NavItem } from "@repo/ui";
 // 메뉴가 많아 보이지 않도록 섹션으로 묶고, 자주 쓰지 않는 메뉴는 하단 계정 영역(account)에 둔다.
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { labelKey: "main", path: "/" },
+  // 담당 팀이 있는 선생님에게만 보인다 (AdminNavbar 에서 거른다)
+  { labelKey: "assignedProject", path: "/my-project" },
   { labelKey: "notice", path: "/notice" },
   { labelKey: "form", path: "/form", section: "evaluation" },
   { labelKey: "score", path: "/score", section: "evaluation" },
@@ -17,6 +19,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
 
 export const CLIENT_NAV_ITEMS: NavItem[] = [
   { labelKey: "main", path: "/" },
+  { labelKey: "myProject", path: "/my-project" },
   { labelKey: "notice", path: "/notice" },
   { labelKey: "form", path: "/form", section: "activity" },
   { labelKey: "retrospective", path: "/retrospective", section: "activity" },
