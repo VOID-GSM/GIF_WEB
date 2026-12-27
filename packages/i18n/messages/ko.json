@@ -389,7 +389,7 @@
   },
   "vote": {
     "title": "{worst, select, false {인기상 투표} other {인기상·워스트상 투표}}",
-    "description": "{worst, select, false {학년마다 인기상 1팀에 투표할 수 있어요. 1학년·2학년 모두 투표하면 2표예요.} other {학년마다 인기상 1팀, 워스트상 1팀에 투표할 수 있어요. 1학년·2학년 모두 투표하면 인기상 2표, 워스트상 2표예요.}} 같은 학년에 다시 투표하면 고른 팀이 바뀌어요.",
+    "description": "{worst, select, false {학년마다 인기상 1팀에 투표할 수 있어요. 1학년·2학년 모두 투표하면 2표예요.} other {학년마다 인기상 1팀, 워스트상 1팀에 투표할 수 있어요. 1학년·2학년 모두 투표하면 인기상 2표, 워스트상 2표예요. 한 팀에 인기상과 워스트상을 함께 투표할 수는 없어요.}} 같은 학년에 다시 투표하면 고른 팀이 바뀌어요.",
     "typeTabs": "상 종류",
     "type": {
       "POPULAR": "인기상",
@@ -415,6 +415,7 @@
     "card": {
       "myVote": "내 투표",
       "myTeam": "우리 팀",
+      "otherVote": "{type, select, WORST {워스트상} other {인기상}}으로 투표한 팀",
       "noSummary": "한 줄 소개가 아직 없어요",
       "viewProject": "프로젝트 보기 ↗",
       "viewProjectLabel": "{name} 프로젝트 새 탭에서 보기"
@@ -443,6 +444,7 @@
         "PROJECT_NOT_FOUND": "존재하지 않는 프로젝트예요.",
         "PROJECT_NOT_IN_GRADE": "이 학년의 후보 팀이 아니에요.",
         "OWN_TEAM_VOTE": "자기 팀에는 투표할 수 없어요.",
+        "SAME_TEAM_VOTE": "한 팀에 인기상과 워스트상을 함께 투표할 수 없어요.",
         "VOTE_CONFLICT": "투표가 동시에 저장되었어요. 다시 시도해 주세요.",
         "default": "투표에 실패했어요. 잠시 후 다시 시도해 주세요."
       }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import {
   AWARD_TYPES,
+  getOtherVotedType,
   getVotedProjectId,
   type AwardCandidate,
   type AwardGrade,
@@ -228,14 +229,26 @@ function VoteBody({
         <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {candidates.map((candidate) => {
             const selected = candidate.projectId === votedProjectId;
+            const otherVotedType = getOtherVotedType(
+              status,
+              type,
+              grade,
+              candidate.projectId,
+            );
             return (
               <li key={candidate.projectId}>
                 <VoteCandidateCard
                   candidate={candidate}
                   selected={selected}
+                  otherVotedType={otherVotedType}
                   // 학생은 자기 팀에 투표할 수 없고, 이미 고른 팀을 다시 고를 필요는 없다.
+                  // 한 팀에 두 상을 함께 투표할 수도 없다.
                   disabled={
-                    !canVote || candidate.isMyTeam || selected || isVoting
+                    !canVote ||
+                    candidate.isMyTeam ||
+                    selected ||
+                    otherVotedType !== undefined ||
+                    isVoting
                   }
                   onClick={() => setConfirmTarget({ type, grade, candidate })}
                   projectHref={`/projects/${candidate.projectId}`}

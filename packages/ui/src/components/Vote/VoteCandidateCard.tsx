@@ -7,6 +7,7 @@ import {
   trimSummaryPrefix,
   useGetAwardCandidateIntro,
   type AwardCandidate,
+  type AwardType,
 } from "@repo/lib";
 
 import ProjectLogo from "../ProjectLogo/ProjectLogo";
@@ -15,6 +16,8 @@ interface VoteCandidateCardProps {
   candidate: AwardCandidate;
   // 이 상·학년에서 내가 고른 팀
   selected: boolean;
+  // 이 팀을 이미 고른 다른 상. 있으면 이 상으로는 투표할 수 없다.
+  otherVotedType?: AwardType;
   disabled: boolean;
   onClick: () => void;
   // 프로젝트 상세 경로. 행 클릭은 투표라서 상세 이동은 별도 링크로 둔다.
@@ -26,6 +29,7 @@ interface VoteCandidateCardProps {
 export default function VoteCandidateCard({
   candidate,
   selected,
+  otherVotedType,
   disabled,
   onClick,
   projectHref,
@@ -37,6 +41,13 @@ export default function VoteCandidateCard({
       enabled: !candidate.summary,
     });
   const intro = candidate.summary || fallbackIntro;
+  const badge = selected
+    ? t("myVote")
+    : candidate.isMyTeam
+      ? t("myTeam")
+      : otherVotedType
+        ? t("otherVote", { type: otherVotedType })
+        : null;
 
   return (
     // 버튼 안에 링크를 넣을 수 없어 형제로 두고 오른쪽 위에 겹친다.
@@ -67,7 +78,7 @@ export default function VoteCandidateCard({
             <p className="truncate text-[17px] font-semibold tracking-[-0.4px] text-gray-900">
               {candidate.name}
             </p>
-            {(selected || candidate.isMyTeam) && (
+            {badge && (
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
                   selected
@@ -75,7 +86,7 @@ export default function VoteCandidateCard({
                     : "bg-gray-100 text-gray-600"
                 }`}
               >
-                {selected ? t("myVote") : t("myTeam")}
+                {badge}
               </span>
             )}
           </div>
