@@ -63,8 +63,8 @@ export const SCHEDULE: ScheduleItem[] = [
   { period: "5.27 ~ 6.13", key: "teamBuilding" },
   { period: "7.06 ~ 7.10", key: "focus1", focus: true },
   { period: "7.15", key: "midterm" },
-  { period: "12.21 ~ 12.25", key: "focus2", focus: true },
-  { period: "12.28", key: "final" },
+  { period: "12.21 ~ 12.24", key: "focus2", focus: true },
+  { period: "12.24", key: "final" },
   { period: "12.28 ~ 12.29", key: "exhibition" },
 ];
 
