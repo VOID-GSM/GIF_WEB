@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import {
   trimSummaryPrefix,
+  useGetAwardCandidateIntro,
   type AwardCandidate,
   type AwardType,
 } from "@repo/lib";
@@ -34,6 +35,12 @@ export default function VoteCandidateCard({
   projectHref,
 }: VoteCandidateCardProps) {
   const t = useTranslations("vote.card");
+  // 저장된 AI 요약이 없는 팀만 따로 받아 온다.
+  const { data: fallbackIntro, isLoading: isIntroLoading } =
+    useGetAwardCandidateIntro(candidate.projectId, {
+      enabled: !candidate.summary,
+    });
+  const intro = candidate.summary || fallbackIntro;
   const badge = selected
     ? t("myVote")
     : candidate.isMyTeam
@@ -86,11 +93,18 @@ export default function VoteCandidateCard({
           <p className="truncate text-[13px] font-medium text-gray-500">
             {candidate.teamName}
           </p>
-          <p className="line-clamp-3 text-[14px] leading-[1.5] break-keep text-gray-600">
-            {candidate.summary
-              ? trimSummaryPrefix(candidate.summary, candidate.name)
-              : t("noSummary")}
-          </p>
+          {isIntroLoading ? (
+            <span
+              className="my-1 block h-3 w-2/3 animate-pulse rounded bg-gray-100"
+              aria-hidden
+            />
+          ) : (
+            <p className="line-clamp-3 text-[14px] leading-[1.5] break-keep text-gray-600">
+              {intro
+                ? trimSummaryPrefix(intro, candidate.name)
+                : t("noSummary")}
+            </p>
+          )}
         </div>
       </button>
       <Link
