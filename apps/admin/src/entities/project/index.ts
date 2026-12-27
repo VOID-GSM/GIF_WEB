@@ -1,4 +1,5 @@
 export { useGetFilteredProjects } from "./hooks/useGetFilteredProjects";
+export { useSearchProjectIds } from "./hooks/useSearchProjectIds";
 export { useStoredGrade } from "./hooks/useStoredGrade";
 export { useGetProject } from "./hooks/useGetProject";
 export { useGetProjectSummary } from "./hooks/useGetProjectSummary";

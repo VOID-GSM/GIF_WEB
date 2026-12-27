@@ -11,9 +11,16 @@ import type {
   UpdateProjectNoteRequest,
 } from "../model/types";
 
-export const getFilteredProjects = (grade: Grade) =>
+// "all" 이면 grade 없이 호출한다 — 서버는 grade 를 생략하면 전체 학년을 반환한다.
+export const getFilteredProjects = (grade: Grade | "all") =>
   apiClient.get<GetFilteredProjectsResponse>("/api/project/filter", {
-    params: { grade },
+    params: grade === "all" ? undefined : { grade },
+  });
+
+// 프로젝트명·팀명 부분 일치 검색 — 응답은 /filter 와 같은 형태 (grade 생략 = 전체 학년)
+export const searchProjects = (keyword: string) =>
+  apiClient.get<GetFilteredProjectsResponse>("/api/project/search", {
+    params: { keyword },
   });
 
 export const getProject = (projectId: number) =>
