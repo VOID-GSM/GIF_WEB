@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 interface ProjectSearchInputProps {
   value: string;
   onChange: (value: string) => void;
+  onFocus?: () => void;
+  // 생략하면 "프로젝트명·팀명 검색"
+  placeholder?: string;
   className?: string;
 }
 
@@ -12,9 +15,12 @@ interface ProjectSearchInputProps {
 export default function ProjectSearchInput({
   value,
   onChange,
+  onFocus,
+  placeholder,
   className = "",
 }: ProjectSearchInputProps) {
   const t = useTranslations("projectList");
+  const label = placeholder ?? t("searchPlaceholder");
 
   return (
     <div className={`relative ${className}`}>
@@ -35,9 +41,13 @@ export default function ProjectSearchInput({
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={t("searchPlaceholder")}
-        aria-label={t("searchPlaceholder")}
-        className="h-[40px] w-full rounded-[32px] border border-gray-300 bg-white pr-10 pl-11 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-yellow-600 [&::-webkit-search-cancel-button]:hidden"
+        onFocus={onFocus}
+        placeholder={label}
+        aria-label={label}
+        className={`h-[40px] w-full rounded-[32px] border border-gray-300 bg-white pl-11 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-400 focus:border-yellow-600 [&::-webkit-search-cancel-button]:hidden ${
+          // 지우기 버튼이 있을 때만 오른쪽 자리를 비운다.
+          value ? "pr-10" : "pr-4"
+        }`}
       />
       {value && (
         <button
