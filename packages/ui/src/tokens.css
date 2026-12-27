@@ -95,6 +95,37 @@
   --color-text-primary: var(--color-white);
   --color-text-secondary: var(--color-gray-300);
   --color-border: var(--color-gray-700);
+
+  /*
+   * 강조색 — 라이트 모드 값을 어두운 배경에 그대로 쓰면 형광색처럼 떠 보여서
+   * 채도와 밝기를 낮춘 톤으로 바꾼다. (단계 순서는 라이트 모드와 같게 유지)
+   */
+  --color-yellow-900: #5e4f1c;
+  --color-yellow-800: #7d6a28;
+  --color-yellow-700: #a08934;
+  --color-yellow-600: #c2a64a;
+  --color-yellow-500: #c8ad57;
+  --color-yellow-400: #cfb76a;
+  --color-yellow-300: #d6c389;
+  --color-yellow-200: #ddd0a6;
+  --color-yellow-100: #e6dcc0;
+  --color-yellow-50: #efe9d9;
+
+  --color-orange-900: #c2562a;
+  --color-orange-800: #c9642f;
+  --color-orange-700: #cf7135;
+  --color-orange-600: #d67e3c;
+  --color-orange-500: #d98a47;
+  --color-orange-400: #de9a5c;
+  --color-orange-300: #e3ac76;
+  --color-orange-200: #e9c297;
+  --color-orange-100: #eed6b8;
+  --color-orange-50: #f4e8d8;
+
+  --color-success: #8db764;
+  --color-green-50: #b9d49b;
+  --color-blue: #86aed8;
+  --color-purple: #a79bd6;
 }
 
 /*
@@ -144,26 +175,26 @@
 }
 
 .dark .bg-orange-50 {
-  background-color: rgb(255 149 0 / 0.1);
+  background-color: rgb(from var(--color-orange-500) r g b / 0.1);
 }
 .dark .bg-orange-100 {
-  background-color: rgb(255 149 0 / 0.15);
+  background-color: rgb(from var(--color-orange-500) r g b / 0.15);
 }
 .dark .hover\:bg-orange-100:hover {
-  background-color: rgb(255 149 0 / 0.2);
+  background-color: rgb(from var(--color-orange-500) r g b / 0.2);
 }
 
 .dark .bg-green-50 {
-  background-color: rgb(125 220 30 / 0.1);
+  background-color: rgb(from var(--color-success) r g b / 0.12);
 }
 .dark .bg-green-100 {
-  background-color: rgb(125 220 30 / 0.15);
+  background-color: rgb(from var(--color-success) r g b / 0.17);
 }
 .dark .text-green-700 {
-  color: rgb(134 239 172);
+  color: #a9c98a;
 }
 .dark .border-green-200 {
-  border-color: rgb(125 220 30 / 0.4);
+  border-color: rgb(from var(--color-success) r g b / 0.4);
 }
 
 .dark .bg-blue-50 {
@@ -173,7 +204,7 @@
   background-color: rgb(96 165 250 / 0.15);
 }
 .dark .text-blue-700 {
-  color: rgb(147 197 253);
+  color: #a3c0e0;
 }
 .dark .border-blue-200 {
   border-color: rgb(96 165 250 / 0.4);
@@ -186,7 +217,7 @@
   background-color: rgb(167 139 250 / 0.15);
 }
 .dark .text-purple-700 {
-  color: rgb(196 181 253);
+  color: #bdb3e0;
 }
 .dark .border-purple-200 {
   border-color: rgb(167 139 250 / 0.4);
@@ -196,10 +227,10 @@
   background-color: rgb(239 68 68 / 0.12);
 }
 .dark .text-red-700 {
-  color: rgb(252 165 165);
+  color: #e2a3a3;
 }
 .dark .text-red-600 {
-  color: rgb(252 165 165);
+  color: #e2a3a3;
 }
 .dark .border-red-200 {
   border-color: rgb(239 68 68 / 0.4);
