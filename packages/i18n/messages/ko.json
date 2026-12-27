@@ -1,6 +1,7 @@
 {
   "language": {
-    "switchTo": "{locale, select, ja {일본어로 보기} other {한국어로 보기}}"
+    "switchTo": "{locale, select, ja {일본어로 보기} other {한국어로 보기}}",
+    "select": "언어 선택"
   },
   "nav": {
     "main": "메인",
