@@ -27,7 +27,7 @@ export default function ProfileSummaryCard() {
   const teamName = projectDetail?.teamName ?? myProjects?.[0]?.teamName ?? "";
 
   const currentProjectRole = projectDetail?.members.find(
-    (member) => member.userId === data?.userId,
+    (member) => member.userId === data?.id,
   )?.role;
   const displayRole = currentProjectRole ?? data?.clientRole;
   const role = displayRole
