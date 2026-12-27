@@ -21,12 +21,13 @@ import {
 } from "@/shared/constants";
 import {
   buildExternalSignupPath,
+  buildStudentTermsPath,
   deleteCookie,
   sanitizeReturnPath,
   setCookie,
 } from "@/shared/utils";
 
-// 재학생은 추가 정보 입력 단계 없이 DataGSM 로그인만으로 계정이 만들어진다.
+// 재학생은 추가 정보 입력 없이 DataGSM 로그인만으로 계정이 만들어지고, 첫 로그인이면 약관 동의만 받는다(termsAgreed=false).
 // 3학년은 서버가 외부 사용자(accountType=EXTERNAL)로 로그인시키므로 외부 사용자 흐름을 탄다.
 // 승인되지 않은 DataGSM 계정(auth.callback.dgBlocked), 교내 이메일로 시도한 Google 로그인
 // (auth.callback.googleBlocked)은 서버가 403 으로 막는다.
@@ -154,8 +155,14 @@ const CallbackContent = () => {
           return;
         }
 
-        // 팀에 속하지 않은 학생은 clientRole 이 null 이지만 가입 단계 없이 바로 이용한다.
-        router.replace(returnTo ?? "/");
+        // 약관에 동의하지 않은 재학생은 약관 화면을 거쳐 원래 페이지로 돌아간다.
+        // 필드가 없으면(약관 API 배포 전 서버) 약관 화면에 갇히지 않도록 동의한 것으로 본다.
+        // 팀에 속하지 않은 학생은 clientRole 이 null 이지만 따로 고르는 단계는 없다.
+        router.replace(
+          data.termsAgreed === false
+            ? buildStudentTermsPath(returnTo)
+            : (returnTo ?? "/"),
+        );
       } catch (err) {
         const status = (err as { response?: { status?: number } })?.response
           ?.status;
