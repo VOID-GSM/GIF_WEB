@@ -14,6 +14,7 @@ import type {
   ScoreVoteResponse,
   PutScoreVoteRequest,
   ScoreVoteResultResponse,
+  ScoreVoterListResponse,
   VoteGrade,
 } from "../model/types";
 
@@ -67,5 +68,8 @@ export const putScoreVote = (body: PutScoreVoteRequest) =>
 
 export const getScoreVoteResult = (grade: VoteGrade) =>
   apiClient.get<ScoreVoteResultResponse[]>("/api/score/vote/result", { params: { grade } });
+
+export const getScoreVoters = (grade: VoteGrade) =>
+  apiClient.get<ScoreVoterListResponse>("/api/score/vote/voters", { params: { grade } });
 
 export * from "./criteria";

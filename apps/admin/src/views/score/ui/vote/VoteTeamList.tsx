@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { ProjectLogo } from "@repo/ui";
 import { VOTE_SLOTS, type VotePicks, type VoteSlot } from "@/entities/score";
 import type { FilteredProject } from "@/entities/project";
 import { SLOT_META } from "./constants";
+import TeamSummaryLine from "./TeamSummaryLine";
 
 interface Props {
   teams: FilteredProject[];
@@ -12,29 +14,44 @@ interface Props {
 
 export default function VoteTeamList({ teams, picks, readOnly, onAssign }: Props) {
   if (teams.length === 0) {
-    return <p className="py-10 text-center text-sm text-gray-400">표시할 팀이 없습니다.</p>;
+    return <p className="py-16 text-center text-sm text-gray-500">검색과 일치하는 팀이 없습니다.</p>;
   }
 
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col divide-y divide-gray-100">
       {teams.map((team) => {
         const pickedSlot = VOTE_SLOTS.find((slot) => picks[slot] === team.id);
         return (
           <li
             key={team.id}
-            className={`flex items-center gap-3 border-t border-gray-100 px-2 py-2.5 sm:px-4 ${pickedSlot ? "bg-yellow-50/50" : ""}`}
+            // 고른 팀은 왼쪽에 노란 막대 하나로만 표시한다.
+            className={`flex items-center gap-4 px-4 py-3.5 sm:px-6 ${
+              pickedSlot ? "shadow-[inset_3px_0_0_var(--color-yellow-600)]" : ""
+            }`}
           >
             {/* 저장 안 한 변경이 있으면 useUnsavedChangesGuard가 이동 전에 확인창을 띄운다. */}
-            <Link
-              href={`/projects/${team.id}`}
-              className="group flex min-w-0 flex-1 flex-col"
-            >
-              <span className="truncate text-sm font-semibold text-gray-900 underline-offset-2 group-hover:text-yellow-700 group-hover:underline dark:text-gray-100">
-                {team.teamName}
+            <Link href={`/projects/${team.id}`} className="group flex min-w-0 flex-1 items-center gap-3.5">
+              <ProjectLogo
+                src={team.logo}
+                alt=""
+                className="h-10 w-10 shrink-0 rounded-[10px] border border-gray-100 bg-white object-cover"
+                fallbackClassName="h-10 w-10 shrink-0 rounded-[10px] border border-gray-100 bg-white object-contain p-1.5"
+              />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="truncate text-[15px] font-semibold text-gray-900 underline-offset-4 group-hover:underline dark:text-gray-100">
+                    {team.teamName}
+                  </span>
+                  <span className="hidden truncate text-xs text-gray-500 sm:inline">{team.name}</span>
+                </span>
+                <TeamSummaryLine projectId={team.id} />
               </span>
-              <span className="truncate text-xs text-gray-600 dark:text-gray-300">{team.name}</span>
             </Link>
-            <div className="flex shrink-0 gap-1.5" role="group" aria-label={`${team.teamName} 순위 지정`}>
+            <div
+              className="inline-flex shrink-0 overflow-hidden rounded-lg border border-gray-200"
+              role="group"
+              aria-label={`${team.teamName} 순위 지정`}
+            >
               {VOTE_SLOTS.map((slot) => {
                 const active = pickedSlot === slot;
                 return (
@@ -43,14 +60,16 @@ export default function VoteTeamList({ teams, picks, readOnly, onAssign }: Props
                     type="button"
                     disabled={readOnly}
                     aria-pressed={active}
+                    aria-label={`${team.teamName} ${SLOT_META[slot].label}`}
+                    title={SLOT_META[slot].label}
                     onClick={() => onAssign(slot, team.id)}
-                    className={`h-8 w-11 rounded-lg border text-xs font-semibold transition-colors disabled:cursor-not-allowed ${
+                    className={`h-9 w-10 border-l border-gray-200 text-sm font-semibold tabular-nums transition-colors first:border-l-0 disabled:cursor-not-allowed focus-visible:relative focus-visible:outline-2 focus-visible:outline-yellow-600 ${
                       active
-                        ? SLOT_META[slot].tone
-                        : "border-gray-200 bg-white text-gray-400 enabled:hover:border-gray-400 enabled:hover:text-gray-700 enabled:cursor-pointer disabled:opacity-50"
+                        ? SLOT_META[slot].solid
+                        : "bg-white text-gray-500 enabled:hover:bg-gray-100 enabled:hover:text-gray-900 enabled:cursor-pointer disabled:opacity-40"
                     }`}
                   >
-                    {SLOT_META[slot].label}
+                    {SLOT_META[slot].short}
                   </button>
                 );
               })}

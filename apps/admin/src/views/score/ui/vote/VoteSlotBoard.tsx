@@ -9,36 +9,49 @@ interface Props {
   onClear: (slot: VoteSlot) => void;
 }
 
+// 내 투표 용지 — 큰 숫자 옆에 고른 팀을 적는다. 비어 있는 칸은 숫자가 흐리게 남는다.
 export default function VoteSlotBoard({ picks, teamNameById, readOnly, onClear }: Props) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <ol className="flex flex-col divide-y divide-gray-100">
       {VOTE_SLOTS.map((slot) => {
         const meta = SLOT_META[slot];
         const projectId = picks[slot];
         const teamName = projectId === null ? null : (teamNameById.get(projectId) ?? `목록에 없는 팀 (#${projectId})`);
         return (
-          <div key={slot} className={`flex min-h-[76px] flex-col gap-1 rounded-xl border px-4 py-3 ${meta.tone}`}>
-            <div className="flex items-center justify-between text-xs font-semibold">
-              <span>
-                {meta.label} <span className="font-medium opacity-70">· {meta.points}점</span>
-              </span>
-              {teamName && !readOnly && (
-                <button
-                  type="button"
-                  onClick={() => onClear(slot)}
-                  aria-label={`${meta.label} 선택 해제`}
-                  className="rounded px-1 text-sm leading-none opacity-60 hover:opacity-100 cursor-pointer"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-            <span className={`truncate text-base font-bold ${teamName ? "text-gray-900" : "text-gray-400 font-medium"}`}>
-              {teamName ?? "미선정"}
+          <li key={slot} className="flex items-center gap-3.5 py-3">
+            <span
+              aria-hidden
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-base font-bold tabular-nums ${
+                teamName ? meta.solid : "border-gray-200 bg-gray-100 text-gray-400"
+              }`}
+            >
+              {meta.short}
             </span>
-          </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span
+                className={`truncate text-[15px] ${
+                  teamName ? "font-semibold text-gray-900 dark:text-white" : "text-gray-400"
+                }`}
+              >
+                {teamName ?? "비어 있음"}
+              </span>
+              <span className="text-xs text-gray-500">
+                {meta.label} {meta.points}점
+              </span>
+            </div>
+            {teamName && !readOnly && (
+              <button
+                type="button"
+                onClick={() => onClear(slot)}
+                aria-label={`${meta.label} 선택 해제`}
+                className="shrink-0 rounded-md px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-gray-900 cursor-pointer"
+              >
+                해제
+              </button>
+            )}
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
