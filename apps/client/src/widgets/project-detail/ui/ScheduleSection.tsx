@@ -1,9 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 
-import { EventViewModal } from "@repo/ui";
+import { Chevron, EventViewModal } from "@repo/ui";
 import {
   resolveColor,
   useGetProjectSchedule,
@@ -11,7 +11,6 @@ import {
 } from "@/entities/form-submissions";
 import type { FormSummary } from "@/entities/form";
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 // 주 수가 다른 달에도 동일한 크기를 유지하기 위해 항상 6주(42칸)를 그린다.
 const TOTAL_CELLS = 42;
 
@@ -33,6 +32,14 @@ export default function ScheduleSection({
   forms = [],
 }: ScheduleSectionProps) {
   const t = useTranslations("project.schedule");
+  const locale = useLocale();
+  // 요일 머리글 — 현재 언어로 (일 월 화 … / 日 月 火 …). 2023-01-01 은 일요일.
+  const weekdays = useMemo(() => {
+    const format = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    return Array.from({ length: 7 }, (_, i) =>
+      format.format(new Date(2023, 0, 1 + i)),
+    );
+  }, [locale]);
   // 제출한 양식만 캘린더 답변을 가지므로 그 양식들만 조회한다.
   const submittedFormIds = forms.filter((f) => f.submitted).map((f) => f.id);
   const { events } = useGetProjectSchedule(projectId, submittedFormIds);
@@ -60,57 +67,66 @@ export default function ScheduleSection({
     return day >= 1 && day <= daysInMonth ? day : null;
   });
 
+  const goToMonth = (offset: number) =>
+    setCurrentMonth(new Date(year, month + offset));
+
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex w-full flex-col gap-3 xl:w-[320px] xl:shrink-0">
       <div className="flex items-center gap-1.5">
-        <span className="text-xl font-semibold tracking-tight text-gray-600">
+        <h2 className="text-[15px] font-semibold text-gray-900">
           {t("title")}
-        </span>
+        </h2>
         <div className="relative flex items-center">
           <button
             type="button"
             aria-label={t("infoLabel")}
             onClick={() => setShowHint((prev) => !prev)}
             onBlur={() => setShowHint(false)}
-            className="flex size-4 cursor-pointer items-center justify-center rounded-full border border-gray-400 text-[11px] font-semibold text-gray-400 transition-colors hover:border-gray-500 hover:text-gray-500"
+            className="flex size-4 cursor-pointer items-center justify-center rounded-full border border-gray-300 text-[10px] font-semibold text-gray-400 transition-colors hover:border-gray-500 hover:text-gray-600"
           >
             ?
           </button>
           {showHint && (
-            <span className="absolute left-6 top-1/2 z-10 w-max -translate-y-1/2 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium tracking-tight text-gray-500 shadow-new">
+            <span className="absolute top-full right-0 z-10 mt-2 w-[240px] rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-[12px] leading-relaxed font-medium break-keep text-gray-600 shadow-lg xl:right-auto xl:left-0">
               {t("info")}
             </span>
           )}
         </div>
       </div>
 
-      <div className="w-fit rounded-xl bg-white px-10 py-5 shadow-new">
+      <div className="rounded-[16px] border border-gray-200 bg-white p-4">
         {/* 월 이동 */}
-        <div className="mb-2 flex items-center justify-between">
-          <button
-            type="button"
-            className="cursor-pointer px-2 text-gray-500 transition-colors hover:text-black"
-            onClick={() => setCurrentMonth(new Date(year, month - 1))}
-          >
-            {"<"}
-          </button>
-          <span className="text-base font-semibold tracking-tight text-black">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="pl-1 text-[15px] font-semibold tracking-tight text-gray-900 tabular-nums">
             {t("yearMonth", { year, month: month + 1 })}
           </span>
-          <button
-            type="button"
-            className="cursor-pointer px-2 text-gray-500 transition-colors hover:text-black"
-            onClick={() => setCurrentMonth(new Date(year, month + 1))}
-          >
-            {">"}
-          </button>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-label={t("prevMonth")}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              onClick={() => goToMonth(-1)}
+            >
+              <Chevron direction="left" className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label={t("nextMonth")}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              onClick={() => goToMonth(1)}
+            >
+              <Chevron direction="right" className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-7">
-          {WEEKDAYS.map((day, i) => (
+        <div className="grid grid-cols-7 gap-y-1">
+          {weekdays.map((day, i) => (
             <div
               key={`${day}-${i}`}
-              className="flex size-10 items-center justify-center text-xl font-semibold tracking-tight text-black"
+              className={`flex h-8 items-center justify-center text-[12px] font-medium ${
+                i === 0 ? "text-red-500" : "text-gray-400"
+              }`}
             >
               {day}
             </div>
@@ -118,7 +134,7 @@ export default function ScheduleSection({
 
           {cells.map((date, i) => {
             if (date === null) {
-              return <div key={i} className="size-10" />;
+              return <div key={i} className="h-9" />;
             }
 
             const dateStr = getDateStr(year, month, date);
@@ -127,63 +143,54 @@ export default function ScheduleSection({
               (e) => e.startDate <= dateStr && dateStr <= e.endDate,
             );
 
-            // 일정 없음 — 오늘이면 노란 원
+            const dayNumber = (
+              <span
+                className={`flex size-8 items-center justify-center rounded-full text-[13px] tabular-nums ${
+                  isToday
+                    ? "bg-yellow-400 font-bold text-gray-900"
+                    : event
+                      ? "font-semibold text-gray-900"
+                      : "font-medium text-gray-700"
+                }`}
+              >
+                {date}
+              </span>
+            );
+
             if (!event) {
               return (
-                <div key={i} className="flex size-10 items-center justify-center">
-                  <span
-                    className={`flex size-[30px] items-center justify-center rounded-full text-xl font-medium tracking-tight text-black ${
-                      isToday ? "bg-yellow-600" : ""
-                    }`}
-                  >
-                    {date}
-                  </span>
+                <div key={i} className="flex h-9 items-center justify-center">
+                  {dayNumber}
                 </div>
               );
             }
 
             const colorVar = resolveColor(event.color);
-            const isSingle = event.startDate === event.endDate;
             const isStart = event.startDate === dateStr;
             const isEnd = event.endDate === dateStr;
+            // 일정 기간을 옅은 색 띠로 잇는다 — 시작·끝은 둥글게, 주 경계도 끊어 보이게
+            const weekday = i % 7;
+            const roundLeft = isStart || weekday === 0;
+            const roundRight = isEnd || weekday === 6;
 
-            // 단일 일정 — 원형 테두리
-            if (isSingle) {
-              return (
-                <div key={i} className="flex size-10 items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedEvent(event)}
-                    className={`flex size-[30px] cursor-pointer items-center justify-center rounded-full text-xl font-medium tracking-tight text-black ${
-                      isToday ? "bg-yellow-600" : ""
-                    }`}
-                    style={{ border: `1px solid ${colorVar}` }}
-                  >
-                    {date}
-                  </button>
-                </div>
-              );
-            }
-
-            // 연속 일정 — 이어진 캡슐
             return (
               <button
                 key={i}
                 type="button"
                 onClick={() => setSelectedEvent(event)}
-                className={`flex h-[30px] w-full cursor-pointer items-center justify-center self-center text-xl font-medium tracking-tight text-black ${
-                  isStart ? "rounded-l-full" : ""
-                } ${isEnd ? "rounded-r-full" : ""} ${
-                  isToday ? "bg-yellow-600" : ""
-                }`}
-                style={{
-                  borderTop: `1px solid ${colorVar}`,
-                  borderBottom: `1px solid ${colorVar}`,
-                  borderLeft: isStart ? `1px solid ${colorVar}` : "none",
-                  borderRight: isEnd ? `1px solid ${colorVar}` : "none",
-                }}
+                title={event.title}
+                className="flex h-9 cursor-pointer items-center justify-center"
               >
-                {date}
+                <span
+                  className={`flex h-8 w-full items-center justify-center transition-opacity hover:opacity-80 ${
+                    roundLeft ? "ml-0.5 rounded-l-full" : ""
+                  } ${roundRight ? "mr-0.5 rounded-r-full" : ""}`}
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${colorVar} 22%, transparent)`,
+                  }}
+                >
+                  {dayNumber}
+                </span>
               </button>
             );
           })}

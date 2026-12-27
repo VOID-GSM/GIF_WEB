@@ -403,17 +403,21 @@
       "title": "일정",
       "infoLabel": "일정 안내",
       "info": "캘린더가 포함된 양식을 제출하면 작성한 일정이 여기에 반영됩니다.",
-      "yearMonth": "{year}년 {month}월"
+      "yearMonth": "{year}년 {month}월",
+      "prevMonth": "이전 달",
+      "nextMonth": "다음 달"
     },
     "detail": {
       "loadError": "프로젝트를 불러오지 못했습니다.",
       "loading": "불러오는 중...",
-      "back": "← 뒤로",
+      "back": "뒤로",
       "views": "조회수",
       "comments": "댓글 수",
       "edit": "수정하기",
       "signinHint": "우리 팀 프로젝트라면 로그인하고 수정·양식 제출을 이어서 할 수 있어요.",
-      "signin": "로그인하기"
+      "signin": "로그인하기",
+      "tabManage": "제출·일정",
+      "tabComments": "댓글"
     }
   },
   "retrospective": {

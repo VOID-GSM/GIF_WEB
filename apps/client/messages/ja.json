@@ -403,17 +403,21 @@
       "title": "スケジュール",
       "infoLabel": "スケジュールの案内",
       "info": "カレンダーを含むフォームを提出すると、入力した予定がここに反映されます。",
-      "yearMonth": "{year}年{month}月"
+      "yearMonth": "{year}年{month}月",
+      "prevMonth": "前の月",
+      "nextMonth": "次の月"
     },
     "detail": {
       "loadError": "プロジェクトを読み込めませんでした。",
       "loading": "読み込み中...",
-      "back": "← 戻る",
+      "back": "戻る",
       "views": "閲覧数",
       "comments": "コメント数",
       "edit": "編集する",
       "signinHint": "自分のチームのプロジェクトなら、ログインして編集やフォーム提出を続けられます。",
-      "signin": "ログインする"
+      "signin": "ログインする",
+      "tabManage": "提出・日程",
+      "tabComments": "コメント"
     }
   },
   "retrospective": {

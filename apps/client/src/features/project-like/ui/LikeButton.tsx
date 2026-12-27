@@ -33,9 +33,9 @@ export default function LikeButton({
       disabled={toggle.isPending || isUnknown}
       aria-pressed={isLiked ?? undefined}
       aria-label={isLiked ? t("unlike") : t("like")}
-      className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-default ${
+      className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold tabular-nums transition-colors disabled:cursor-default ${
         isLiked
-          ? "border-yellow-600 bg-yellow-50 text-yellow-800"
+          ? "border-yellow-600 bg-yellow-50 text-yellow-800 dark:text-yellow-300"
           : "border-gray-200 text-gray-600 hover:bg-gray-100"
       }`}
     >

@@ -168,7 +168,11 @@
     "projectName": "프로젝트명",
     "teamName": "팀명",
     "members": "팀원",
-    "aiTranslated": "AI 번역"
+    "aiTranslated": "AI 번역",
+    "leader": "팀장",
+    "description": "프로젝트 소개",
+    "links": "링크",
+    "overview": "소개"
   },
   "calendarEvent": {
     "titlePlaceholder": "일정을 입력해 주세요",

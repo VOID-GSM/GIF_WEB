@@ -168,7 +168,11 @@
     "projectName": "プロジェクト名",
     "teamName": "チーム名",
     "members": "メンバー",
-    "aiTranslated": "AI翻訳"
+    "aiTranslated": "AI翻訳",
+    "leader": "リーダー",
+    "description": "プロジェクト紹介",
+    "links": "リンク",
+    "overview": "紹介"
   },
   "calendarEvent": {
     "titlePlaceholder": "予定を入力してください",
