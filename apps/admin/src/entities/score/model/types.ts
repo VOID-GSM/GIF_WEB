@@ -120,6 +120,26 @@ export interface ScoreVoteResultResponse {
   isTied: boolean;
 }
 
+/** GET /api/score/vote/voters 한 선생님의 투표 여부. 누가 어느 팀을 골랐는지는 서버가 내려주지 않는다. */
+export interface ScoreVoterResponse {
+  userId: number;
+  /** 표는 남아 있지만 사용자 정보를 찾을 수 없는 계정이면 null */
+  name: string | null;
+  /** 그 학년에 저장된 표가 하나라도 있으면 true */
+  voted: boolean;
+  /** 그 학년 투표를 마지막으로 저장한 시각(LocalDateTime). voted가 false이면 null */
+  votedAt: string | null;
+}
+
+/** 정렬: 투표한 선생님 먼저 → 이름 → ID */
+export interface ScoreVoterListResponse {
+  grade: VoteGrade;
+  votedCount: number;
+  /** 역할을 잃은 계정도 표가 남아 있으면 포함되므로 현재 선생님 수보다 클 수 있다 */
+  totalCount: number;
+  teachers: ScoreVoterResponse[];
+}
+
 // ── 평가 기준(영역·항목) ─────────────────────────────────────────
 // 기존 ScoreArea("major" | "report" | "social")와 이름이 겹치지 않도록 Criteria 접두어를 쓴다.
 
