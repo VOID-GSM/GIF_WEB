@@ -15,8 +15,13 @@ import {
 import { useAuthSession } from "@/entities/auth";
 import { useIncreaseProjectView } from "@/entities/engagement";
 import { getDeadlineSummary, useGetForms } from "@/entities/form";
-import { useGetMyProject, useGetPublicProject } from "@/entities/project";
-import { useUserProfileImages } from "@/entities/user";
+import {
+  useGetMyProject,
+  useGetPublicProject,
+  type ProjectMember,
+  type PublicProjectMember,
+} from "@/entities/project";
+import { canViewProfile, useUserProfileImages } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
 import { LikeButton } from "@/features/project-like";
 import { CommentIcon, EyeIcon } from "@/shared/ui/EngagementIcons";
@@ -76,6 +81,12 @@ export default function ProjectDetailView({
     const form = forms?.find((f) => f.id === formId);
     const formPath = `/form/${formId}/${form?.submitted ? "edit" : "submit"}`;
     requireLogin(() => router.push(formPath), formPath);
+  };
+
+  // 팀원 배지 클릭 — 공개 프로필로 이동. 비로그인이면 로그인 후 그 프로필로 돌아온다.
+  const goToMemberProfile = (member: ProjectMember | PublicProjectMember) => {
+    const profilePath = `/users/${member.userId}`;
+    requireLogin(() => router.push(profilePath), profilePath);
   };
 
   // 비로그인 상태에서 팀 관리 기능을 쓰려면 로그인 후 이 페이지로 돌아온다.
@@ -162,6 +173,8 @@ export default function ProjectDetailView({
               </span>
             </div>
           }
+          onMemberClick={goToMemberProfile}
+          isMemberClickable={(member) => canViewProfile(member.accountType)}
           summary={
             // AI 요약 — 비로그인·외부 사용자도 조회 가능 (GIF_SERVER#416). 내 팀 프로젝트에는 생략
             !isMine ? (
