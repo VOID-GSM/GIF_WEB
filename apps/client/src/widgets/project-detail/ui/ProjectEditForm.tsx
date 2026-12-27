@@ -61,6 +61,11 @@ export default function ProjectEditForm({
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [projectName, setProjectName] = useState(project.name);
   const [members, setMembers] = useState<UserSearchResult[]>(initialMembers);
+  // 폼을 열 때의 팀원 ID — 추가·제외 비교 기준. project.members 는 백그라운드 재조회로 바뀔 수 있어
+  // 그 값과 비교하면 건드리지 않은 팀원이 추가·제외 목록에 들어간다.
+  const [initialMemberIds] = useState(() =>
+    initialMembers.map((member) => member.userId),
+  );
   const [description, setDescription] = useState(project.description);
   const [errors, setErrors] = useState({
     projectName: false,
@@ -112,15 +117,13 @@ export default function ProjectEditForm({
     const nameChanged = projectName !== project.name;
     const descriptionChanged = description !== project.description;
 
-    // 팀원 추가·제외는 팀장만 — 오너는 항상 제외하고 서버 원본(project.members) 기준으로
+    // 팀원 추가·제외는 팀장만 — 오너는 항상 제외하고 폼을 열 때의 팀원(initialMemberIds) 기준으로
     // 델타 계산. me 로딩 타이밍과 무관하게 오너가 add/remove 에 섞이지 않도록 방어 → 409 방지
     let addMemberIds: number[] = [];
     let removeMemberIds: number[] = [];
     if (isLeader) {
       const ownerId = me?.id;
-      const initialIds = project.members
-        .map((member) => member.userId)
-        .filter((id) => id !== ownerId);
+      const initialIds = initialMemberIds.filter((id) => id !== ownerId);
       const currentIds = members
         .map((member) => member.userId)
         .filter((id) => id !== ownerId);
