@@ -665,7 +665,7 @@
     "loginRequired": "ログインが必要な機能です。",
     "studentOnly": "在校生のみ利用できる機能です。",
     "callback": {
-      "grade3Blocked": "3年生は会員登録できません。",
+      "dgBlocked": "ログインできないアカウントです。DataGSMアカウントの承認状況を確認してください。",
       "googleBlocked": "校内アカウントはGoogleログインを使用できません。DataGSMでログインしてください。",
       "missingCode": "認可コードがありません。",
       "error": "ログイン中にエラーが発生しました。",
