@@ -44,12 +44,12 @@ export default function ProjectEditForm({
 
   // 프로젝트명·로고·설명은 팀원 누구나 수정, 팀원 추가·제외는 리더만 가능
   const isLeader = project.members.some(
-    (member) => member.userId === me?.userId && member.role === "LEADER",
+    (member) => member.userId === me?.id && member.role === "LEADER",
   );
 
   // 본인(오너)을 제외한 팀원만 편집 대상 — 생성 페이지와 동일하게 학번/이름 표시
   const initialMembers: UserSearchResult[] = project.members
-    .filter((member) => member.userId !== me?.userId)
+    .filter((member) => member.userId !== me?.id)
     .map((member) => ({
       userId: member.userId,
       name: member.name,
@@ -117,7 +117,7 @@ export default function ProjectEditForm({
     let addMemberIds: number[] = [];
     let removeMemberIds: number[] = [];
     if (isLeader) {
-      const ownerId = me?.userId;
+      const ownerId = me?.id;
       const initialIds = project.members
         .map((member) => member.userId)
         .filter((id) => id !== ownerId);
@@ -260,7 +260,7 @@ export default function ProjectEditForm({
               owner={
                 me
                   ? {
-                      userId: me.userId,
+                      userId: me.id,
                       name: me.name,
                       studentNumber: me.studentNumber,
                       hasTeam: true,

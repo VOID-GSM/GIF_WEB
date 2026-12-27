@@ -207,7 +207,7 @@ export function CreateProjectView() {
                 owner={
                   me
                     ? {
-                        userId: me.userId,
+                        userId: me.id,
                         name: me.name,
                         studentNumber: me.studentNumber,
                         hasTeam: true,

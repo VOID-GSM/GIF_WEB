@@ -51,8 +51,9 @@ export interface GetOAuthCallbackParams extends GetDgCallbackParams {
   provider: OAuthProvider;
 }
 
+// GET /api/users/me — 로그인 응답(userId)과 달리 사용자 ID 필드 이름이 id 다.
 export interface GetMyInfoResponse {
-  userId: number;
+  id: number;
   email: string;
   name: string;
   studentNumber: string;
@@ -67,6 +68,10 @@ export interface GetMyInfoResponse {
   studentCouncil?: boolean;
 }
 
-export type GetMeResponse = Omit<SignInResponse, "accessToken" | "returnTo"> & {
+export type GetMeResponse = Omit<
+  SignInResponse,
+  "accessToken" | "returnTo" | "userId"
+> & {
+  id: number;
   coinBalance: number;
 };
