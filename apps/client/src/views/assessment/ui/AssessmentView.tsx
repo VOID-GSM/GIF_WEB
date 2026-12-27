@@ -48,7 +48,7 @@ export default function AssessmentView() {
   };
 
   return (
-    <div className="flex min-h-dvh w-full items-center bg-background px-4 py-8 md:px-8 md:py-10">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full items-center bg-background px-4 py-8 md:px-8 md:py-10">
       <div className="mx-auto w-full max-w-[1120px]">
         {/* 헤더 */}
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">

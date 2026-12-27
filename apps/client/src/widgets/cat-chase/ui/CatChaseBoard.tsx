@@ -36,14 +36,14 @@ export default function CatChaseBoard({
   fitViewport,
 }: CatChaseBoardProps) {
   const maxWidth = gridSize * CELL_SIZE + (gridSize - 1) * GAP;
-  // 상단 진행 표시 + 위아래 여백만큼 뺀 높이
+  // 상단 진행 표시 + 위아래 여백만큼 뺀 높이 (모바일은 고정 상단바 높이만큼 더 뺀다)
   const width = fitViewport
-    ? `min(100%, ${maxWidth}px, calc(100dvh - 140px))`
+    ? `min(100%, ${maxWidth}px, calc(100dvh - 140px - var(--topbar-offset)))`
     : `min(100%, ${maxWidth}px)`;
 
   return (
     <div
-      className="grid gap-1.5 sm:gap-2.5 lg:gap-4"
+      className="grid gap-1.5 [--topbar-offset:3.5rem] sm:gap-2.5 md:[--topbar-offset:0px] lg:gap-4"
       style={{
         width,
         gridTemplateColumns: `repeat(${gridSize}, minmax(0, 1fr))`,

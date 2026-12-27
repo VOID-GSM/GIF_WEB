@@ -12,7 +12,11 @@ const OPTIONS: { value: ThemeMode; labelKey: "light" | "dark"; Icon: typeof Sun 
   { value: "dark", labelKey: "dark", Icon: Moon },
 ];
 
-export default function ThemeToggle() {
+interface ThemeToggleProps {
+  className?: string;
+}
+
+export default function ThemeToggle({ className = "" }: ThemeToggleProps) {
   const t = useTranslations("theme");
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -20,7 +24,7 @@ export default function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label={t("select")}
-      className="grid w-full grid-cols-2 gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] p-1"
+      className={`grid h-8 w-full grid-cols-2 gap-0.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] p-0.5 ${className}`}
     >
       {OPTIONS.map(({ value, labelKey, Icon }) => {
         const label = t(labelKey);
@@ -34,13 +38,13 @@ export default function ThemeToggle() {
             aria-label={label}
             title={label}
             onClick={() => setTheme(value)}
-            className={`flex items-center justify-center rounded-full py-1.5 transition-colors ${
+            className={`flex cursor-pointer items-center justify-center rounded-full transition-colors ${
               isActive
                 ? "bg-[var(--color-gray-900)] text-[var(--color-white)] dark:bg-[var(--color-white)] dark:text-[var(--color-gray-900)]"
                 : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-[15px] w-[15px]" />
           </button>
         );
       })}

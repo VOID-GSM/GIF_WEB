@@ -36,17 +36,17 @@ const SCHEDULE_STEPS: ScheduleStep[] = [
   },
   {
     id: "4",
-    date: "12.21 - 12.25",
+    date: "12.21 - 12.24",
     startDate: "2026-12-21",
-    endDate: "2026-12-25",
+    endDate: "2026-12-24",
     label: "focus2",
     description: "focusNote",
   },
   {
     id: "5",
-    date: "12.28",
-    startDate: "2026-12-28",
-    endDate: "2026-12-28",
+    date: "12.24",
+    startDate: "2026-12-24",
+    endDate: "2026-12-24",
     label: "final",
   },
   {
@@ -58,59 +58,129 @@ const SCHEDULE_STEPS: ScheduleStep[] = [
   },
 ];
 
+type StepStatus = "done" | "now" | "next" | "later";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// YYYY-MM-DD 두 날짜 사이의 일 수 (시간대 영향을 받지 않도록 UTC 자정끼리 비교한다)
+function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+}
+
+function getStatuses(todayStr: string): StepStatus[] {
+  const nextIndex = SCHEDULE_STEPS.findIndex((step) => step.startDate > todayStr);
+  return SCHEDULE_STEPS.map((step, index) => {
+    if (step.endDate < todayStr) return "done";
+    if (step.startDate <= todayStr) return "now";
+    return index === nextIndex ? "next" : "later";
+  });
+}
+
 export default function ScheduleTimelineCard() {
   const todayStr = new Date().toLocaleDateString("sv-SE");
   const t = useTranslations("intro.about");
+  const tSchedule = useTranslations("dashboard.schedule");
+  const statuses = getStatuses(todayStr);
+  const doneCount = statuses.filter((status) => status === "done").length;
 
   return (
-    <section className="w-full rounded-xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
-      <h2 className="flex items-center gap-1.5 text-[15px] font-bold text-gray-900">
-        {t.rich("scheduleTitle", {
-          hl: (chunks) => (
-            <span className="rounded-md bg-yellow-200 px-1.5 py-0.5 dark:text-yellow-200">{chunks}</span>
-          ),
-        })}
-      </h2>
-      <p className="mt-1.5 text-[12px] text-gray-400">
+    <section className="w-full rounded-[16px] border border-gray-200 bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-bold text-gray-900">
+          {/* 번역문의 <hl> 강조 표시는 카드에서는 쓰지 않고 글자만 남긴다 */}
+          {t.rich("scheduleTitle", { hl: (chunks) => chunks })}
+        </h2>
+        <span className="shrink-0 text-[12px] font-semibold tabular-nums text-gray-400">
+          {doneCount}/{SCHEDULE_STEPS.length}
+        </span>
+      </div>
+      <p className="mt-1 text-[12px] leading-relaxed break-keep text-gray-400">
         {t("scheduleDesc")}
       </p>
 
+      {/* 진행률 */}
+      <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-gray-100">
+        <div
+          className="h-full rounded-full bg-yellow-600"
+          style={{ width: `${(doneCount / SCHEDULE_STEPS.length) * 100}%` }}
+        />
+      </div>
+
       <ol className="mt-4 flex flex-col">
         {SCHEDULE_STEPS.map((step, idx) => {
-          // 오늘이 해당 항목의 날짜 범위에 포함될 때만 강조한다.
-          const highlighted =
-            todayStr >= step.startDate && todayStr <= step.endDate;
+          const status = statuses[idx];
+          const isLast = idx === SCHEDULE_STEPS.length - 1;
+          const daysLeft =
+            status === "next" ? daysBetween(todayStr, step.startDate) : 0;
 
           return (
-            <li key={step.id} className="relative flex gap-3 pb-6 last:pb-0">
-              {highlighted && (
-                <span className="absolute -inset-x-2 -inset-y-1 rounded-lg bg-yellow-50" />
+            <li key={step.id} className="relative flex gap-3 pb-4 last:pb-0">
+              {status === "now" && (
+                <span className="absolute -inset-x-2 -inset-y-1.5 rounded-[10px] bg-yellow-50" />
               )}
-              {idx !== SCHEDULE_STEPS.length - 1 && (
-                <span className="absolute top-3 left-[5px] z-10 h-full w-px bg-gray-200" />
+              {!isLast && (
+                <span
+                  className={`absolute top-4 left-[7px] z-10 h-full w-px ${
+                    status === "done" ? "bg-yellow-600" : "bg-gray-200"
+                  }`}
+                />
               )}
+
+              {/* 상태 점: 완료는 체크, 진행 중은 채운 점, 예정은 빈 점 */}
               <span
-                className={`relative z-10 mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full ${
-                  highlighted
-                    ? "bg-yellow-600 dark:bg-yellow-400"
-                    : "border-2 border-gray-300 bg-white"
+                className={`relative z-10 mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full ${
+                  status === "done"
+                    ? "bg-yellow-600 text-white"
+                    : status === "now"
+                      ? "bg-yellow-600 ring-4 ring-yellow-600/25"
+                      : "border-2 border-gray-300 bg-white"
                 }`}
-              />
-              <div className="relative z-10 flex flex-col gap-0.5">
-                <span className="text-[13px] font-semibold text-gray-900">
+              >
+                {status === "done" && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5"
+                  >
+                    <path d="m5 12 5 5 9-10" />
+                  </svg>
+                )}
+              </span>
+
+              <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`truncate text-[14px] ${
+                      status === "now"
+                        ? "font-semibold text-gray-900"
+                        : status === "done"
+                          ? "font-medium text-gray-400"
+                          : "font-medium text-gray-700"
+                    }`}
+                  >
+                    {t(`schedule.${step.label}`)}
+                  </span>
+                  {status === "now" && (
+                    <span className="shrink-0 rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-bold text-gray-900">
+                      {tSchedule("now")}
+                    </span>
+                  )}
+                  {status === "next" && (
+                    <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-gray-600">
+                      D-{daysLeft}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[12px] tabular-nums text-gray-400">
                   {step.date}
                 </span>
-                <span
-                  className={`text-[15px] ${
-                    highlighted
-                      ? "font-semibold text-gray-900"
-                      : "font-medium text-gray-600"
-                  }`}
-                >
-                  {t(`schedule.${step.label}`)}
-                </span>
-                {highlighted && step.description && (
-                  <span className="text-[12px] text-gray-400">
+                {status === "now" && step.description && (
+                  <span className="text-[12px] text-gray-500">
                     {t(step.description)}
                   </span>
                 )}

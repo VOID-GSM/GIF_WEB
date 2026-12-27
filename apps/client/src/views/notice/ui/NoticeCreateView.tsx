@@ -66,7 +66,7 @@ export default function NoticeCreateView() {
 
   if (!isStudentCouncil) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
         <p className="text-[13px] font-medium text-gray-400">{t("loading")}</p>
       </div>
     );
@@ -236,7 +236,7 @@ function NoticeCreateForm() {
   );
 
   return (
-    <div className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh w-full items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-[600px]">
         {/* 상단 이동 */}
         <button

@@ -224,6 +224,7 @@
     "submitting": "投稿中...",
     "submit": "投稿",
     "unknown": "不明",
+    "viewProfile": "{name}のプロフィールを見る",
     "deleteConfirm": "削除しますか？",
     "confirm": "確認",
     "cancel": "キャンセル",
@@ -355,6 +356,9 @@
       "infoLoadError": "プロジェクト情報を読み込めませんでした。",
       "browseTitle": "プロジェクトを見る",
       "browseDesc": "アイデアフェスティバルに参加したチームのプロジェクトをご覧ください。",
+      "myTeam": "マイチーム",
+      "searchEmpty": "検索結果はありません。",
+      "title": "プロジェクト",
       "count": "{count}件のプロジェクト"
     },
     "signinPrompt": {
@@ -375,7 +379,17 @@
       "descriptionRequired": "プロジェクトの説明を入力してください",
       "submit": "完了する",
       "members": "メンバー",
-      "membersRequired": "メンバーを1人以上追加してください"
+      "membersRequired": "メンバーを1人以上追加してください",
+      "editTitle": "プロジェクト編集",
+      "logoHintSquare": "一覧と詳細ページに1:1の比率で表示されます。正方形の画像をおすすめします。",
+      "logo": "ロゴ",
+      "logoDrop": "クリックまたは画像をドラッグして変更できます。",
+      "preview": "プレビュー",
+      "save": "保存する",
+      "saving": "保存中...",
+      "cancel": "キャンセル",
+      "leader": "リーダー",
+      "membersLeaderOnly": "メンバーの追加・削除はリーダーのみ可能です。"
     },
     "memberSearch": {
       "members": "メンバー",
@@ -401,17 +415,21 @@
       "title": "スケジュール",
       "infoLabel": "スケジュールの案内",
       "info": "カレンダーを含むフォームを提出すると、入力した予定がここに反映されます。",
-      "yearMonth": "{year}年{month}月"
+      "yearMonth": "{year}年{month}月",
+      "prevMonth": "前の月",
+      "nextMonth": "次の月"
     },
     "detail": {
       "loadError": "プロジェクトを読み込めませんでした。",
       "loading": "読み込み中...",
-      "back": "← 戻る",
+      "back": "戻る",
       "views": "閲覧数",
       "comments": "コメント数",
       "edit": "編集する",
       "signinHint": "自分のチームのプロジェクトなら、ログインして編集やフォーム提出を続けられます。",
-      "signin": "ログインする"
+      "signin": "ログインする",
+      "tabManage": "提出・日程",
+      "tabComments": "コメント"
     }
   },
   "retrospective": {
@@ -966,11 +984,14 @@
       "deadlineAt": "{date} 締切",
       "title": "提出締切まで",
       "loading": "読み込み中...",
-      "empty": "予定されている締切フォームはありません。"
+      "empty": "予定されている締切フォームはありません。",
+      "upcoming": "その後の締切",
+      "showAll": "すべて見る ›"
     },
     "notice": {
       "label": "お知らせ · {date}",
-      "showAll": "すべて見る ›"
+      "showAll": "すべて見る ›",
+      "dismiss": "お知らせを閉じる"
     },
     "profile": {
       "role": {
@@ -983,7 +1004,11 @@
       "loading": "読み込み中...",
       "loadError": "プロフィール情報を読み込めませんでした。",
       "team": "所属チーム",
-      "logout": "ログアウト"
+      "logout": "ログアウト",
+      "noTeam": "所属チームなし"
+    },
+    "schedule": {
+      "now": "進行中"
     }
   },
   "mypage": {
@@ -1086,6 +1111,20 @@
       "loadMore": "もっと見る",
       "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }
+  },
+  "userProfile": {
+    "title": "プロフィール",
+    "back": "← 戻る",
+    "loading": "読み込み中...",
+    "loadError": "プロフィールを読み込めませんでした。",
+    "notFound": "プロフィールが見つかりません。",
+    "external": "外部ユーザー",
+    "noLinks": "登録されたリンクがありません。",
+    "thyn": "ティン",
+    "thynError": "ティンを読み込めませんでした。",
+    "retrospectives": "振り返り",
+    "retrospectiveError": "振り返りを読み込めませんでした。",
+    "noRetrospectives": "公開している振り返りがありません。"
   },
   "vote": {
     "guest": {

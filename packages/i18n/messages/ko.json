@@ -1,13 +1,14 @@
 {
   "language": {
-    "switchTo": "{locale, select, ja {일본어로 보기} other {한국어로 보기}}"
+    "switchTo": "{locale, select, ja {일본어로 보기} other {한국어로 보기}}",
+    "select": "언어 선택"
   },
   "nav": {
     "main": "메인",
     "notice": "공지",
     "form": "양식",
     "rank": "등수",
-    "score": "점수",
+    "score": "심사",
     "stats": "통계",
     "teachers": "선생님 관리",
     "inquiry": "문의",
@@ -19,7 +20,16 @@
     "projects": "프로젝트",
     "signin": "로그인",
     "logout": "로그아웃",
-    "vote": "투표"
+    "vote": "투표",
+    "sections": {
+      "activity": "활동",
+      "evaluation": "평가",
+      "manage": "관리",
+      "experience": "체험",
+      "account": "계정"
+    },
+    "myProject": "내 프로젝트",
+    "assignedProject": "담당 프로젝트"
   },
   "theme": {
     "select": "테마 선택",
@@ -158,7 +168,11 @@
     "projectName": "프로젝트명",
     "teamName": "팀명",
     "members": "팀원",
-    "aiTranslated": "AI 번역"
+    "aiTranslated": "AI 번역",
+    "leader": "팀장",
+    "description": "프로젝트 소개",
+    "links": "링크",
+    "overview": "소개"
   },
   "calendarEvent": {
     "titlePlaceholder": "일정을 입력해 주세요",
@@ -417,6 +431,20 @@
         "VOTE_CONFLICT": "투표가 동시에 저장되었어요. 다시 시도해 주세요.",
         "default": "투표에 실패했어요. 잠시 후 다시 시도해 주세요."
       }
+    }
+  },
+  "projectList": {
+    "searchPlaceholder": "프로젝트명·팀명 검색",
+    "clearSearch": "검색어 지우기",
+    "viewMode": "보기 방식",
+    "viewGrid": "그리드로 보기",
+    "viewList": "리스트로 보기",
+    "sort": {
+      "label": "정렬",
+      "name": "이름순",
+      "likes": "좋아요순",
+      "comments": "댓글순",
+      "views": "조회순"
     }
   }
 }

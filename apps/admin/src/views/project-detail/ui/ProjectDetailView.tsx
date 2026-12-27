@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { DeadlineStatusSection, FormListSection, ProjectInfo } from "@repo/ui";
+import {
+  Chevron,
+  DeadlineStatusSection,
+  FormListSection,
+  ProjectInfo,
+} from "@repo/ui";
 
 import { getDeadlineSummary, useGetForms } from "@/entities/form";
 import { getAdminSubmitDetail } from "@/entities/from-management/api/api";
@@ -13,6 +18,7 @@ import { formKeys } from "@/entities/from-management/api/query";
 import { useGetMyInfo } from "@/entities/mypage";
 import {
   useGetProject,
+  useMemberProfileImages,
   useTransferLeader,
   type ProjectMember,
 } from "@/entities/project";
@@ -32,11 +38,17 @@ export default function ProjectDetailView({
 }: ProjectDetailViewProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: project, isPending: isProjectPending, isError } =
-    useGetProject(projectId);
+  const {
+    data: project,
+    isPending: isProjectPending,
+    isError,
+  } = useGetProject(projectId);
   const { data: forms, isPending: isFormsPending } = useGetForms(projectId);
   const { data: myInfo } = useGetMyInfo();
   const isPending = isProjectPending || isFormsPending;
+  const memberImages = useMemberProfileImages(
+    (project?.members ?? []).map((member) => member.userId),
+  );
 
   // 팀장 양도는 아이디어페스티벌 담당(MASTER) 관리자만 가능하다.
   const canTransferLeader = myInfo?.adminRole === "MASTER";
@@ -95,41 +107,50 @@ export default function ProjectDetailView({
   }
 
   return (
-    <div className="flex min-h-dvh justify-center bg-background px-4 pb-8 pt-[67px]">
-      <div className="flex w-full min-w-0 max-w-[830px] flex-col">
+    <div className="flex min-h-dvh justify-center bg-background px-4 pt-16 pb-16 min-[900px]:px-10 min-[900px]:pt-10">
+      <div className="flex w-full min-w-0 max-w-[960px] flex-col">
         <button
           type="button"
           onClick={() => router.back()}
-          className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-lg font-semibold text-gray-700 transition-colors hover:text-gray-900"
+          className="-ml-2 mb-6 flex w-fit cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[14px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
         >
-          ← 뒤로
+          <Chevron direction="left" className="h-4 w-4" aria-hidden="true" />
+          뒤로
         </button>
 
-        {/* 정보 영역 — 클라이언트 상세와 동일한 레이아웃 */}
-        {/* AI 요약은 로고 영역과 설명 사이에 노출 */}
         <ProjectInfo
           project={project}
+          memberImages={memberImages}
+          // 링크 — 팀이 등록한 GitHub·배포 주소. 등록된 링크가 없으면 노출하지 않는다
+          links={<ProjectLinkSection projectId={projectId} />}
+          meta={<span className="tabular-nums">{project.grade}학년</span>}
           summary={<AiSummarySection projectId={projectId} />}
           onMemberClick={canTransferLeader ? handleMemberClick : undefined}
+          // 순위 선정 화면으로 가는 버튼
+          actions={<ScoreAssignSection />}
+          tabs={[
+            {
+              // 마감현황 · 양식 목록 (좌) / 메모 (우)
+              id: "manage",
+              label: "제출·메모",
+              content: (
+                <div className="flex flex-col gap-8 xl:flex-row xl:items-stretch xl:gap-8">
+                  {/* 좌측: 메모(우측) 높이에 맞춰 늘어나고, 양식 목록이 남는 공간을 채우며 스크롤 */}
+                  <div className="flex min-w-0 flex-1 flex-col gap-8 xl:min-h-0">
+                    <DeadlineStatusSection
+                      summary={getDeadlineSummary(forms ?? [])}
+                    />
+                    <FormListSection
+                      forms={forms ?? []}
+                      onFormClick={handleFormClick}
+                    />
+                  </div>
+                  <MemoSection key={projectId} projectId={projectId} />
+                </div>
+              ),
+            },
+          ]}
         />
-
-        {/* 링크 — 팀이 등록한 GitHub·배포 주소. 등록된 링크가 없으면 노출하지 않는다 */}
-        <div className="mt-4 empty:mt-0">
-          <ProjectLinkSection projectId={projectId} />
-        </div>
-
-        {/* 마감현황 · 양식 목록 (좌) / 메모 (우) */}
-        <div className="mt-14 flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-12">
-          {/* 좌측: 메모(우측) 높이에 맞춰 늘어나고, 양식 목록이 남는 공간을 채우며 스크롤 */}
-          <div className="flex flex-1 flex-col gap-8 lg:min-h-0">
-            <DeadlineStatusSection summary={getDeadlineSummary(forms ?? [])} />
-            <FormListSection forms={forms ?? []} onFormClick={handleFormClick} />
-          </div>
-          <MemoSection key={projectId} projectId={projectId} />
-        </div>
-
-        {/* 하단 — 역할별 점수 부여 버튼 */}
-        <ScoreAssignSection />
       </div>
 
       {transferTarget && (

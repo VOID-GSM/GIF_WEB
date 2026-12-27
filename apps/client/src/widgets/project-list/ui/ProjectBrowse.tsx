@@ -4,10 +4,17 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
+  ProjectListToolbar,
+  ProjectSortSelect,
+  sortProjects,
+  useStoredViewMode,
+  type ProjectSort,
+} from "@repo/ui";
+
+import {
   GRADES,
-  ProjectCard,
-  useGetFilteredProjects,
   useGetMyProject,
+  useGetProjectList,
   useStoredGrade,
 } from "@/entities/project";
 import GradeFilter from "@/features/project-filter/ui/GradeFilter";
@@ -15,112 +22,75 @@ import { getEmptyMessageKey } from "@/features/project-filter/lib/getEmptyMessag
 import DeadlineCountdownCard from "@/widgets/dashboard/ui/DeadlineCountdownCard";
 import NoticeBanner from "@/widgets/dashboard/ui/NoticeBanner";
 import ScheduleTimelineCard from "@/widgets/dashboard/ui/ScheduleTimelineCard";
-import MyProjectCard from "@/widgets/dashboard/ui/MyProjectCard";
 import ProfileSummaryCard from "@/widgets/dashboard/ui/ProfileSummaryCard";
+import ProjectCollection from "@/widgets/project-list/ui/ProjectCollection";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 export default function ProjectBrowse() {
   const t = useTranslations("project.list");
   // 마지막으로 선택한 학년을 복원한다 (확정 전엔 null → 초기 학년 깜빡임 방지)
   const { grade, setGrade } = useStoredGrade();
+  const { viewMode, setViewMode } = useStoredViewMode();
+  const [sort, setSort] = useState<ProjectSort>("name");
+  // 검색어 — 입력이 멈추면(300ms) 서버 검색 API로 불러온다.
+  const [keyword, setKeyword] = useState("");
+  const searchKeyword = useDebounce(keyword.trim());
   const { data: myProjects } = useGetMyProject();
   const myProjectId = myProjects?.[0]?.id;
-  const [showAll, setShowAll] = useState(false);
 
   const {
     data: projects,
     isPending,
     isError,
-  } = useGetFilteredProjects(grade ?? GRADES[0], grade !== null);
-  // 서버가 선택한 학년으로 거른 목록을 내려준다 (전체는 grade 없이 요청해 모든 학년을 받는다)
-  // 내가 속한 팀(프로젝트)을 맨 앞에 두고, 나머지는 학년 순으로 정렬한다
-  const visibleProjects = projects?.slice().sort((a, b) => {
-    const aMine = a.id === myProjectId ? 0 : 1;
-    const bMine = b.id === myProjectId ? 0 : 1;
-    return aMine - bMine || a.grade - b.grade;
+  } = useGetProjectList({
+    grade: grade ?? GRADES[0],
+    keyword: searchKeyword,
+    enabled: grade !== null,
   });
-  const myProject = visibleProjects?.find(
-    (project) => project.id === myProjectId,
-  );
-  const emptyKey = getEmptyMessageKey(grade);
 
-  if (grade === null) {
-    return (
-      <div className="flex min-h-dvh flex-col items-start gap-12 bg-background px-4 py-10">
-        <p className="text-gray-600">{t("loading")}</p>
-      </div>
-    );
-  }
+  // 내 프로젝트도 다른 프로젝트와 같은 기준으로 정렬한다 (바로가기는 사이드바 "내 프로젝트")
+  const visibleProjects = projects && sortProjects(projects, sort);
 
   return (
-    <>
-      {/* 모바일: 공지 배너 → 내 프로젝트 → 자세히 보기 → 제출 마감 → 진행 일정 순으로 세로 배치 */}
-      <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:hidden">
-        <NoticeBanner />
+    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-8 bg-background px-4 pt-2 pb-6 md:min-h-dvh md:pt-16 min-[900px]:gap-10 min-[900px]:py-10">
+      <NoticeBanner />
 
-        <GradeFilter value={grade} onChange={setGrade} />
+      <section className="flex flex-col gap-5">
+        <ProjectListToolbar
+          title={t("title")}
+          count={visibleProjects?.length}
+          keyword={keyword}
+          onKeywordChange={setKeyword}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        >
+          {grade !== null && <GradeFilter value={grade} onChange={setGrade} />}
+          <ProjectSortSelect value={sort} onChange={setSort} />
+        </ProjectListToolbar>
+        <ProjectCollection
+          projects={visibleProjects}
+          viewMode={viewMode}
+          isPending={grade === null || isPending}
+          isError={isError}
+          errorMessage={t("loadError")}
+          emptyMessage={
+            searchKeyword ? t("searchEmpty") : t(getEmptyMessageKey(grade))
+          }
+          highlightId={myProjectId}
+          highlightLabel={t("myTeam")}
+          showSummary
+        />
+      </section>
 
-        {isPending ? (
-          <p className="text-gray-600">{t("loading")}</p>
-        ) : isError ? (
-          <p className="text-gray-600">{t("loadError")}</p>
-        ) : (
-          <>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-gray-900">
-                  {t("myProjects")}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowAll((prev) => !prev)}
-                  className="cursor-pointer text-[13px] font-medium text-gray-500"
-                >
-                  {showAll ? t("collapse") : t("showAll")}
-                </button>
-              </div>
-              {myProject && <MyProjectCard project={myProject} />}
-            </div>
-
-            {showAll &&
-              (!visibleProjects || visibleProjects.length === 0 ? (
-                <p className="text-gray-600">{t(emptyKey)}</p>
-              ) : (
-                <div className="grid w-full grid-cols-[repeat(auto-fill,224px)] justify-start gap-6">
-                  {visibleProjects.map((project) => (
-                    <ProjectCard key={project.id} project={project} />
-                  ))}
-                </div>
-              ))}
-          </>
-        )}
-
-        <ProfileSummaryCard />
-        <DeadlineCountdownCard />
+      {/* 넓은 화면(1280px 이상)에서는 오른쪽 사이드바(RightSidebar)에 있는 카드들.
+          그보다 좁으면 목록이 좁아지지 않도록 아래로 내린다 — 태블릿 폭에서는 2열 */}
+      <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-2 min-[1280px]:hidden">
+        <div className="flex flex-col gap-4">
+          <ProfileSummaryCard />
+          <DeadlineCountdownCard />
+        </div>
         <ScheduleTimelineCard />
       </div>
-
-      {/* 데스크톱: 공지 배너 + 학년 필터 + 전체 그리드 */}
-      <div className="hidden min-h-dvh flex-col items-start gap-12 bg-background px-4 py-10 min-[900px]:flex">
-        <NoticeBanner />
-
-        <GradeFilter value={grade} onChange={setGrade} />
-
-        {isPending ? (
-          <p className="text-gray-600">{t("loading")}</p>
-        ) : isError ? (
-          <p className="text-gray-600">{t("loadError")}</p>
-        ) : !visibleProjects || visibleProjects.length === 0 ? (
-          <p className="w-full pt-70 text-center text-gray-600">
-            {t(emptyKey)}
-          </p>
-        ) : (
-          <div className="grid w-full max-w-[1000px] grid-cols-[repeat(auto-fill,224px)] justify-start gap-6">
-            {visibleProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+    </div>
   );
 }

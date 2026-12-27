@@ -4,17 +4,25 @@ interface AiSummaryProps {
   summary: string;
 }
 
-// AI 요약 배너 (admin·client 공용) — 요약 텍스트만 받아 표시하는 표현용 컴포넌트
+// AI 요약 카드 (admin·client 공용) — 요약 텍스트만 받아 표시하는 표현용 컴포넌트
 export default function AiSummary({ summary }: AiSummaryProps) {
   const t = useTranslations("projectDetail");
   return (
-    <div className="flex items-center gap-7 border-l-4 border-yellow-400 bg-yellow-50 px-7 py-3">
-      <span className="shrink-0 text-[20px] font-semibold tracking-[-0.5px] text-black">
+    <section className="flex flex-col gap-2 rounded-[16px] border border-yellow-300 bg-yellow-50 px-5 py-4">
+      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-yellow-900 dark:text-yellow-300">
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className="h-3.5 w-3.5"
+        >
+          <path d="M12 2.5 13.9 9a1.5 1.5 0 0 0 1.1 1.1l6.5 1.9-6.5 1.9a1.5 1.5 0 0 0-1.1 1.1L12 21.5 10.1 15A1.5 1.5 0 0 0 9 13.9L2.5 12 9 10.1A1.5 1.5 0 0 0 10.1 9z" />
+        </svg>
         {t("aiSummary")}
       </span>
-      <p className="whitespace-pre-line text-[16px] font-medium leading-[1.4] tracking-[-0.4px] text-gray-700">
+      <p className="text-[15px] leading-[1.65] break-keep whitespace-pre-line text-gray-800">
         {summary}
       </p>
-    </div>
+    </section>
   );
 }

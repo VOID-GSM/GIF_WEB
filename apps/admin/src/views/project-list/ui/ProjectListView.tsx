@@ -4,9 +4,16 @@ import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 
 import {
-  GRADES,
-  ProjectCard,
+  ProjectListToolbar,
+  ProjectSortSelect,
+  sortProjects,
+  useStoredViewMode,
+  type ProjectSort,
+} from "@repo/ui";
+
+import {
   useGetFilteredProjects,
+  useSearchProjectIds,
   useStoredGrade,
 } from "@/entities/project";
 import GradeFilter from "@/features/project-filter/ui/GradeFilter";
@@ -17,9 +24,10 @@ import { useGetAllProjectFieldAverages } from "@/entities/score";
 import DeadlineCountdownCard from "@/widgets/dashboard/ui/DeadlineCountdownCard";
 import NoticeBanner from "@/widgets/dashboard/ui/NoticeBanner";
 import ScheduleTimelineCard from "@/widgets/dashboard/ui/ScheduleTimelineCard";
-import MyProjectCard from "@/widgets/dashboard/ui/MyProjectCard";
 import ProfileSummaryCard from "@/widgets/dashboard/ui/ProfileSummaryCard";
+import ProjectCollection from "@/widgets/project-list/ui/ProjectCollection";
 import MyAssignmentNotice from "@/widgets/teacher-assign/ui/MyAssignmentNotice";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 const SUBMISSION_OPTIONS = ["전체", "제출", "미제출"] as const;
 const SCORE_OPTIONS = ["전체", "채점", "미채점"] as const;
@@ -29,8 +37,13 @@ type ScoreStatus = (typeof SCORE_OPTIONS)[number];
 export default function ProjectListView() {
   // 마지막으로 선택한 학년을 복원한다 (확정 전엔 null → 초기 학년 깜빡임 방지)
   const { grade, setGrade } = useStoredGrade();
+  const { viewMode, setViewMode } = useStoredViewMode();
+  const [sort, setSort] = useState<ProjectSort>("name");
+  // 검색어 — 입력이 멈추면(300ms) 서버 검색 API로 맞는 프로젝트를 찾는다.
+  const [keyword, setKeyword] = useState("");
+  const searchKeyword = useDebounce(keyword.trim());
+  const searchIds = useSearchProjectIds(searchKeyword);
   const { data: myInfo } = useGetMyInfo();
-  const [showAll, setShowAll] = useState(false);
   const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>("전체");
   const [scoreStatus, setScoreStatus] = useState<ScoreStatus>("전체");
 
@@ -38,75 +51,86 @@ export default function ProjectListView() {
     data: projects,
     isPending,
     isError,
-  } = useGetFilteredProjects(grade ?? GRADES[0], grade !== null);
+  } = useGetFilteredProjects("all", grade !== null);
   const { data: fieldAverages } = useGetAllProjectFieldAverages();
-  const scoredProjectIds = new Set(
-    fieldAverages
-      ?.filter((average) => average.grandTotalAverage > 0)
-      .map((average) => average.projectId),
-  );
+  const scoredProjectIds = fieldAverages
+    ? new Set(
+        fieldAverages
+          .filter((average) => average.grandTotalAverage > 0)
+          .map((average) => average.projectId),
+      )
+    : undefined;
 
+  // 담당 팀은 "담당" 배지를 붙이기 위해 찾는다 (바로가기는 사이드바 "담당 프로젝트")
+  const myProject = myInfo?.adminTeam
+    ? projects?.find((project) => project.teamName === myInfo.adminTeam)
+    : undefined;
+  // 제출 여부는 지금 보이는 학년의 프로젝트만 조회한다.
+  const statusTargets = (projects ?? []).filter(
+    (project) => project.grade === grade,
+  );
   const formQueries = useQueries({
-    queries: (projects ?? []).map((project) => ({
+    queries: statusTargets.map((project) => ({
       queryKey: ["form", "list", project.id],
       queryFn: async () => (await getForms(project.id)).data,
     })),
   });
-  const submittedProjectIds = new Set(
-    (projects ?? [])
-      .filter((_, index) => {
-        const forms = formQueries[index]?.data;
-        return !!forms && forms.length > 0 && forms.every((form) => form.submitted);
-      })
-      .map((project) => project.id),
-  );
+  // 양식을 불러온 프로젝트만 제출 여부를 담는다 (불러오는 중에는 "미제출"로 잘못 보이지 않도록)
+  const submittedById = new Map<number, boolean>();
+  statusTargets.forEach((project, index) => {
+    const forms = formQueries[index]?.data;
+    if (!forms) return;
+    submittedById.set(
+      project.id,
+      forms.length > 0 && forms.every((form) => form.submitted),
+    );
+  });
 
-  // 서버가 grade로 거르지 않고 전체를 반환하므로 선택 학년으로 한 번 더 거른다
-  // 내가 담당하는 팀(adminTeam과 teamName이 일치)을 맨 앞으로 정렬한다
-  const visibleProjects = projects
-    ?.filter((project) => project.grade === grade)
-    .filter((project) => {
-      if (submissionStatus === "제출") return submittedProjectIds.has(project.id);
-      if (submissionStatus === "미제출") return !submittedProjectIds.has(project.id);
-      return true;
-    })
-    .filter((project) => {
-      if (scoreStatus === "채점") return scoredProjectIds.has(project.id);
-      if (scoreStatus === "미채점") return !scoredProjectIds.has(project.id);
-      return true;
-    })
-    .slice()
-    .sort((a, b) => {
-      const aMine = a.teamName === myInfo?.adminTeam ? 0 : 1;
-      const bMine = b.teamName === myInfo?.adminTeam ? 0 : 1;
-      return aMine - bMine;
-    });
-  const myProject = visibleProjects?.find(
-    (project) => project.teamName === myInfo?.adminTeam,
-  );
+  const matchesStatus = (projectId: number) => {
+    const submitted = submittedById.get(projectId) === true;
+    const scored = scoredProjectIds?.has(projectId) === true;
+    if (submissionStatus === "제출" && !submitted) return false;
+    if (submissionStatus === "미제출" && submitted) return false;
+    if (scoreStatus === "채점" && !scored) return false;
+    if (scoreStatus === "미채점" && scored) return false;
+    return true;
+  };
 
+  // 전체 목록을 받아 선택 학년·검색어·제출·채점 필터로 거른 뒤 정렬한다
+  const visibleProjects =
+    projects &&
+    sortProjects(
+      projects.filter(
+        (project) =>
+          project.grade === grade &&
+          (!searchIds || searchIds.has(project.id)) &&
+          matchesStatus(project.id),
+      ),
+      sort,
+    );
+
+  const isFiltered = submissionStatus !== "전체" || scoreStatus !== "전체";
   const resetFilters = () => {
     setSubmissionStatus("전체");
     setScoreStatus("전체");
   };
 
-  if (grade === null) {
-    return (
-      <div className="flex min-h-dvh flex-col items-start gap-12 bg-background px-4 py-10">
-        <p className="text-gray-600">불러오는 중...</p>
-      </div>
-    );
-  }
-
   return (
-    <>
-      {/* 모바일: 공지 배너 → 프로젝트 → 자세히 보기 → 제출 마감 → 진행 일정 순으로 세로 배치 */}
-      <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:hidden">
-        <NoticeBanner />
-        <MyAssignmentNotice />
+    <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:gap-10 min-[900px]:py-10">
+      <NoticeBanner />
+      <MyAssignmentNotice />
 
-        <div className="flex flex-wrap gap-2">
-          <GradeFilter value={grade} onChange={setGrade} />
+      <section className="flex flex-col gap-5">
+        <ProjectListToolbar
+          title="프로젝트"
+          count={visibleProjects?.length}
+          keyword={keyword}
+          onKeywordChange={setKeyword}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        >
+          {grade !== null && <GradeFilter value={grade} onChange={setGrade} />}
+          <ProjectSortSelect value={sort} onChange={setSort} />
           <StatusFilter
             value={submissionStatus}
             options={SUBMISSION_OPTIONS}
@@ -117,99 +141,36 @@ export default function ProjectListView() {
             options={SCORE_OPTIONS}
             onChange={setScoreStatus}
           />
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="h-[40px] cursor-pointer rounded-[32px] border border-gray-300 bg-white px-4 text-[14px] font-medium text-gray-500 transition-colors hover:border-gray-400 hover:text-gray-700"
-          >
-            초기화
-          </button>
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="h-[40px] cursor-pointer rounded-[32px] px-3 text-[14px] font-medium text-gray-500 transition-colors hover:text-gray-800"
+            >
+              초기화
+            </button>
+          )}
+        </ProjectListToolbar>
+        <ProjectCollection
+          projects={visibleProjects}
+          viewMode={viewMode}
+          isPending={grade === null || isPending}
+          isError={isError}
+          myProjectId={myProject?.id}
+          submittedById={submittedById}
+          scoredIds={scoredProjectIds}
+        />
+      </section>
+
+      {/* 넓은 화면(1280px 이상)에서는 오른쪽 사이드바(RightSidebar)에 있는 카드들.
+          그보다 좁으면 목록이 좁아지지 않도록 아래로 내린다 — 태블릿 폭에서는 2열 */}
+      <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-2 min-[1280px]:hidden">
+        <div className="flex flex-col gap-4">
+          <ProfileSummaryCard />
+          <DeadlineCountdownCard />
         </div>
-
-        {isPending ? (
-          <p className="text-gray-600">불러오는 중...</p>
-        ) : isError ? (
-          <p className="text-gray-600">프로젝트를 불러오지 못했습니다.</p>
-        ) : (
-          <>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-gray-900">
-                  프로젝트
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowAll((prev) => !prev)}
-                  className="cursor-pointer text-[13px] font-medium text-gray-500"
-                >
-                  {showAll ? "접기" : "전체 보기 ›"}
-                </button>
-              </div>
-              {myProject && <MyProjectCard project={myProject} />}
-            </div>
-
-            {showAll &&
-              (!visibleProjects || visibleProjects.length === 0 ? (
-                <p className="text-gray-600">
-                  해당 학년의 프로젝트가 없습니다.
-                </p>
-              ) : (
-                <div className="grid w-full grid-cols-[repeat(auto-fill,224px)] justify-start gap-6">
-                  {visibleProjects.map((project) => (
-                    <ProjectCard key={project.id} project={project} />
-                  ))}
-                </div>
-              ))}
-          </>
-        )}
-
-        <ProfileSummaryCard />
-        <DeadlineCountdownCard />
         <ScheduleTimelineCard />
       </div>
-
-      {/* 데스크톱: 공지 배너 + 학년 필터 + 전체 그리드 */}
-      <div className="hidden min-h-dvh flex-col items-start gap-12 bg-background px-4 py-10 min-[900px]:flex">
-        <NoticeBanner />
-        <MyAssignmentNotice />
-
-        <div className="flex flex-wrap gap-3">
-          <GradeFilter value={grade} onChange={setGrade} />
-          <StatusFilter
-            value={submissionStatus}
-            options={SUBMISSION_OPTIONS}
-            onChange={setSubmissionStatus}
-          />
-          <StatusFilter
-            value={scoreStatus}
-            options={SCORE_OPTIONS}
-            onChange={setScoreStatus}
-          />
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="h-[40px] cursor-pointer rounded-[32px] border border-gray-300 bg-white px-4 text-[14px] font-medium text-gray-500 transition-colors hover:border-gray-400 hover:text-gray-700"
-          >
-            초기화
-          </button>
-        </div>
-
-        {isPending ? (
-          <p className="text-gray-600">불러오는 중...</p>
-        ) : isError ? (
-          <p className="text-gray-600">프로젝트를 불러오지 못했습니다.</p>
-        ) : !visibleProjects || visibleProjects.length === 0 ? (
-          <p className="w-full pt-70 text-center text-gray-600">
-            해당 학년의 프로젝트가 없습니다.
-          </p>
-        ) : (
-          <div className="grid w-full max-w-[1000px] grid-cols-[repeat(auto-fill,224px)] justify-start gap-6">
-            {visibleProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
-        )}
-      </div>
-    </>
+    </div>
   );
 }

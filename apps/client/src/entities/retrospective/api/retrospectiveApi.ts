@@ -176,6 +176,20 @@ export async function getRetrospectives(
   return { ...data, content: data.content.map(mapListResponse) };
 }
 
+// GET /api/users/{userId}/retrospectives — 다른 사용자의 공개 기록 (본인이면 비공개 포함), 최신순.
+// 재학생·선생님만 조회할 수 있다 (외부 사용자는 403).
+export async function getUserRetrospectives(
+  userId: number,
+): Promise<RetrospectivePageResponse> {
+  const { data } = await apiClient.get<
+    Omit<RetrospectivePageResponse, "content"> & {
+      content: ServerListRetrospectiveResponse[];
+    }
+  >(`/api/users/${userId}/retrospectives`, { params: { page: 0, size: 100 } });
+
+  return { ...data, content: data.content.map(mapListResponse) };
+}
+
 export async function getRetrospectiveDetail(
   id: number,
 ): Promise<DetailRetrospectiveResponse> {

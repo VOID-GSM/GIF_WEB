@@ -1,26 +1,35 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
+import {
+  ProjectListToolbar,
+  ProjectSortSelect,
+  sortProjects,
+  useStoredViewMode,
+  type ProjectSort,
+} from "@repo/ui";
+
 import { useAuthSession } from "@/entities/auth";
 import {
   GRADES,
-  ProjectCard,
-  useGetFilteredProjects,
+  useGetProjectList,
   useStoredGrade,
 } from "@/entities/project";
-import GradeSegment from "@/features/project-filter/ui/GradeSegment";
+import GradeFilter from "@/features/project-filter/ui/GradeFilter";
 import { getEmptyMessageKey } from "@/features/project-filter/lib/getEmptyMessage";
 import {
   PUBLIC_HOME_PATH,
   REDIRECT_REASONS,
   SEARCH_PARAM_KEYS,
 } from "@/shared/constants";
+import ProjectCollection from "@/widgets/project-list/ui/ProjectCollection";
 import SigninPromptCard from "@/widgets/project-list/ui/SigninPromptCard";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 // proxy 가 외부 사용자를 재학생 전용 페이지에서 돌려보냈으면 한 번 안내하고 파라미터를 지운다.
 function useRedirectReasonNotice() {
@@ -45,14 +54,22 @@ export default function PublicProjectListView() {
 
   const { isGuest } = useAuthSession();
   const { grade, setGrade } = useStoredGrade();
+  const { viewMode, setViewMode } = useStoredViewMode();
+  const [sort, setSort] = useState<ProjectSort>("name");
+  // 검색어 — 입력이 멈추면(300ms) 서버 검색 API로 불러온다.
+  const [keyword, setKeyword] = useState("");
+  const searchKeyword = useDebounce(keyword.trim());
   const {
     data: projects,
     isPending,
     isError,
-  } = useGetFilteredProjects(grade ?? GRADES[0], grade !== null);
+  } = useGetProjectList({
+    grade: grade ?? GRADES[0],
+    keyword: searchKeyword,
+    enabled: grade !== null,
+  });
   // 서버가 선택한 학년으로 거른 목록을 내려준다 (전체는 grade 없이 요청해 모든 학년을 받는다)
-  // 전체를 볼 때 학년이 섞이므로 학년 순으로 정렬한다
-  const visibleProjects = projects?.slice().sort((a, b) => a.grade - b.grade);
+  const visibleProjects = projects && sortProjects(projects, sort);
   const emptyKey = getEmptyMessageKey(grade);
 
   // 비로그인 사용자에게만 로그인 안내 카드를 보여준다.
@@ -60,56 +77,33 @@ export default function PublicProjectListView() {
   const sideCard = isGuest ? <SigninPromptCard /> : null;
 
   return (
-    <div className="flex w-full flex-col gap-8 bg-background px-0 xl:flex-row xl:items-start xl:px-8">
-      <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-8 px-4 pt-16 md:px-8 xl:px-4 pb-10 xl:gap-10 xl:pt-14">
-        {/* 제목 + 학년 선택 */}
-        <div className="flex flex-col gap-6 @[600px]:flex-row @[600px]:items-end @[600px]:justify-between">
-          <div className="flex flex-col gap-3">
-            <h1 className="break-keep text-[30px] font-bold leading-tight tracking-[-0.03em] text-gray-900 sm:text-[36px]">
-              {t("browseTitle")}
-            </h1>
-            <p className="break-keep text-[15px] leading-relaxed text-gray-500">
-              {t("browseDesc")}
-              {visibleProjects && visibleProjects.length > 0 && (
-                <span className="ml-2 font-semibold text-gray-900">
-                  {t("count", { count: visibleProjects.length })}
-                </span>
-              )}
-            </p>
-          </div>
-          {grade !== null && (
-            <div className="shrink-0">
-              <GradeSegment value={grade} onChange={setGrade} />
-            </div>
-          )}
-        </div>
+    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col gap-8 bg-background px-4 pt-2 pb-6 md:min-h-dvh md:pt-16 min-[900px]:gap-10 min-[900px]:px-10 min-[900px]:py-10">
+      {/* 오른쪽 칸을 두면 아래가 비어 보여서, 안내는 목록 위 가로 배너로 둔다 */}
+      {sideCard}
 
-        {/* 모바일에서는 안내 카드를 목록 위에 둔다 */}
-        {sideCard && <div className="w-full xl:hidden">{sideCard}</div>}
-
-        {grade === null || isPending ? (
-          <p className="text-gray-500">{t("loading")}</p>
-        ) : isError ? (
-          <p className="text-gray-500">{t("loadError")}</p>
-        ) : !visibleProjects || visibleProjects.length === 0 ? (
-          <p className="w-full py-20 text-center text-gray-500">
-            {t(emptyKey)}
-          </p>
-        ) : (
-          <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,224px),1fr))] gap-5">
-            {/* 열 개수를 뷰포트가 아닌 컨테이너 폭 기준으로 정해, 사이드바·안내 카드가 있어도 카드가 224px 밑으로 좁아지지 않게 한다 */}
-            {visibleProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} variant="fluid" />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {sideCard && (
-        <aside className="sticky top-0 hidden w-[320px] shrink-0 flex-col gap-6 pt-14 xl:flex">
-          {sideCard}
-        </aside>
-      )}
+      <section className="flex flex-col gap-5">
+        <ProjectListToolbar
+          title={t("title")}
+          count={visibleProjects?.length}
+          keyword={keyword}
+          onKeywordChange={setKeyword}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        >
+          {grade !== null && <GradeFilter value={grade} onChange={setGrade} />}
+          <ProjectSortSelect value={sort} onChange={setSort} />
+        </ProjectListToolbar>
+        <ProjectCollection
+          projects={visibleProjects}
+          viewMode={viewMode}
+          isPending={grade === null || isPending}
+          isError={isError}
+          errorMessage={t("loadError")}
+          emptyMessage={searchKeyword ? t("searchEmpty") : t(emptyKey)}
+          // AI 요약은 비로그인·외부 사용자도 조회할 수 있다 (GIF_SERVER#416)
+          showSummary
+        />
+      </section>
     </div>
   );
 }

@@ -1,15 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState, type ChangeEvent } from "react";
-
 import {
-  FileUpload,
-  NameBadge,
-  SubmitButton,
-  Textarea,
-  stripInvisibleChars,
-} from "@repo/ui";
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
+
+import { FileUpload, ProjectLogo, stripInvisibleChars } from "@repo/ui";
 
 import { useGetMe } from "@/entities/auth";
 import {
@@ -26,12 +27,14 @@ const MAX_DESCRIPTION_LENGTH = 500;
 interface ProjectEditFormProps {
   project: ProjectDetail;
   onDone: () => void;
+  onCancel: () => void;
 }
 
 // 수정 모드 — 생성 페이지와 동일한 레이아웃에 기존 값 prefill, 완료 시 잠금으로 복귀
 export default function ProjectEditForm({
   project,
   onDone,
+  onCancel,
 }: ProjectEditFormProps) {
   const t = useTranslations("project.form");
   const { data: me } = useGetMe();
@@ -76,8 +79,22 @@ export default function ProjectEditForm({
     if (value) setErrors((prev) => ({ ...prev, projectName: false }));
   };
 
+  // 미리보기용 로고 — 새로 고른 파일이 있으면 그 이미지를 보여준다.
+  const thumbnailUrl = useMemo(
+    () => (thumbnail ? URL.createObjectURL(thumbnail) : null),
+    [thumbnail],
+  );
+  useEffect(() => {
+    if (!thumbnailUrl) return;
+    return () => URL.revokeObjectURL(thumbnailUrl);
+  }, [thumbnailUrl]);
+
   const handleDescriptionChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    setDescription(e.target.value.slice(0, MAX_DESCRIPTION_LENGTH));
+    // 붙여넣기 등으로 들어온 보이지 않는 제어 문자 제거 — IME 조합 중에는 건드리지 않는다.
+    const raw = (e.nativeEvent as InputEvent).isComposing
+      ? e.target.value
+      : stripInvisibleChars(e.target.value);
+    setDescription(raw.slice(0, MAX_DESCRIPTION_LENGTH));
     if (e.target.value.trim())
       setErrors((prev) => ({ ...prev, description: false }));
   };
@@ -110,7 +127,8 @@ export default function ProjectEditForm({
       addMemberIds = currentIds.filter((id) => !initialIds.includes(id));
       removeMemberIds = initialIds.filter((id) => !currentIds.includes(id));
     }
-    const membersChanged = addMemberIds.length > 0 || removeMemberIds.length > 0;
+    const membersChanged =
+      addMemberIds.length > 0 || removeMemberIds.length > 0;
 
     // 바뀐 게 없으면 요청 없이 잠금으로 복귀
     if (!nameChanged && !descriptionChanged && !thumbnail && !membersChanged) {
@@ -136,13 +154,34 @@ export default function ProjectEditForm({
     );
   };
 
-  // 글자색은 호출부에서 지정한다 — 여기 두면 읽기 전용 입력의 회색과 충돌한다.
-  const underlineInput = (hasError: boolean) =>
-    `w-full border-b bg-transparent pb-1 text-2xl outline-none transition-colors duration-200 ${
+  const inputClassName = (hasError: boolean) =>
+    `h-12 w-full rounded-[12px] border bg-white px-4 text-[15px] text-gray-900 outline-none transition-colors ${
       hasError
         ? "border-red-500 focus:border-red-500"
-        : "border-gray-300 focus:border-gray-900"
+        : "border-gray-200 hover:border-gray-300 focus:border-yellow-600"
     }`;
+
+  const isSaving = isPending || isDescPending;
+  const previewName = projectName.trim() || project.name;
+
+  const actionButtons = (
+    <>
+      <button
+        type="submit"
+        disabled={isSaving}
+        className="h-11 flex-1 cursor-pointer rounded-full bg-yellow-600 px-6 text-[14px] font-bold text-gray-900 transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-50 lg:w-full lg:flex-none"
+      >
+        {isSaving ? t("saving") : t("save")}
+      </button>
+      <button
+        type="button"
+        onClick={onCancel}
+        className="h-11 cursor-pointer rounded-full border border-gray-200 bg-white px-6 text-[14px] font-semibold text-gray-700 transition-colors hover:bg-gray-100 lg:w-full"
+      >
+        {t("cancel")}
+      </button>
+    </>
+  );
 
   return (
     <form
@@ -150,83 +189,73 @@ export default function ProjectEditForm({
         e.preventDefault();
         handleSubmit();
       }}
-      className="flex w-full max-w-[830px] flex-col gap-14"
+      className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14"
     >
-      <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
-        <div className="mx-auto flex w-[240px] shrink-0 flex-col gap-1.5">
-          <FileUpload
-            onChange={setThumbnail}
-            initialImageUrl={project.logo || undefined}
-            className="h-[160px] w-[240px]"
-          />
-          <span className="text-center text-xs text-gray-400">
-            {t("logoHint")}
-          </span>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-6">
-          <div className="flex flex-col gap-1">
-            <label className="flex items-center gap-4">
-              <span className="shrink-0 text-2xl font-medium text-gray-700">
-                {t("name")}
-              </span>
-              <input
-                type="text"
-                value={projectName}
-                onChange={(e) => applyName(e.target.value)}
-                onCompositionStart={() => {
-                  isComposing.current = true;
-                }}
-                onCompositionEnd={(e) => {
-                  isComposing.current = false;
-                  applyName(e.currentTarget.value);
-                }}
-                className={`${underlineInput(errors.projectName)} text-gray-900`}
-              />
-            </label>
-            <div className="flex items-center justify-between">
-              {errors.projectName ? (
-                <span className="text-xs text-red-500">
-                  {t("nameRequired")}
-                </span>
-              ) : (
-                <span />
-              )}
-              <span
-                className={`text-xs font-medium ${projectName.length >= MAX_NAME_LENGTH ? "text-red-500" : "text-gray-400"}`}
-              >
-                {projectName.length}/{MAX_NAME_LENGTH}
-              </span>
-            </div>
+      {/* 입력 — 라벨이 위에 오는 한 줄짜리 흐름 */}
+      <div className="flex min-w-0 flex-col gap-8">
+        <Field label={t("logo")} hint={t("logoHintSquare")}>
+          <div className="flex items-center gap-5">
+            <FileUpload
+              onChange={setThumbnail}
+              initialImageUrl={project.logo || undefined}
+              className="h-[112px] w-[112px] rounded-[18px]! border border-gray-200"
+            />
+            <p className="text-[13px] leading-relaxed break-keep text-gray-500">
+              {t("logoDrop")}
+            </p>
           </div>
+        </Field>
 
-          {/* 팀명은 이미 서류로 제출해서 팀장·팀원 모두 수정 불가 — 마우스를 올리거나
-              포커스하면 이유를 보여준다. disabled 대신 readOnly 로 둬서 키보드 포커스로도 볼 수 있게 한다. */}
-          <div className="group relative flex flex-col gap-1">
-            <label className="flex items-center gap-4">
-              <span className="flex shrink-0 items-center gap-1.5 text-2xl font-medium text-gray-700">
-                {t("teamName")}
-                <InfoIcon />
-              </span>
-              <input
-                type="text"
-                value={project.teamName}
-                readOnly
-                aria-describedby="team-name-locked-reason"
-                className={`${underlineInput(false)} cursor-not-allowed text-gray-500`}
-              />
-            </label>
+        <Field label={t("name")} htmlFor="project-name">
+          <div className="relative">
+            <input
+              id="project-name"
+              type="text"
+              value={projectName}
+              onChange={(e) => applyName(e.target.value)}
+              onCompositionStart={() => {
+                isComposing.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                isComposing.current = false;
+                applyName(e.currentTarget.value);
+              }}
+              aria-invalid={errors.projectName}
+              className={`${inputClassName(errors.projectName)} pr-16`}
+            />
             <span
-              id="team-name-locked-reason"
-              role="tooltip"
-              className="pointer-events-none absolute top-full left-0 z-10 mt-1 w-max max-w-[280px] rounded-lg bg-gray-900 px-3 py-2 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 dark:bg-gray-700"
+              className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[12px] font-medium tabular-nums ${
+                projectName.length >= MAX_NAME_LENGTH
+                  ? "text-red-500"
+                  : "text-gray-400"
+              }`}
             >
-              {t("teamNameLocked")}
+              {projectName.length}/{MAX_NAME_LENGTH}
             </span>
           </div>
+          {errors.projectName && (
+            <p className="text-[12px] text-red-500">{t("nameRequired")}</p>
+          )}
+        </Field>
 
+        {/* 팀명은 이미 서류로 제출해서 팀장·팀원 모두 수정 불가 — 입력 칸이 아닌 읽기 전용 텍스트로 보여준다. */}
+        <Field label={t("teamName")}>
+          <div
+            aria-describedby="team-name-locked-reason"
+            className="flex h-12 cursor-default items-center justify-between gap-2 rounded-[12px] bg-gray-100 px-4 text-[15px] text-gray-500 select-none"
+          >
+            <span className="truncate">{project.teamName}</span>
+            <LockIcon />
+          </div>
+          <p id="team-name-locked-reason" className="text-[12px] text-gray-400">
+            {t("teamNameLocked")}
+          </p>
+        </Field>
+
+        <Field label={t("members")}>
           {isLeader ? (
             <MemberSearchInput
+              hideLabel
               grade={project.grade}
               owner={
                 me
@@ -243,74 +272,143 @@ export default function ProjectEditForm({
             />
           ) : (
             // 팀원 — 팀원 목록 수정 불가, 읽기 전용으로 표시
-            <div className="flex items-start gap-4">
-              <div className="flex h-9 shrink-0 items-center">
-                <span className="text-2xl font-medium text-gray-700">{t("members")}</span>
-              </div>
-              <div className="flex flex-1 flex-wrap items-center gap-2">
+            <>
+              <ul className="flex flex-wrap gap-1.5">
                 {project.members.map((member) => (
-                  <NameBadge
+                  <li
                     key={member.userId}
-                    id={Number(member.studentNumber)}
-                    name={member.name}
-                    isEditable={false}
-                    color={member.role === "LEADER" ? "yellow" : "gray"}
-                  />
+                    className="flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-3.5 text-[13px] font-medium text-gray-700"
+                  >
+                    <span className="text-gray-400 tabular-nums">
+                      {member.studentNumber}
+                    </span>
+                    {member.name}
+                    {member.role === "LEADER" && (
+                      <span className="text-[11px] font-bold text-yellow-700">
+                        {t("leader")}
+                      </span>
+                    )}
+                  </li>
                 ))}
-              </div>
-            </div>
+              </ul>
+              <p className="text-[12px] text-gray-400">
+                {t("membersLeaderOnly")}
+              </p>
+            </>
           )}
-        </div>
-      </section>
+        </Field>
 
-      <section className="flex flex-col gap-3">
-        <span className="text-2xl font-medium text-gray-700">
-          {t("description")}
-        </span>
-        <Textarea
-          value={description}
-          onChange={handleDescriptionChange}
-          rows={8}
-          maxLength={MAX_DESCRIPTION_LENGTH}
-          title={t("descriptionLimit")}
-          className={errors.description ? "border-red-500" : ""}
-        />
-        <div className="flex items-center justify-between">
-          {errors.description ? (
-            <span className="text-xs text-red-500">
-              {t("descriptionRequired")}
+        <Field label={t("description")} htmlFor="project-description">
+          <textarea
+            id="project-description"
+            value={description}
+            onChange={handleDescriptionChange}
+            rows={9}
+            maxLength={MAX_DESCRIPTION_LENGTH}
+            aria-invalid={errors.description}
+            className={`w-full resize-y rounded-[12px] border bg-white px-4 py-3 text-[15px] leading-[1.7] text-gray-900 outline-none transition-colors ${
+              errors.description
+                ? "border-red-500 focus:border-red-500"
+                : "border-gray-200 hover:border-gray-300 focus:border-yellow-600"
+            }`}
+          />
+          <div className="flex items-center justify-between">
+            {errors.description ? (
+              <span className="text-[12px] text-red-500">
+                {t("descriptionRequired")}
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="text-[12px] font-medium text-gray-400 tabular-nums">
+              {description.length}/{MAX_DESCRIPTION_LENGTH}
             </span>
-          ) : (
-            <span />
-          )}
-          <span className="text-xs font-medium text-gray-700">
-            {description.length}/{MAX_DESCRIPTION_LENGTH}
-          </span>
-        </div>
-      </section>
+          </div>
+        </Field>
+      </div>
 
-      <div className="flex justify-center">
-        <SubmitButton disabled={isPending || isDescPending}>
-          {t("submit")}
-        </SubmitButton>
+      {/* 미리보기 + 저장 — 넓은 화면에서는 오른쪽에 붙어 따라온다 */}
+      <aside className="hidden lg:sticky lg:top-10 lg:flex lg:flex-col lg:gap-4 lg:self-start">
+        <span className="text-[13px] font-semibold text-gray-500">
+          {t("preview")}
+        </span>
+        {/* 목록 카드와 같은 모양 — 로고 + 이름·팀명 */}
+        <div className="flex flex-col overflow-hidden rounded-[18px] border border-gray-200 bg-white">
+          <div className="aspect-square w-full overflow-hidden bg-gray-50">
+            {thumbnailUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={thumbnailUrl}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <ProjectLogo
+                src={project.logo}
+                alt=""
+                className="h-full w-full object-cover"
+                fallbackClassName="h-full w-full object-contain p-10"
+              />
+            )}
+          </div>
+          <div className="flex flex-col gap-0.5 px-4 py-3">
+            <span className="truncate text-[15px] font-bold text-gray-900">
+              {previewName}
+            </span>
+            <span className="truncate text-[12px] text-gray-500">
+              {project.teamName}
+            </span>
+          </div>
+        </div>
+        <div className="mt-2 flex flex-col gap-2">{actionButtons}</div>
+      </aside>
+
+      {/* 좁은 화면 — 저장 버튼을 화면 아래에 붙인다 */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex gap-2 border-t border-gray-200 bg-background/90 px-4 py-3 backdrop-blur lg:hidden">
+        {actionButtons}
       </div>
     </form>
   );
 }
 
-function InfoIcon() {
+interface FieldProps {
+  label: string;
+  hint?: string;
+  htmlFor?: string;
+  children: ReactNode;
+}
+
+function Field({ label, hint, htmlFor, children }: FieldProps) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <label
+          htmlFor={htmlFor}
+          className="text-[14px] font-semibold text-gray-900"
+        >
+          {label}
+        </label>
+        {hint && <span className="text-[12px] text-gray-400">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function LockIcon() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="currentColor"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="h-4 w-4 text-gray-400"
     >
-      <path
-        fillRule="evenodd"
-        d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
-        clipRule="evenodd"
-      />
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
   );
 }

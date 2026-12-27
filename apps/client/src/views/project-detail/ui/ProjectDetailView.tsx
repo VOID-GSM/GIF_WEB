@@ -5,12 +5,23 @@ import { useEffect, useRef } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { DeadlineStatusSection, FormListSection, ProjectInfo } from "@repo/ui";
+import {
+  Chevron,
+  DeadlineStatusSection,
+  FormListSection,
+  ProjectInfo,
+} from "@repo/ui";
 
 import { useAuthSession } from "@/entities/auth";
 import { useIncreaseProjectView } from "@/entities/engagement";
 import { getDeadlineSummary, useGetForms } from "@/entities/form";
-import { useGetMyProject, useGetPublicProject } from "@/entities/project";
+import {
+  useGetMyProject,
+  useGetPublicProject,
+  type ProjectMember,
+  type PublicProjectMember,
+} from "@/entities/project";
+import { canViewProfile, useUserProfileImages } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
 import { LikeButton } from "@/features/project-like";
 import { CommentIcon, EyeIcon } from "@/shared/ui/EngagementIcons";
@@ -43,6 +54,12 @@ export default function ProjectDetailView({
 
   const { data: forms } = useGetForms(projectId, { enabled: isMine });
 
+  // 팀원 프로필 사진 — 프로필 조회는 로그인 사용자만 가능하다.
+  const memberIds = (project?.members ?? []).flatMap((member) =>
+    member.userId !== undefined ? [member.userId] : [],
+  );
+  const memberImages = useUserProfileImages(memberIds, { enabled: !isGuest });
+
   // 조회수 — 프로젝트가 로드되면 projectId당 한 번만 집계 (StrictMode 이중 실행 방지)
   const { mutate: increaseView } = useIncreaseProjectView(projectId);
   const viewedProjectId = useRef<number | null>(null);
@@ -66,12 +83,18 @@ export default function ProjectDetailView({
     requireLogin(() => router.push(formPath), formPath);
   };
 
+  // 팀원 배지 클릭 — 공개 프로필로 이동. 비로그인이면 로그인 후 그 프로필로 돌아온다.
+  const goToMemberProfile = (member: ProjectMember | PublicProjectMember) => {
+    const profilePath = `/users/${member.userId}`;
+    requireLogin(() => router.push(profilePath), profilePath);
+  };
+
   // 비로그인 상태에서 팀 관리 기능을 쓰려면 로그인 후 이 페이지로 돌아온다.
   const goToSignin = () => requireLogin(() => {});
 
   if (isPending || isError || !project) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+      <div className="flex min-h-[calc(100dvh-3.5rem)] md:min-h-dvh items-center justify-center bg-background px-4">
         <p className="text-[14px] text-gray-600">
           {isError ? t("loadError") : t("loading")}
         </p>
@@ -80,104 +103,143 @@ export default function ProjectDetailView({
   }
 
   return (
-    <div className="flex min-h-dvh justify-center bg-background px-4 pb-8 pt-[67px]">
-      <div className="flex w-full min-w-0 max-w-[830px] flex-col">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] justify-center bg-background px-4 pt-2 pb-16 md:min-h-dvh md:pt-16 min-[900px]:px-10 min-[900px]:pt-10">
+      <div className="flex w-full min-w-0 max-w-[960px] flex-col">
         <button
           type="button"
           onClick={() => router.back()}
-          className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-lg font-semibold text-gray-700 transition-colors hover:text-gray-900"
+          className="-ml-2 mb-6 flex w-fit cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[14px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
         >
+          <Chevron direction="left" className="h-4 w-4" aria-hidden="true" />
           {t("back")}
         </button>
 
-        {/* 정보 영역 — 생성 페이지와 동일한 레이아웃 (로고 · 팀 정보 · 설명) */}
-        {/* AI 요약(다른 팀 프로젝트일 때만)은 로고 영역과 설명 사이에 노출 */}
         <ProjectInfo
           project={project}
+          memberImages={memberImages}
+          links={
+            // 링크 조회는 로그인이 필요하다 (외부 사용자는 조회 가능).
+            // 다른 팀은 등록된 링크가 있을 때만 노출된다.
+            !isGuest && (
+              <ProjectLinkSection projectId={projectId} editable={isMine} />
+            )
+          }
+          actions={
+            <>
+              <LikeButton
+                projectId={projectId}
+                isLiked={project.isLiked}
+                likeCount={project.likeCount}
+              />
+              {isMine && (
+                <button
+                  type="button"
+                  onClick={goToEdit}
+                  className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 text-[13px] font-semibold text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-100"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z" />
+                  </svg>
+                  {t("edit")}
+                </button>
+              )}
+            </>
+          }
+          meta={
+            // 참여 지표 — 조회수 · 댓글 수 (좋아요는 오른쪽 버튼)
+            <div className="flex items-center gap-3 tabular-nums">
+              <span
+                className="flex items-center gap-1.5"
+                aria-label={t("views")}
+              >
+                <EyeIcon className="h-4 w-4" />
+                {project.viewCount.toLocaleString()}
+              </span>
+              <span
+                className="flex items-center gap-1.5"
+                aria-label={t("comments")}
+              >
+                <CommentIcon className="h-4 w-4" />
+                {project.commentCount.toLocaleString()}
+              </span>
+            </div>
+          }
+          onMemberClick={goToMemberProfile}
+          isMemberClickable={(member) => canViewProfile(member.accountType)}
           summary={
-            // AI 요약은 교내 사용자 전용 API — 다른 팀 프로젝트일 때만 노출
-            canManageTeam && !isMine ? (
+            // AI 요약 — 비로그인·외부 사용자도 조회 가능 (GIF_SERVER#416). 내 팀 프로젝트에는 생략
+            !isMine ? (
               <AiSummarySection projectId={projectId} />
             ) : undefined
           }
-        />
-
-        {/* 링크 — 설명 바로 아래에 작은 칩으로. 다른 팀은 등록된 링크가 있을 때만 노출 */}
-        <div className="mt-4 empty:mt-0">
-          {/* 링크 조회는 로그인이 필요하다 (외부 사용자는 조회 가능) */}
-          {!isGuest && (
-            <ProjectLinkSection projectId={projectId} editable={isMine} />
-          )}
-        </div>
-
-        {/* 참여 지표 — 조회수 · 좋아요 · 댓글 수 */}
-        <div className="mt-6 flex items-center gap-4 text-sm text-gray-600">
-          <span className="flex items-center gap-1.5" aria-label={t("views")}>
-            <EyeIcon className="h-4 w-4" />
-            {project.viewCount.toLocaleString()}
-          </span>
-          <LikeButton
-            projectId={projectId}
-            isLiked={project.isLiked}
-            likeCount={project.likeCount}
-          />
-          <span className="flex items-center gap-1.5" aria-label={t("comments")}>
-            <CommentIcon className="h-4 w-4" />
-            {project.commentCount.toLocaleString()}
-          </span>
-        </div>
-
-        {/* 마감현황 · 양식 목록 (좌) / 일정 캘린더 (우) — 내 팀일 때만 */}
-        {/* 프로젝트 설명 ↔ 마감현황 간격 56px */}
-        {isMine && (
-          <div className="mt-14 flex flex-col gap-8 sm:flex-row sm:items-stretch sm:gap-8 lg:gap-12">
-            {/* 좌측: 일정(우측) 높이에 맞춰 늘어나고, 양식 목록이 남는 공간을 채우며 스크롤 */}
-            <div className="flex flex-1 flex-col gap-8 sm:min-h-0">
-              <DeadlineStatusSection
-                summary={getDeadlineSummary(forms ?? [])}
-              />
-              <FormListSection
-                forms={forms ?? []}
-                onFormClick={goToForm}
-              />
+          tabs={[
+            // 마감현황 · 양식 목록 (좌) / 일정 캘린더 (우) — 내 팀일 때만
+            ...(isMine
+              ? [
+                  {
+                    id: "manage",
+                    label: t("tabManage"),
+                    content: (
+                      <div className="flex flex-col gap-8 xl:flex-row xl:items-stretch xl:gap-8">
+                        {/* 좌측: 일정(우측) 높이에 맞춰 늘어나고, 양식 목록이 남는 공간을 채우며 스크롤 */}
+                        <div className="flex min-w-0 flex-1 flex-col gap-8 xl:min-h-0">
+                          <DeadlineStatusSection
+                            summary={getDeadlineSummary(forms ?? [])}
+                          />
+                          <FormListSection
+                            forms={forms ?? []}
+                            onFormClick={goToForm}
+                          />
+                        </div>
+                        <ScheduleSection
+                          projectId={projectId}
+                          forms={forms ?? []}
+                        />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
+            // 댓글 — 누구나 조회, 로그인 사용자만 작성
+            {
+              id: "comments",
+              label: (
+                <>
+                  {t("tabComments")}
+                  <span className="text-gray-400 tabular-nums">
+                    {project.commentCount.toLocaleString()}
+                  </span>
+                </>
+              ),
+              content: <ProjectCommentSection projectId={projectId} />,
+            },
+          ]}
+        >
+          {/* 비로그인 — 우리 팀 프로젝트라면 로그인 후 관리할 수 있도록 안내 */}
+          {isGuest && (
+            <div className="flex flex-col gap-3 rounded-[16px] border border-gray-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] leading-relaxed text-gray-500">
+                {t("signinHint")}
+              </p>
+              <button
+                type="button"
+                onClick={goToSignin}
+                className="h-9 shrink-0 cursor-pointer rounded-full bg-yellow-600 px-5 text-[13px] font-bold text-gray-900 transition-opacity hover:opacity-90"
+              >
+                {t("signin")}
+              </button>
             </div>
-            <ScheduleSection projectId={projectId} forms={forms ?? []} />
-          </div>
-        )}
-
-        {/* 수정하기 — 하단 중앙. 일정 ↔ 수정하기 간격 60px */}
-        {isMine && (
-          <div className="mt-[60px] flex justify-center">
-            <button
-              type="button"
-              onClick={goToEdit}
-              className="rounded-full bg-yellow-600 px-10 py-2.5 text-sm font-semibold text-gray-900 transition-opacity hover:opacity-90"
-            >
-              {t("edit")}
-            </button>
-          </div>
-        )}
-
-        {/* 댓글 — 누구나 조회, 로그인 사용자만 작성 */}
-        <div className="mt-[60px]">
-          <ProjectCommentSection projectId={projectId} />
-        </div>
-
-        {/* 비로그인 — 우리 팀 프로젝트라면 로그인 후 관리할 수 있도록 안내 */}
-        {isGuest && (
-          <div className="mt-[60px] flex flex-col items-center gap-3 text-center">
-            <p className="text-sm text-gray-500">
-              {t("signinHint")}
-            </p>
-            <button
-              type="button"
-              onClick={goToSignin}
-              className="cursor-pointer rounded-full border border-yellow-600 bg-yellow-50 px-8 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-yellow-100"
-            >
-              {t("signin")}
-            </button>
-          </div>
-        )}
+          )}
+        </ProjectInfo>
       </div>
     </div>
   );

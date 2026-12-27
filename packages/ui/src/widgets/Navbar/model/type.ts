@@ -1,7 +1,12 @@
+// 사이드바 섹션 — "nav.sections" 번역 키와 같다.
+// section 이 없는 항목은 맨 위(제목 없음)에, "account" 는 하단 계정 영역에 놓인다.
+export type NavSection = "activity" | "evaluation" | "manage" | "experience" | "account";
+
 export interface NavItem {
-  // "nav" 네임스페이스의 번역 키
+  // "nav" 네임스페이스의 번역 키 (아이콘도 이 키로 고른다)
   labelKey: string;
   path: string;
+  section?: NavSection;
 }
 
 export interface NavbarProps {

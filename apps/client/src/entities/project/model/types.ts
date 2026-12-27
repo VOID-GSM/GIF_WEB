@@ -1,3 +1,4 @@
+import type { AccountType } from "@/entities/auth";
 import type { EngagementFields, RawEngagement } from "./engagement";
 
 export interface CreateProjectRequest {
@@ -52,6 +53,8 @@ export interface FilteredProject
   teamName: string;
   logo: string;
   grade: Grade;
+  // 조회수 — 서버가 빠뜨릴 수 있어 선택값으로 둔다 (조회순 정렬에만 쓴다)
+  viewCount?: number;
 }
 
 // GET /api/project/filter?grade= — 학년별 프로젝트 목록 (참여 지표 누락 가능)
@@ -62,12 +65,17 @@ export interface ProjectMember {
   name: string;
   studentNumber: string;
   role: string;
+  /** TEACHER 는 프로필 조회가 404 라 링크를 비활성화한다. 사용자를 찾을 수 없으면 null */
+  accountType: AccountType | null;
 }
 
-// 비로그인·외부 사용자용 공개 응답의 팀원 — userId·학번이 빠진다.
+// 비로그인·외부 사용자용 공개 응답의 팀원 — 학번이 빠진다.
 export interface PublicProjectMember {
+  /** 프로필 조회용 */
+  userId: number;
   name: string | null;
   role: string;
+  accountType: AccountType | null;
 }
 
 interface ProjectDetailBase extends EngagementFields {

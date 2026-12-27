@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useDismissedNotice } from "@repo/lib";
 
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useVisibleNotices } from "@/entities/notice";
@@ -35,12 +36,14 @@ export default function NoticeBanner() {
     (a, b) => toTime(b.createdAt) - toTime(a.createdAt),
   )[0];
 
-  // 로딩·에러·공지 없음 상태에서는 배너를 아예 띄우지 않는다 (빈 배너가 상단을 차지하지 않도록).
-  if (!latestNotice) return null;
+  const { isDismissed, dismiss } = useDismissedNotice();
+
+  // 로딩·에러·공지 없음·닫은 공지일 때는 배너를 아예 띄우지 않는다 (빈 배너가 상단을 차지하지 않도록).
+  if (!latestNotice || isDismissed(latestNotice.id)) return null;
 
   return (
-    // 아래쪽 음수 마진으로 부모의 flex gap(모바일 32px / 데스크톱 48px)을 24px로 맞춘다.
-    <section className="-mb-2 flex w-full gap-3 min-[900px]:-mb-6">
+    // 아래쪽 음수 마진으로 부모의 flex gap(모바일 32px / 데스크톱 40px)을 24px로 맞춘다.
+    <section className="-mb-2 flex w-full gap-3 min-[900px]:-mb-4">
       <span aria-hidden className="w-[3px] shrink-0 rounded-full bg-yellow-600" />
 
       <Link
@@ -61,6 +64,25 @@ export default function NoticeBanner() {
       >
         {t("showAll")}
       </Link>
+      <button
+        type="button"
+        onClick={() => dismiss(latestNotice.id)}
+        aria-label={t("dismiss")}
+        title={t("dismiss")}
+        className="-mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center self-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          aria-hidden="true"
+          className="h-3.5 w-3.5"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
     </section>
   );
 }

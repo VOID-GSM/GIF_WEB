@@ -5,7 +5,6 @@ import { Sidebar } from "@repo/ui";
 import { NavbarProps } from "@repo/ui";
 import { Menu } from "@repo/ui";
 import NotificationBell from "../../Notification/ui/NotificationBell";
-import LanguageToggle from "../../Language/ui/LanguageToggle";
 import {
   useGetScoreNotice,
   releasePushSubscription,
@@ -57,8 +56,8 @@ export default function Navbar({
           <Menu className="h-6 w-6 text-gray-600" />
         </button>
 
+        {/* 언어 전환은 메뉴(사이드바) 아래쪽에 있어 상단바에는 두지 않는다 — 모바일 상단을 가볍게 */}
         <div className="ml-auto flex items-center gap-3">
-          {showLanguageToggle && <LanguageToggle />}
           {isNotificationEnabled && <NotificationBell align="right" />}
         </div>
       </div>

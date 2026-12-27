@@ -11,11 +11,11 @@ import {
   type Locale,
 } from "@repo/i18n";
 
-// 버튼에는 "전환될 언어"를 보여준다. (한국어 화면 → JP, 일본어 화면 → KR)
-const NEXT_LOCALE: Record<Locale, { locale: Locale; label: string }> = {
-  ko: { locale: "ja", label: "JP" },
-  ja: { locale: "ko", label: "KR" },
-};
+// 지금 언어를 바로 알 수 있도록 두 언어를 나란히 두고 현재 언어를 채워서 보여준다.
+const OPTIONS: { locale: Locale; label: string }[] = [
+  { locale: "ko", label: "KO" },
+  { locale: "ja", label: "JA" },
+];
 
 interface LanguageToggleProps {
   className?: string;
@@ -24,13 +24,15 @@ interface LanguageToggleProps {
 export default function LanguageToggle({ className = "" }: LanguageToggleProps) {
   const t = useTranslations("language");
   const router = useRouter();
-  const locale = useLocale();
+  const rawLocale = useLocale();
+  const locale: Locale = OPTIONS.some((option) => option.locale === rawLocale)
+    ? (rawLocale as Locale)
+    : DEFAULT_LOCALE;
   const [isPending, startTransition] = useTransition();
-  const next =
-    NEXT_LOCALE[(locale in NEXT_LOCALE ? locale : DEFAULT_LOCALE) as Locale];
 
-  const handleClick = () => {
-    setCookieValue(LOCALE_COOKIE, next.locale, {
+  const changeLocale = (next: Locale) => {
+    if (next === locale) return;
+    setCookieValue(LOCALE_COOKIE, next, {
       path: "/",
       maxAge: LOCALE_COOKIE_MAX_AGE,
       sameSite: "Lax",
@@ -40,15 +42,36 @@ export default function LanguageToggle({ className = "" }: LanguageToggleProps) 
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={isPending}
-      aria-label={t("switchTo", { locale: next.locale })}
-      title={t("switchTo", { locale: next.locale })}
-      className={`flex h-8 min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] font-bold tracking-wide text-[var(--color-text-secondary)] outline-none transition-colors hover:text-[var(--color-text-primary)] focus-visible:text-[var(--color-text-primary)] disabled:cursor-wait disabled:opacity-60 ${className}`}
+    <div
+      role="radiogroup"
+      aria-label={t("select")}
+      aria-busy={isPending}
+      className={`grid h-8 grid-cols-2 gap-0.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] p-0.5 ${
+        isPending ? "opacity-60" : ""
+      } ${className}`}
     >
-      {next.label}
-    </button>
+      {OPTIONS.map((option) => {
+        const isActive = option.locale === locale;
+        return (
+          <button
+            key={option.locale}
+            type="button"
+            role="radio"
+            aria-checked={isActive}
+            aria-label={t("switchTo", { locale: option.locale })}
+            title={t("switchTo", { locale: option.locale })}
+            disabled={isPending}
+            onClick={() => changeLocale(option.locale)}
+            className={`flex min-w-[34px] cursor-pointer items-center justify-center rounded-full px-2 text-[12px] font-bold tracking-wide transition-colors disabled:cursor-wait ${
+              isActive
+                ? "bg-[var(--color-gray-900)] text-[var(--color-white)] dark:bg-[var(--color-white)] dark:text-[var(--color-gray-900)]"
+                : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
