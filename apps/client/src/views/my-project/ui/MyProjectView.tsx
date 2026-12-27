@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { useGetMyProject } from "@/entities/project";
-import type { ClientRole } from "@/entities/signup";
+import type { ClientRole } from "@/entities/user";
 import { COOKIE_KEYS } from "@/shared/constants";
 import { getCookie } from "@/shared/utils";
 import ProjectDetailView from "@/views/project-detail/ui/ProjectDetailView";

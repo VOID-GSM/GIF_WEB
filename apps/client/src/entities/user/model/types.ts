@@ -1,5 +1,8 @@
 import type { AccountType } from "@/entities/auth";
 
+// 학생의 팀 내 역할 — 팀에 속하지 않았으면 서버가 null 을 준다.
+export type ClientRole = "LEADER" | "MEMBER";
+
 // GET /api/users/me 응답. 코인 잔액과 GitHub 연동 정보를 함께 내려준다.
 export interface CurrentUserResponse {
   id: number;

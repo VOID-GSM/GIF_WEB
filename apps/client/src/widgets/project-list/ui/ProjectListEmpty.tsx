@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ClientRole } from "@/entities/signup";
+import type { ClientRole } from "@/entities/user";
 
 interface ProjectListEmptyProps {
   role: ClientRole;

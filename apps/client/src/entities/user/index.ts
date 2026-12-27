@@ -15,6 +15,7 @@ export {
 export { canViewProfile } from "./model/types";
 export { default as StudentCouncilBadge } from "./ui/StudentCouncilBadge";
 export type {
+  ClientRole,
   CurrentUserResponse,
   GithubConnectRequest,
   GithubSyncResponse,
