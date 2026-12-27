@@ -968,11 +968,14 @@
       "deadlineAt": "{date} 마감",
       "title": "제출 마감까지",
       "loading": "불러오는 중...",
-      "empty": "예정된 마감 양식이 없습니다."
+      "empty": "예정된 마감 양식이 없습니다.",
+      "upcoming": "이후 마감",
+      "showAll": "전체 보기 ›"
     },
     "notice": {
       "label": "공지 · {date}",
-      "showAll": "전체 보기 ›"
+      "showAll": "전체 보기 ›",
+      "dismiss": "공지 닫기"
     },
     "profile": {
       "role": {
@@ -985,7 +988,11 @@
       "loading": "불러오는 중...",
       "loadError": "프로필 정보를 불러오지 못했습니다.",
       "team": "소속 팀",
-      "logout": "로그아웃"
+      "logout": "로그아웃",
+      "noTeam": "소속 팀 없음"
+    },
+    "schedule": {
+      "now": "진행 중"
     }
   },
   "mypage": {

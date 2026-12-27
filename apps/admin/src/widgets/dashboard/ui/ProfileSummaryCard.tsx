@@ -17,14 +17,13 @@ export default function ProfileSummaryCard() {
   const { data, isLoading, isError } = useGetMyInfo();
   const isPrivilegedAdmin = data?.email === PRIVILEGED_ADMIN_EMAIL;
 
-  // 교과 역할과 학년부 부장 여부를 함께 표시한다. (예: "전공 교과 · 학년부 부장")
-  const roleParts = [
+  // 교과 역할과 학년부 부장 여부를 칩으로 함께 표시한다. (예: [전공 교과] [학년부 부장])
+  const roles = [
     data?.adminRole
       ? (ADMIN_ROLE_LABEL[data.adminRole] ?? data.adminRole)
       : null,
     data?.gradeHead ? "학년부 부장" : null,
-  ].filter(Boolean);
-  const role = roleParts.length > 0 ? roleParts.join(" · ") : "-";
+  ].filter((role): role is string => Boolean(role));
 
   const handleLogout = async () => {
     // 푸시 구독을 해제한 뒤 client 와 공유하는 인증 쿠키(역할 포함)를 모두 지운다.
@@ -33,43 +32,52 @@ export default function ProfileSummaryCard() {
     router.refresh();
   };
 
-  return (
-    <section className="w-full rounded-xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
-      <span className="text-[13px] font-medium text-gray-400">내 프로필</span>
+  const name = data?.name ?? "";
 
+  return (
+    <section className="flex w-full items-center gap-3 rounded-[16px] border border-gray-200 bg-white p-4">
       {isLoading ? (
-        <p className="mt-4 text-[14px] text-gray-500">불러오는 중...</p>
+        <div className="flex flex-1 items-center gap-3" aria-busy="true">
+          <div className="h-11 w-11 animate-pulse rounded-full bg-gray-100" />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="h-4 w-1/3 animate-pulse rounded bg-gray-100" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+          </div>
+        </div>
       ) : isError ? (
-        <p className="mt-4 text-[14px] text-red-500">
+        <p className="flex-1 text-[14px] text-red-500">
           프로필 정보를 불러오지 못했습니다.
         </p>
       ) : (
         <>
-          <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.5px] text-gray-900">
-            {data?.name ?? "-"}
-            <span className="ml-1 text-[14px] font-medium text-gray-400">
-              {isPrivilegedAdmin ? "관리자" : "선생님"}
-            </span>
-          </h2>
-
-          <dl className="mt-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <dt className="text-[14px] text-gray-400">역할</dt>
-              <dd className="text-[14px] font-medium text-gray-700">
-                {role}
-              </dd>
-            </div>
-          </dl>
+          <div
+            aria-hidden
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[16px] font-semibold text-gray-700"
+          >
+            {name.charAt(0) || "?"}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <h2 className="truncate text-[16px] font-semibold tracking-[-0.4px] text-gray-900">
+              {name || "-"}
+              <span className="ml-1 text-[13px] font-medium text-gray-400">
+                {isPrivilegedAdmin ? "관리자" : "선생님"}
+              </span>
+            </h2>
+            <p className="truncate text-[13px] text-gray-500">
+              {roles.length > 0 ? roles.join(" · ") : "역할 미배정"}
+            </p>
+          </div>
         </>
       )}
 
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-5 flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-gray-100 text-[13px] font-medium text-gray-600 transition-colors hover:bg-gray-200 hover:text-gray-700"
+        aria-label="로그아웃"
+        title="로그아웃"
+        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
       >
-        <Logout className="h-[13px] w-[16px]" aria-hidden="true" />
-        로그아웃
+        <Logout className="h-[14px] w-[16px]" aria-hidden="true" />
       </button>
     </section>
   );

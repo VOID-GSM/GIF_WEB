@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -9,6 +10,8 @@ import { useGetMyProject } from "@/entities/project";
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+// 다음 마감 아래에 함께 보여줄 이후 마감 수
+const UPCOMING_COUNT = 2;
 
 // deadline은 시간 포함(YYYY-MM-DDTHH:mm:ss) 또는 날짜만(YYYY-MM-DD)의 KST 문자열이다.
 // 타임존이 없으면 KST(+09:00)로 간주해 파싱한다 (isDeadlinePassed와 동일한 규칙).
@@ -56,15 +59,20 @@ export default function DeadlineCountdownCard() {
 
   const todayStr = new Date(now).toLocaleDateString("sv-SE");
   // deadline이 문자열이 아닌 값(null 등)으로 오면 문자열 비교·localeCompare가 깨지므로 제외한다.
-  const nextForm = (forms ?? [])
+  const [nextForm, ...laterForms] = (forms ?? [])
     .filter(
       (form) => typeof form.deadline === "string" && form.deadline >= todayStr,
     )
-    .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const upcomingForms = laterForms.slice(0, UPCOMING_COUNT);
 
   const hasActiveCountdown = nextForm
     ? parseDeadline(nextForm.deadline).getTime() > now
     : false;
+  // 하루 안으로 남으면 강조색을 주황으로 바꿔 급하다는 걸 알린다.
+  const isUrgent =
+    hasActiveCountdown &&
+    parseDeadline(nextForm.deadline).getTime() - now < DAY_MS;
 
   useEffect(() => {
     // 카운트다운 중엔 1초마다, 아니면 날짜 변경(자정 롤오버) 감지용으로 1분마다만 갱신한다.
@@ -74,25 +82,62 @@ export default function DeadlineCountdownCard() {
   }, [hasActiveCountdown]);
 
   return (
-    <section className="w-full rounded-xl bg-yellow-100 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
-      <span className="text-[13px] font-medium text-gray-500">
-        {t("title")}
-      </span>
+    <section className="w-full rounded-[16px] border border-yellow-300 bg-yellow-50 p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-medium text-gray-500">{t("title")}</p>
+        <Link
+          href="/form"
+          className="text-[12px] font-medium text-gray-500 transition-colors hover:text-gray-800"
+        >
+          {t("showAll")}
+        </Link>
+      </div>
 
       {loading ? (
-        <p className="mt-4 text-[14px] text-gray-500">{t("loading")}</p>
+        <div className="mt-3 flex flex-col gap-2" aria-busy="true">
+          <div className="h-9 w-24 animate-pulse rounded bg-yellow-100" />
+          <div className="h-3 w-2/3 animate-pulse rounded bg-yellow-100" />
+        </div>
       ) : !nextForm ? (
-        <p className="mt-4 text-[14px] text-gray-500">
-          {t("empty")}
-        </p>
+        <p className="mt-3 text-[14px] text-gray-500">{t("empty")}</p>
       ) : (
         <>
-          <p className="mt-2 text-[36px] font-bold tracking-[-0.5px] text-yellow-600 dark:text-yellow-400">
+          <p
+            className={`mt-1 text-[34px] font-bold tracking-[-0.5px] tabular-nums ${
+              isUrgent
+                ? "text-orange-500"
+                : "text-yellow-800 dark:text-yellow-400"
+            }`}
+          >
             {getDDayLabel(nextForm.deadline, now, t)}
           </p>
-          <p className="mt-1 text-[13px] text-gray-500">
-            {nextForm.title} · {t("deadlineAt", { date: formatDeadline(nextForm.deadline) })}
+          <p className="truncate text-[15px] font-semibold text-gray-900">
+            {nextForm.title}
           </p>
+          <p className="mt-0.5 text-[12px] text-gray-500">
+            {t("deadlineAt", { date: formatDeadline(nextForm.deadline) })}
+          </p>
+
+          {upcomingForms.length > 0 && (
+            <div className="mt-4 border-t border-yellow-300 pt-3">
+              <p className="text-[12px] font-medium text-gray-400">
+                {t("upcoming")}
+              </p>
+              <ul className="mt-1.5 flex flex-col gap-1.5">
+                {upcomingForms.map((form) => (
+                  <li
+                    key={form.id}
+                    className="flex items-center justify-between gap-3 text-[13px]"
+                  >
+                    <span className="truncate text-gray-700">{form.title}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-gray-500">
+                      {getDDayLabel(form.deadline, now, t)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       )}
     </section>
