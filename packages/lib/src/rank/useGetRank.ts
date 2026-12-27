@@ -30,6 +30,7 @@ export function useGetRank({ grade }: GetRankParams) {
             (item.projectId ? projectById.get(item.projectId) : null) ??
             projectByTeamName.get(item.teamName);
           return {
+            projectId: item.projectId ?? project?.id,
             rank: item.rank,
             name: item.name ?? project?.name ?? item.teamName,
             teamName: item.teamName,
