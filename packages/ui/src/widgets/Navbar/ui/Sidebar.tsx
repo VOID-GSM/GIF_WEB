@@ -159,7 +159,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={handleLogout}
-            className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-gray-100 text-[13px] font-medium text-gray-600 outline-none transition-colors hover:bg-gray-200 hover:text-gray-700 focus-visible:bg-gray-200 dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800 md:hidden"
+            className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-gray-100 text-[13px] font-medium text-gray-600 outline-none transition-colors hover:bg-gray-200 hover:text-gray-700 focus-visible:bg-gray-200 dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800"
           >
             <Logout className="h-[13px] w-[16px]" aria-hidden="true" />
             {t("logout")}
