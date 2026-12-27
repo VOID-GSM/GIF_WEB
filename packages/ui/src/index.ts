@@ -133,3 +133,23 @@ export { default as AboutView } from "./views/AboutView";
 export { default as WinnersView } from "./views/WinnersView";
 export { default as VoidView } from "./views/VoidView";
 export { default as IntroLayout } from "./landing/IntroLayout";
+
+// 프로젝트 목록 (검색 · 보기 전환 · 툴바)
+export { default as ProjectSearchInput } from "./components/ProjectList/ProjectSearchInput";
+export { default as ViewModeToggle } from "./components/ProjectList/ViewModeToggle";
+export { default as ProjectListToolbar } from "./components/ProjectList/ProjectListToolbar";
+export { default as ProjectListHeader } from "./components/ProjectList/ProjectListHeader";
+export {
+  default as ProjectListSkeleton,
+  PROJECT_GRID_CLASS,
+  PROJECT_LIST_CLASS,
+} from "./components/ProjectList/ProjectListSkeleton";
+export { useStoredViewMode } from "./components/ProjectList/useStoredViewMode";
+export type { ProjectViewMode } from "./components/ProjectList/useStoredViewMode";
+export { default as ProjectSortSelect } from "./components/ProjectList/ProjectSortSelect";
+export {
+  PROJECT_SORT_OPTIONS,
+  compareProjectName,
+  sortProjects,
+} from "./components/ProjectList/sortProjects";
+export type { ProjectSort } from "./components/ProjectList/sortProjects";

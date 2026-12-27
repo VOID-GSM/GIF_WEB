@@ -413,5 +413,19 @@
         "default": "투표에 실패했어요. 잠시 후 다시 시도해 주세요."
       }
     }
+  },
+  "projectList": {
+    "searchPlaceholder": "프로젝트명·팀명 검색",
+    "clearSearch": "검색어 지우기",
+    "viewMode": "보기 방식",
+    "viewGrid": "그리드로 보기",
+    "viewList": "리스트로 보기",
+    "sort": {
+      "label": "정렬",
+      "name": "이름순",
+      "likes": "좋아요순",
+      "comments": "댓글순",
+      "views": "조회순"
+    }
   }
 }

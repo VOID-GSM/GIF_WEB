@@ -413,5 +413,19 @@
         "default": "投票に失敗しました。しばらくしてからもう一度お試しください。"
       }
     }
+  },
+  "projectList": {
+    "searchPlaceholder": "プロジェクト名・チーム名で検索",
+    "clearSearch": "検索語をクリア",
+    "viewMode": "表示方法",
+    "viewGrid": "グリッド表示",
+    "viewList": "リスト表示",
+    "sort": {
+      "label": "並び替え",
+      "name": "名前順",
+      "likes": "いいね順",
+      "comments": "コメント順",
+      "views": "閲覧数順"
+    }
   }
 }
