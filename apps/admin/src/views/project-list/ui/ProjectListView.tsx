@@ -16,8 +16,8 @@ import {
   useSearchProjectIds,
   useStoredGrade,
 } from "@/entities/project";
+import FilterDropdown from "@/features/project-filter/ui/FilterDropdown";
 import GradeFilter from "@/features/project-filter/ui/GradeFilter";
-import StatusFilter from "@/features/project-filter/ui/StatusFilter";
 import { useGetMyInfo } from "@/entities/mypage";
 import { getForms } from "@/entities/form";
 import { useGetAllProjectFieldAverages } from "@/entities/score";
@@ -29,10 +29,15 @@ import ProjectCollection from "@/widgets/project-list/ui/ProjectCollection";
 import MyAssignmentNotice from "@/widgets/teacher-assign/ui/MyAssignmentNotice";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 
-const SUBMISSION_OPTIONS = ["전체", "제출", "미제출"] as const;
-const SCORE_OPTIONS = ["전체", "채점", "미채점"] as const;
-type SubmissionStatus = (typeof SUBMISSION_OPTIONS)[number];
-type ScoreStatus = (typeof SCORE_OPTIONS)[number];
+// 제출·채점 상태를 필터 하나로 고른다
+const STATUS_OPTIONS = [
+  { value: "all", label: "상태 전체" },
+  { value: "submitted", label: "제출" },
+  { value: "unsubmitted", label: "미제출" },
+  { value: "scored", label: "채점" },
+  { value: "unscored", label: "미채점" },
+] as const;
+type ProjectStatus = (typeof STATUS_OPTIONS)[number]["value"];
 
 export default function ProjectListView() {
   // 마지막으로 선택한 학년을 복원한다 (확정 전엔 null → 초기 학년 깜빡임 방지)
@@ -44,8 +49,7 @@ export default function ProjectListView() {
   const searchKeyword = useDebounce(keyword.trim());
   const searchIds = useSearchProjectIds(searchKeyword);
   const { data: myInfo } = useGetMyInfo();
-  const [submissionStatus, setSubmissionStatus] = useState<SubmissionStatus>("전체");
-  const [scoreStatus, setScoreStatus] = useState<ScoreStatus>("전체");
+  const [status, setStatus] = useState<ProjectStatus>("all");
 
   const {
     data: projects,
@@ -89,14 +93,14 @@ export default function ProjectListView() {
   const matchesStatus = (projectId: number) => {
     const submitted = submittedById.get(projectId) === true;
     const scored = scoredProjectIds?.has(projectId) === true;
-    if (submissionStatus === "제출" && !submitted) return false;
-    if (submissionStatus === "미제출" && submitted) return false;
-    if (scoreStatus === "채점" && !scored) return false;
-    if (scoreStatus === "미채점" && scored) return false;
+    if (status === "submitted") return submitted;
+    if (status === "unsubmitted") return !submitted;
+    if (status === "scored") return scored;
+    if (status === "unscored") return !scored;
     return true;
   };
 
-  // 전체 목록을 받아 선택 학년·검색어·제출·채점 필터로 거른 뒤 정렬한다
+  // 전체 목록을 받아 선택 학년·검색어·상태 필터로 거른 뒤 정렬한다
   const visibleProjects =
     projects &&
     sortProjects(
@@ -108,12 +112,6 @@ export default function ProjectListView() {
       ),
       sort,
     );
-
-  const isFiltered = submissionStatus !== "전체" || scoreStatus !== "전체";
-  const resetFilters = () => {
-    setSubmissionStatus("전체");
-    setScoreStatus("전체");
-  };
 
   return (
     <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 pt-16 pb-6 min-[900px]:gap-10 min-[900px]:py-10">
@@ -131,25 +129,12 @@ export default function ProjectListView() {
         >
           {grade !== null && <GradeFilter value={grade} onChange={setGrade} />}
           <ProjectSortSelect value={sort} onChange={setSort} />
-          <StatusFilter
-            value={submissionStatus}
-            options={SUBMISSION_OPTIONS}
-            onChange={setSubmissionStatus}
+          <FilterDropdown
+            label="제출·채점 상태"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={setStatus}
           />
-          <StatusFilter
-            value={scoreStatus}
-            options={SCORE_OPTIONS}
-            onChange={setScoreStatus}
-          />
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="h-[40px] cursor-pointer rounded-[32px] px-3 text-[14px] font-medium text-gray-500 transition-colors hover:text-gray-800"
-            >
-              초기화
-            </button>
-          )}
         </ProjectListToolbar>
         <ProjectCollection
           projects={visibleProjects}
