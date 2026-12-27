@@ -1,3 +1,4 @@
+import type { AccountType } from "@/entities/auth";
 import type { EngagementFields, RawEngagement } from "./engagement";
 
 export interface CreateProjectRequest {
@@ -64,13 +65,17 @@ export interface ProjectMember {
   name: string;
   studentNumber: string;
   role: string;
+  /** TEACHER 는 프로필 조회가 404 라 링크를 비활성화한다. 사용자를 찾을 수 없으면 null */
+  accountType: AccountType | null;
 }
 
-// 비로그인·외부 사용자용 공개 응답의 팀원 — 학번이 빠진다. (userId 는 서버 버전에 따라 올 수 있다)
+// 비로그인·외부 사용자용 공개 응답의 팀원 — 학번이 빠진다.
 export interface PublicProjectMember {
-  userId?: number;
+  /** 프로필 조회용 */
+  userId: number;
   name: string | null;
   role: string;
+  accountType: AccountType | null;
 }
 
 interface ProjectDetailBase extends EngagementFields {
