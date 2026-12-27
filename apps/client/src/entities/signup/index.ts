@@ -1,5 +1,10 @@
 export { usePostExternalProfile } from "./hooks/usePostExternalProfile";
-export { EXTERNAL_TERMS, type TermsSection } from "./model/terms";
+export { usePostTermsAgreement } from "./hooks/usePostTermsAgreement";
+export {
+  EXTERNAL_TERMS,
+  STUDENT_TERMS,
+  type TermsSection,
+} from "./model/terms";
 export {
   formatPhoneNumber,
   isValidPhoneNumber,

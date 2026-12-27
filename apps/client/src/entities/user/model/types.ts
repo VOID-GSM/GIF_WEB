@@ -15,6 +15,8 @@ export interface CurrentUserResponse {
   githubUsername: string | null;
   githubAvatarUrl: string | null;
   coinBalance: number;
+  /** 재학생 약관 동의 여부 (선생님·외부 사용자는 항상 true). 서버 배포 전 응답에는 없을 수 있다 */
+  termsAgreed?: boolean;
   /** 학생회 여부 (학생이 아니면 항상 false). 서버 배포 전 응답에는 없을 수 있다 */
   studentCouncil?: boolean;
 }
