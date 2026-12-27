@@ -214,7 +214,7 @@ function VoteBody({
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <GradeSelector grade={grade} onGradeChange={onGradeChange} />
+        <GradeSelector grade={grade} onGradeChange={onGradeChange} size="sm" />
         <VoteProgress status={status} type={type} />
       </div>
 

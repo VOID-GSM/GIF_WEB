@@ -57,7 +57,7 @@ export default function VoteResultView() {
                 </button>
               ))}
             </div>
-            <GradeSelector grade={grade} onGradeChange={setGrade} />
+            <GradeSelector grade={grade} onGradeChange={setGrade} size="sm" />
           </div>
 
           <ResultBoard type={type} grade={grade} />
