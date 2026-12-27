@@ -67,3 +67,16 @@ export const getVotedProjectId = (
   type: AwardType,
   grade: AwardGrade,
 ): number | undefined => votes?.[type]?.[String(grade)] ?? undefined;
+
+// 한 팀에 인기상·워스트상을 함께 투표할 수 없다. 이 팀을 이미 고른 다른 상을 찾는다.
+// 꺼진 상의 표는 바꿀 수 없으므로 막는 기준에서 뺀다.
+export const getOtherVotedType = (
+  { votes, enabledTypes }: Pick<AwardVoteStatus, "votes" | "enabledTypes">,
+  type: AwardType,
+  grade: AwardGrade,
+  projectId: number,
+): AwardType | undefined =>
+  enabledTypes.find(
+    (other) =>
+      other !== type && getVotedProjectId(votes, other, grade) === projectId,
+  );

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { getApiErrorCode, getAwardVoteErrorCode } from "./errors";
 import { trimSummaryPrefix } from "./summary";
-import { getVotedProjectId, type AwardVoteSelections } from "./types";
+import {
+  getOtherVotedType,
+  getVotedProjectId,
+  type AwardVoteSelections,
+} from "./types";
 
 const axiosError = (data: unknown) => ({ response: { status: 400, data } });
 
@@ -51,6 +55,32 @@ describe("getVotedProjectId", () => {
   it("안 고른 상·학년이나 현황이 없으면 undefined", () => {
     expect(getVotedProjectId(votes, "WORST", 1)).toBeUndefined();
     expect(getVotedProjectId(undefined, "POPULAR", 1)).toBeUndefined();
+  });
+});
+
+describe("getOtherVotedType", () => {
+  const votes: AwardVoteSelections = {
+    POPULAR: { "1": 12 },
+    WORST: { "1": 34 },
+  };
+  const status = { votes, enabledTypes: ["POPULAR", "WORST"] as const };
+  const bothEnabled = { ...status, enabledTypes: [...status.enabledTypes] };
+
+  it("다른 상으로 이미 고른 팀이면 그 상을 돌려준다", () => {
+    expect(getOtherVotedType(bothEnabled, "WORST", 1, 12)).toBe("POPULAR");
+    expect(getOtherVotedType(bothEnabled, "POPULAR", 1, 34)).toBe("WORST");
+  });
+
+  it("같은 상으로 고른 팀이나 안 고른 팀·학년은 undefined", () => {
+    expect(getOtherVotedType(bothEnabled, "POPULAR", 1, 12)).toBeUndefined();
+    expect(getOtherVotedType(bothEnabled, "WORST", 1, 56)).toBeUndefined();
+    expect(getOtherVotedType(bothEnabled, "WORST", 2, 12)).toBeUndefined();
+  });
+
+  it("꺼진 상의 표는 막지 않는다", () => {
+    expect(
+      getOtherVotedType({ votes, enabledTypes: ["POPULAR"] }, "POPULAR", 1, 34),
+    ).toBeUndefined();
   });
 });
 
