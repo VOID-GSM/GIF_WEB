@@ -19,6 +19,19 @@ export interface ItemResponse {
   isEquipped: boolean;
 }
 
+/** GET /api/users/{userId}/items/equipped 의 장착 아이템 */
+export interface EquippedItemResponse {
+  itemId: number;
+  name: string;
+  category: ItemCategory;
+  imageUrl: string;
+}
+
+/** GET /api/users/{userId}/items/equipped — 장착한 카테고리만 들어 있다 */
+export interface GetEquippedItemsResponse {
+  equipped: Partial<Record<ItemCategory, EquippedItemResponse>>;
+}
+
 export interface BuyItemRequest {
   itemId: number;
 }
