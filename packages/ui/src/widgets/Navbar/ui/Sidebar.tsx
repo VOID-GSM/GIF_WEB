@@ -141,28 +141,34 @@ export default function Sidebar({
       </div>
 
       <div className="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3">
-        {accountItems.length > 0 && (
+        {(accountItems.length > 0 || !isGuest) && (
           <ul className="flex flex-col gap-0.5">
             {accountItems.map((item) => renderItem(item, true))}
+            {!isGuest && (
+              <li>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex h-9 w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-left text-[14px] font-medium text-gray-600 outline-none transition-colors duration-150 hover:bg-gray-100 hover:text-gray-900 focus-visible:bg-gray-100"
+                >
+                  <Logout
+                    className="h-[18px] w-[18px] shrink-0 p-[1.5px] text-gray-400"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{t("logout")}</span>
+                </button>
+              </li>
+            )}
           </ul>
         )}
 
-        {isGuest ? (
+        {isGuest && (
           <button
             type="button"
             onClick={handleSignin}
             className="flex h-[40px] w-full cursor-pointer items-center justify-center rounded-[10px] border border-yellow-600 bg-yellow-50 text-[13px] font-bold text-gray-900 outline-none transition-colors hover:bg-yellow-100 focus-visible:bg-yellow-100"
           >
             {t("signin")}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-gray-100 text-[13px] font-medium text-gray-600 outline-none transition-colors hover:bg-gray-200 hover:text-gray-700 focus-visible:bg-gray-200 dark:hover:bg-gray-800 dark:focus-visible:bg-gray-800"
-          >
-            <Logout className="h-[13px] w-[16px]" aria-hidden="true" />
-            {t("logout")}
           </button>
         )}
         {/* 언어·테마 설정 — 두 컨트롤을 같은 높이·모양으로 한 줄에 둔다 */}
