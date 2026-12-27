@@ -139,6 +139,12 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           disabled={isPending}
           onChange={toggle("showVoteCount")}
         />
+        {phase !== "ended" && (
+          <p className="text-[12px] break-keep text-gray-500">
+            투표가 끝나기 전에 공개하면 현재 1위가 실시간으로 보입니다. 수상팀은
+            투표가 끝난 뒤 최종 결과로 확정됩니다.
+          </p>
+        )}
       </SettingSection>
     </div>
   );
