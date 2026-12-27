@@ -35,24 +35,26 @@ export default function VoteSettingsView() {
   const { data, isPending, isError } = useGetAwardSettings({ enabled: isMaster });
 
   return (
-    <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 py-10 sm:px-10">
-      <VoteTabNav />
+    <div className="min-h-dvh w-full bg-background">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:px-12 md:py-14">
+        <VoteTabNav />
 
-      {isMyInfoPending ? (
-        <p className="text-gray-500">불러오는 중...</p>
-      ) : !isMaster ? (
-        <p className="pt-20 text-center text-gray-500">
-          투표 설정은 아이디어 페스티벌 담당(MASTER)만 바꿀 수 있습니다.
-        </p>
-      ) : isPending ? (
-        <p className="text-gray-500">불러오는 중...</p>
-      ) : isError ? (
-        <p className="pt-20 text-center text-gray-500">
-          투표 설정을 불러오지 못했습니다.
-        </p>
-      ) : (
-        <SettingsForm setting={data} />
-      )}
+        {isMyInfoPending ? (
+          <p className="text-gray-500">불러오는 중...</p>
+        ) : !isMaster ? (
+          <p className="pt-20 text-center text-gray-500">
+            투표 설정은 아이디어 페스티벌 담당(MASTER)만 바꿀 수 있습니다.
+          </p>
+        ) : isPending ? (
+          <p className="text-gray-500">불러오는 중...</p>
+        ) : isError ? (
+          <p className="pt-20 text-center text-gray-500">
+            투표 설정을 불러오지 못했습니다.
+          </p>
+        ) : (
+          <SettingsForm setting={data} />
+        )}
+      </div>
     </div>
   );
 }
