@@ -7,6 +7,8 @@ export const AWARD_VOTE_ERROR_CODES = [
   "PROJECT_NOT_FOUND",
   "PROJECT_NOT_IN_GRADE",
   "OWN_TEAM_VOTE",
+  // 다른 상으로 이미 투표한 팀 (GIF_SERVER #463)
+  "SAME_TEAM_VOTE",
   "VOTE_CONFLICT",
 ] as const;
 export type AwardVoteErrorCode = (typeof AWARD_VOTE_ERROR_CODES)[number];
@@ -14,11 +16,12 @@ export type AwardVoteErrorCode = (typeof AWARD_VOTE_ERROR_CODES)[number];
 // 외부 사용자 프로필 미입력 — 앱의 인터셉터가 가입 화면으로 보내므로 따로 안내하지 않는다.
 export const PROFILE_REQUIRED_ERROR_CODE = "PROFILE_REQUIRED";
 
-// 설정이 바뀌어 투표할 수 없게 된 경우 — 내 투표 현황을 다시 불러와 화면을 맞춘다.
+// 설정이나 내 투표가 화면과 달라져 투표할 수 없게 된 경우 — 내 투표 현황을 다시 불러와 화면을 맞춘다.
 export const AWARD_SETTING_CHANGED_CODES: readonly AwardVoteErrorCode[] = [
   "VOTER_TYPE_DISABLED",
   "OUT_OF_VOTING_PERIOD",
   "AWARD_TYPE_DISABLED",
+  "SAME_TEAM_VOTE",
 ];
 
 export function getApiErrorCode(error: unknown): string | undefined {
