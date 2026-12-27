@@ -22,7 +22,7 @@ const AWARD_TYPE_LABEL: Record<AwardType, string> = {
   WORST: "워스트상",
 };
 
-// 상별·학년별 득표 결과 (역할이 있는 관리자). 투표 기간 중에도 실시간으로 볼 수 있다.
+// 상별·학년별 득표 결과 (아이디어 페스티벌 담당). 투표 기간 중에도 실시간으로 볼 수 있다.
 export default function VoteResultView() {
   const { data: myInfo, isPending: isMyInfoPending } = useGetMyInfo();
   const [type, setType] = useState<AwardType>("POPULAR");
@@ -36,7 +36,7 @@ export default function VoteResultView() {
         <p className="text-gray-500">불러오는 중...</p>
       ) : !canViewAwardResult(myInfo) ? (
         <p className="pt-20 text-center text-gray-500">
-          역할이 지정된 관리자만 투표 결과를 볼 수 있습니다.
+          투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다.
         </p>
       ) : (
         <div className="flex w-full max-w-[1000px] flex-col gap-6">
@@ -77,7 +77,7 @@ function ResultBoard({ type, grade }: { type: AwardType; grade: AwardGrade }) {
     return (
       <p className="pt-20 text-center text-gray-500">
         {getApiErrorCode(error) === "RESULT_FORBIDDEN"
-          ? "역할이 지정된 관리자만 투표 결과를 볼 수 있습니다."
+          ? "투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다."
           : "투표 결과를 불러오지 못했습니다."}
       </p>
     );
