@@ -12,7 +12,7 @@ import {
 import { useGetMyInfo } from "@/entities/mypage";
 
 import { canManageAwardSettings } from "./permissions";
-import VoteTabNav from "./VoteTabNav";
+import VotePageLayout from "./VotePageLayout";
 
 const PHASE_LABEL: Record<VotePhase, string> = {
   unscheduled: "기간 미설정",
@@ -35,43 +35,35 @@ export default function VoteSettingsView() {
   const { data, isPending, isError } = useGetAwardSettings({ enabled: isMaster });
 
   return (
-    <div className="min-h-dvh w-full bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:px-12 md:py-14">
-        <VoteTabNav />
-
-        {isMyInfoPending ? (
-          <p className="text-gray-500">불러오는 중...</p>
-        ) : !isMaster ? (
-          <p className="pt-20 text-center text-gray-500">
-            투표 설정은 아이디어 페스티벌 담당(MASTER)만 바꿀 수 있습니다.
-          </p>
-        ) : isPending ? (
-          <p className="text-gray-500">불러오는 중...</p>
-        ) : isError ? (
-          <p className="pt-20 text-center text-gray-500">
-            투표 설정을 불러오지 못했습니다.
-          </p>
-        ) : (
-          <SettingsForm setting={data} />
-        )}
-      </div>
-    </div>
+    <VotePageLayout>
+      {isMyInfoPending ? (
+        <p className="text-gray-500">불러오는 중...</p>
+      ) : !isMaster ? (
+        <p className="pt-20 text-center text-gray-500">
+          투표 설정은 아이디어 페스티벌 담당(MASTER)만 바꿀 수 있습니다.
+        </p>
+      ) : isPending ? (
+        <p className="text-gray-500">불러오는 중...</p>
+      ) : isError ? (
+        <p className="pt-20 text-center text-gray-500">
+          투표 설정을 불러오지 못했습니다.
+        </p>
+      ) : (
+        <SettingsForm setting={data} />
+      )}
+    </VotePageLayout>
   );
 }
 
 function SettingsForm({ setting }: { setting: AwardSetting }) {
   const { mutate: patch, isPending } = usePatchAwardSettings();
   const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen);
-  const isEnded = phase === "ended";
 
   const toggle = (key: AwardSettingToggleKey) => (checked: boolean) =>
     patch({ [key]: checked });
 
-  // 결과 공개는 투표가 끝난 뒤에만 켤 수 있다. 이미 켜져 있으면 끌 수는 있다.
-  const publishLocked = (published: boolean) => !isEnded && !published;
-
   return (
-    <div className="flex w-full max-w-[720px] flex-col gap-6">
+    <div className="grid w-full items-start gap-6 xl:grid-cols-2">
       <SettingSection title="투표자">
         <ToggleRow
           label="학생"
@@ -131,13 +123,13 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           label="인기상 공개"
           description="등수 페이지에 인기상 수상팀을 보여줍니다. 본상 순위 공지 후에 노출됩니다."
           checked={setting.popularPublished}
-          disabled={isPending || publishLocked(setting.popularPublished)}
+          disabled={isPending}
           onChange={toggle("popularPublished")}
         />
         <ToggleRow
           label="워스트상 공개"
           checked={setting.worstPublished}
-          disabled={isPending || publishLocked(setting.worstPublished)}
+          disabled={isPending}
           onChange={toggle("worstPublished")}
         />
         <ToggleRow
@@ -147,11 +139,6 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           disabled={isPending}
           onChange={toggle("showVoteCount")}
         />
-        {!isEnded && (
-          <p className="text-[12px] text-gray-500">
-            결과 공개는 투표가 끝난 뒤에만 켤 수 있습니다.
-          </p>
-        )}
       </SettingSection>
     </div>
   );
@@ -188,7 +175,8 @@ function PeriodForm({
         onSave({ startAt: toServerValue(startAt), endAt: toServerValue(endAt) });
       }}
     >
-      <div className="flex flex-col gap-3 sm:flex-row">
+      {/* 2열 배치에서 카드가 좁아지면 시작·종료 입력을 줄바꿈한다. */}
+      <div className="flex flex-wrap gap-3">
         <DateTimeField label="시작" value={startAt} onChange={setStartAt} />
         <DateTimeField label="종료" value={endAt} onChange={setEndAt} />
       </div>
@@ -222,7 +210,7 @@ function DateTimeField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex flex-1 flex-col gap-1 text-[13px] font-medium text-gray-600">
+    <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[13px] font-medium text-gray-600">
       {label}
       <input
         type="datetime-local"

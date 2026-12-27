@@ -1,11 +1,11 @@
-import type { ClientRole } from "./positions";
-
-export interface PostClientInfoRequest {
-  clientRole: ClientRole;
+// 재학생 약관 동의 — POST /api/auth/terms
+export interface PostTermsAgreementRequest {
+  agreedTerms: true;
 }
 
-export interface PostClientInfoResponse {
-  accessToken: string; // 역할이 반영된 새 accessToken
+export interface PostTermsAgreementResponse {
+  termsAgreed: boolean;
+  termsAgreedAt: string;
 }
 
 // 외부 사용자(Google 로그인) 첫 가입 정보 — POST /api/auth/external/profile

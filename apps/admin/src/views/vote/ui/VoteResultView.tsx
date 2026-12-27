@@ -15,7 +15,7 @@ import {
 import { useGetMyInfo } from "@/entities/mypage";
 
 import { canViewAwardResult } from "./permissions";
-import VoteTabNav from "./VoteTabNav";
+import VotePageLayout from "./VotePageLayout";
 
 const AWARD_TYPE_LABEL: Record<AwardType, string> = {
   POPULAR: "인기상",
@@ -34,34 +34,30 @@ export default function VoteResultView() {
   const [grade, setGrade] = useState<AwardGrade>(1);
 
   return (
-    <div className="min-h-dvh w-full bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:px-12 md:py-14">
-        <VoteTabNav />
-
-        {isMyInfoPending ? (
-          <p className="text-gray-500">불러오는 중...</p>
-        ) : !canViewAwardResult(myInfo) ? (
-          <p className="pt-20 text-center text-gray-500">
-            투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다.
-          </p>
-        ) : (
-          <div className="flex w-full flex-col gap-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <GradeSelector size="sm" grade={grade} onGradeChange={setGrade} />
-              <PillToggle
-                size="sm"
-                aria-label="상 종류"
-                value={type}
-                options={AWARD_TYPE_OPTIONS}
-                onChange={setType}
-              />
-            </div>
-
-            <ResultBoard type={type} grade={grade} />
+    <VotePageLayout>
+      {isMyInfoPending ? (
+        <p className="text-gray-500">불러오는 중...</p>
+      ) : !canViewAwardResult(myInfo) ? (
+        <p className="pt-20 text-center text-gray-500">
+          투표 결과는 아이디어 페스티벌 담당 선생님만 볼 수 있습니다.
+        </p>
+      ) : (
+        <div className="flex w-full flex-col gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <GradeSelector size="sm" grade={grade} onGradeChange={setGrade} />
+            <PillToggle
+              size="sm"
+              aria-label="상 종류"
+              value={type}
+              options={AWARD_TYPE_OPTIONS}
+              onChange={setType}
+            />
           </div>
-        )}
-      </div>
-    </div>
+
+          <ResultBoard type={type} grade={grade} />
+        </div>
+      )}
+    </VotePageLayout>
   );
 }
 

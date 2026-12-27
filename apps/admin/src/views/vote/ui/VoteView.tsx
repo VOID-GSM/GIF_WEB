@@ -39,7 +39,6 @@ export default function VoteView() {
       isCandidatesError={candidates.isError}
       grade={grade}
       onGradeChange={setGrade}
-      gradeSelectorSize="sm"
       onVote={saveVote}
       isVoting={isVoting}
       voterDisabledMessage={voterDisabledMessage}

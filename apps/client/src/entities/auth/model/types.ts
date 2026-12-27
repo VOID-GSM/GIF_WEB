@@ -31,6 +31,9 @@ export interface SignInResponse {
   // 외부 사용자가 이름·휴대전화번호를 입력했는지 (학생·선생님은 항상 true)
   // 프로필 API 배포 전 서버는 이 필드를 보내지 않으므로, false 일 때만 미입력으로 본다.
   profileCompleted?: boolean;
+  // 재학생이 약관에 동의했는지 (선생님·외부 사용자는 항상 true)
+  // 약관 동의 API 배포 전 서버는 이 필드를 보내지 않으므로, false 일 때만 미동의로 본다.
+  termsAgreed?: boolean;
   // 로그인 시작 시 넘긴 복귀 경로 (서버에서 검증, 없으면 null)
   returnTo: string | null;
 }

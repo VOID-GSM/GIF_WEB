@@ -14,7 +14,6 @@ import {
 } from "@repo/lib";
 
 import GradeSelector from "../components/GradeSelector/GradeSelector";
-import type { PillToggleSize } from "../components/PillToggle/PillToggle";
 import VoteCandidateCard from "../components/Vote/VoteCandidateCard";
 import VoteConfirmModal from "../components/Vote/VoteConfirmModal";
 import {
@@ -36,8 +35,6 @@ export interface AwardVoteViewProps {
   isCandidatesError?: boolean;
   grade: AwardGrade;
   onGradeChange: (grade: AwardGrade) => void;
-  // 학년 필터 크기 (admin은 다른 요소에 맞춰 작게 쓴다)
-  gradeSelectorSize?: PillToggleSize;
   // 저장이 끝나면(성공) 확인 모달을 닫는다. 실패 안내는 앱의 mutation이 맡는다.
   onVote: (request: SaveAwardVoteRequest) => Promise<unknown>;
   isVoting?: boolean;
@@ -58,7 +55,6 @@ export default function AwardVoteView({
   isCandidatesError = false,
   grade,
   onGradeChange,
-  gradeSelectorSize,
   onVote,
   isVoting = false,
   voterDisabledMessage,
@@ -96,7 +92,6 @@ export default function AwardVoteView({
               isCandidatesError={isCandidatesError}
               grade={grade}
               onGradeChange={onGradeChange}
-              gradeSelectorSize={gradeSelectorSize}
               onVote={onVote}
               isVoting={isVoting}
               voterDisabledMessage={voterDisabledMessage}
@@ -121,7 +116,6 @@ function VoteBody({
   isCandidatesError,
   grade,
   onGradeChange,
-  gradeSelectorSize,
   onVote,
   isVoting = false,
   voterDisabledMessage,
@@ -220,11 +214,7 @@ function VoteBody({
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <GradeSelector
-          grade={grade}
-          onGradeChange={onGradeChange}
-          size={gradeSelectorSize}
-        />
+        <GradeSelector grade={grade} onGradeChange={onGradeChange} size="sm" />
         <VoteProgress status={status} type={type} />
       </div>
 
