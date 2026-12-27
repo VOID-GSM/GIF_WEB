@@ -4,17 +4,6 @@ export interface TermsSection {
   required: boolean;
 }
 
-export const CLIENT_TERMS: TermsSection[] = [
-  {
-    id: "service",
-    required: true,
-  },
-  {
-    id: "privacy",
-    required: true,
-  },
-];
-
 // 외부 사용자(Google 로그인) 전용 약관 — 학교 계정 기준 문구 대신 외부인 기준 문구를 쓴다.
 export const EXTERNAL_TERMS: TermsSection[] = [
   {

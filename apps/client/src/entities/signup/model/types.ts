@@ -1,13 +1,3 @@
-import type { ClientRole } from "./positions";
-
-export interface PostClientInfoRequest {
-  clientRole: ClientRole;
-}
-
-export interface PostClientInfoResponse {
-  accessToken: string; // 역할이 반영된 새 accessToken
-}
-
 // 외부 사용자(Google 로그인) 첫 가입 정보 — POST /api/auth/external/profile
 export interface PostExternalProfileRequest {
   name: string;
