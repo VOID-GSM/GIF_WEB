@@ -377,7 +377,17 @@
       "descriptionRequired": "프로젝트 설명을 입력해주세요",
       "submit": "완료하기",
       "members": "팀원",
-      "membersRequired": "팀원을 한 명 이상 추가해주세요"
+      "membersRequired": "팀원을 한 명 이상 추가해주세요",
+      "editTitle": "프로젝트 수정",
+      "logoHintSquare": "목록과 상세 페이지에 1:1 비율로 보여요. 정사각형 이미지를 권장해요.",
+      "logo": "로고",
+      "logoDrop": "클릭하거나 이미지를 끌어다 놓아 바꿀 수 있어요.",
+      "preview": "미리보기",
+      "save": "저장하기",
+      "saving": "저장 중...",
+      "cancel": "취소",
+      "leader": "팀장",
+      "membersLeaderOnly": "팀원 추가·제외는 팀장만 할 수 있어요."
     },
     "memberSearch": {
       "members": "팀원",

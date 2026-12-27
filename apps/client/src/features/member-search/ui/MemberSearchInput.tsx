@@ -13,6 +13,8 @@ interface MemberSearchInputProps {
   owner?: UserSearchResult;
   value: UserSearchResult[];
   onChange: (members: UserSearchResult[]) => void;
+  // true 면 왼쪽 "팀원" 라벨 없이 입력 칸 모양으로 그린다 (라벨은 호출부가 둔다)
+  hideLabel?: boolean;
 }
 
 // 학번 첫 자리가 학년 (예: "1101" → 1학년)
@@ -21,7 +23,13 @@ const gradeOf = (studentNumber: string | undefined | null) => {
   return Number(studentNumber[0]);
 };
 
-export function MemberSearchInput({ grade, owner, value, onChange }: MemberSearchInputProps) {
+export function MemberSearchInput({
+  grade,
+  owner,
+  value,
+  onChange,
+  hideLabel = false,
+}: MemberSearchInputProps) {
   const t = useTranslations("project.memberSearch");
   const [isOpen, setIsOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
@@ -48,7 +56,10 @@ export function MemberSearchInput({ grade, owner, value, onChange }: MemberSearc
     if (!isOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
         setKeyword("");
       }
@@ -72,11 +83,22 @@ export function MemberSearchInput({ grade, owner, value, onChange }: MemberSearc
 
   return (
     <div className="flex items-start gap-4">
-      <div className="flex h-9 shrink-0 items-center">
-        <span className="text-2xl font-medium text-gray-700">{t("members")}</span>
-      </div>
+      {!hideLabel && (
+        <div className="flex h-9 shrink-0 items-center">
+          <span className="text-2xl font-medium text-gray-700">
+            {t("members")}
+          </span>
+        </div>
+      )}
 
-      <div className="relative flex flex-1 flex-wrap items-center gap-2 min-h-9" ref={containerRef}>
+      <div
+        className={`relative flex flex-1 flex-wrap items-center gap-2 ${
+          hideLabel
+            ? "min-h-12 rounded-[12px] border border-gray-200 bg-white px-3 py-1.5"
+            : "min-h-9"
+        }`}
+        ref={containerRef}
+      >
         {owner && (
           <NameBadge
             id={Number(owner.studentNumber)}

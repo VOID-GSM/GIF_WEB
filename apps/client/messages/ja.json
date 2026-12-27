@@ -377,7 +377,17 @@
       "descriptionRequired": "プロジェクトの説明を入力してください",
       "submit": "完了する",
       "members": "メンバー",
-      "membersRequired": "メンバーを1人以上追加してください"
+      "membersRequired": "メンバーを1人以上追加してください",
+      "editTitle": "プロジェクト編集",
+      "logoHintSquare": "一覧と詳細ページに1:1の比率で表示されます。正方形の画像をおすすめします。",
+      "logo": "ロゴ",
+      "logoDrop": "クリックまたは画像をドラッグして変更できます。",
+      "preview": "プレビュー",
+      "save": "保存する",
+      "saving": "保存中...",
+      "cancel": "キャンセル",
+      "leader": "リーダー",
+      "membersLeaderOnly": "メンバーの追加・削除はリーダーのみ可能です。"
     },
     "memberSearch": {
       "members": "メンバー",
