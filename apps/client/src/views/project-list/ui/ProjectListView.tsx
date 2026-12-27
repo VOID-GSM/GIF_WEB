@@ -24,7 +24,7 @@ export default function ProjectListView() {
           </p>
         ) : (
           <ProjectListEmpty
-              onCreateProject={() => router.push("/projects/create")}
+            onCreateProject={() => router.push("/projects/create")}
           />
         )}
       </div>
