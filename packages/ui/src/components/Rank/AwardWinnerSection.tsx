@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import type { AwardGrade, AwardType, AwardWinner } from "@repo/lib";
@@ -13,7 +14,24 @@ interface AwardWinnerSectionProps {
   worst?: AwardWinner[] | null;
 }
 
-// 등수 페이지 하단의 인기상·워스트상 수상팀. MASTER가 공개한 상만 보여준다.
+const ICON_SHADOW =
+  "shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_10px_-4px_rgba(0,0,0,0.3)]";
+
+// 상 종류 아이콘 배지. 그라데이션은 이 작은 배지에만 쓴다.
+const AWARD_ICON: Record<AwardType, { badge: string; path: string }> = {
+  POPULAR: {
+    badge: `bg-gradient-to-br from-yellow-300 via-yellow-600 to-orange-400 ${ICON_SHADOW}`,
+    // 하트
+    path: "M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1Z",
+  },
+  WORST: {
+    badge: `bg-gradient-to-br from-gray-300 via-gray-500 to-gray-700 ${ICON_SHADOW}`,
+    // 아래 방향 엄지
+    path: "M7 4h9.2a2 2 0 0 1 2 1.6l1.3 6.5a2 2 0 0 1-2 2.4H13l.7 3.6a1.6 1.6 0 0 1-2.9 1.2L7 13.5V4Zm-3 0h1.5v9.5H4z",
+  },
+};
+
+// 1~3위 아래의 인기상·워스트상. MASTER가 공개한 상만, 득표수 없이 수상팀만 보여준다.
 export default function AwardWinnerSection({
   grade,
   popular,
@@ -31,7 +49,13 @@ export default function AwardWinnerSection({
   if (awards.length === 0) return null;
 
   return (
-    <div className="mx-auto mt-16 flex w-full max-w-3xl flex-col gap-10 md:mt-24">
+    <div
+      className={`grid divide-y divide-gray-200 overflow-hidden rounded-3xl border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 ${
+        awards.length > 1
+          ? "@xl:grid-cols-2 @xl:divide-x @xl:divide-y-0"
+          : ""
+      }`}
+    >
       {awards.map(([type, winners]) => (
         <AwardGroup
           key={type}
@@ -51,52 +75,53 @@ function AwardGroup({
   winners: AwardWinner[];
 }) {
   const t = useTranslations("rank.award");
+  const icon = AWARD_ICON[type];
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-center text-[20px] font-semibold tracking-[-0.5px] text-gray-900 md:text-[24px]">
+    <section className="flex min-w-0 flex-col gap-3 p-4 @2xl:p-6">
+      <h2 className="flex items-center gap-2.5 text-base font-bold text-gray-900">
+        <span
+          className={`flex h-7 w-7 items-center justify-center rounded-lg ${icon.badge}`}
+          aria-hidden
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white">
+            <path d={icon.path} />
+          </svg>
+        </span>
         {t(`title.${type}`)}
       </h2>
       {winners.length === 0 ? (
-        <p className="text-center text-gray-500">{t("empty")}</p>
+        <p className="text-sm text-gray-500">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="-mx-2 flex flex-col">
           {winners.map((winner) => (
-            <li
-              key={winner.projectId}
-              className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-new sm:px-6 sm:py-4"
-            >
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-[10px] bg-yellow-50 sm:h-14 sm:w-14">
-                <ProjectLogo
-                  src={winner.logo}
-                  alt={winner.name}
-                  className="h-full w-full object-cover"
-                  fallbackClassName="h-full w-full bg-white object-contain p-2"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-semibold text-gray-900 sm:text-[18px]">
-                  {winner.name}
-                </p>
-                <p className="truncate text-[13px] font-medium text-gray-500 sm:text-[14px]">
-                  {winner.teamName}
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1">
+            <li key={winner.projectId}>
+              <Link
+                href={`/projects/${winner.projectId}`}
+                className="flex items-center gap-3 rounded-xl p-2 outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-yellow-600"
+              >
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-white shadow-[0_6px_14px_-10px_rgba(0,0,0,0.45)]">
+                  <ProjectLogo
+                    src={winner.logo}
+                    alt={winner.name}
+                    className="h-full w-full object-cover"
+                    fallbackClassName="h-full w-full bg-white object-contain p-1.5"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-bold text-gray-900">
+                    {winner.name}
+                  </p>
+                  <p className="truncate text-[13px] text-gray-500">
+                    {winner.teamName}
+                  </p>
+                </div>
                 {winner.isTied && (
-                  <span className="rounded-full bg-yellow-100 px-2.5 py-0.5 text-[12px] font-medium text-gray-700">
+                  <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
                     {t("tied")}
                   </span>
                 )}
-                {/* 득표수 공개가 꺼져 있으면 서버가 null로 내려준다. */}
-                {winner.voteCount !== null && (
-                  <p className="text-[13px] font-medium text-gray-600 sm:text-[14px]">
-                    {t("votes", { count: winner.voteCount })}
-                    {winner.voteRate !== null &&
-                      ` (${t("rate", { rate: winner.voteRate })})`}
-                  </p>
-                )}
-              </div>
+              </Link>
             </li>
           ))}
         </ul>
