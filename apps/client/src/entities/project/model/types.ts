@@ -52,6 +52,8 @@ export interface FilteredProject
   teamName: string;
   logo: string;
   grade: Grade;
+  // 조회수 — 서버가 빠뜨릴 수 있어 선택값으로 둔다 (조회순 정렬에만 쓴다)
+  viewCount?: number;
 }
 
 // GET /api/project/filter?grade= — 학년별 프로젝트 목록 (참여 지표 누락 가능)
@@ -64,8 +66,9 @@ export interface ProjectMember {
   role: string;
 }
 
-// 비로그인·외부 사용자용 공개 응답의 팀원 — userId·학번이 빠진다.
+// 비로그인·외부 사용자용 공개 응답의 팀원 — 학번이 빠진다. (userId 는 서버 버전에 따라 올 수 있다)
 export interface PublicProjectMember {
+  userId?: number;
   name: string | null;
   role: string;
 }

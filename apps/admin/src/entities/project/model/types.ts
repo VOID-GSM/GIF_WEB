@@ -9,6 +9,10 @@ export interface FilteredProject {
   teamName: string;
   logo: string;
   grade: Grade;
+  // 참여 지표 — 서버가 빠뜨릴 수 있어 선택값으로 둔다 (정렬에만 쓴다)
+  likeCount?: number;
+  commentCount?: number;
+  viewCount?: number;
 }
 
 // GET /api/project/filter?grade= — 학년별 프로젝트 목록

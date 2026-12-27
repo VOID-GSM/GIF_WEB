@@ -18,32 +18,47 @@ export default function ProfileSummaryCard() {
     router.refresh();
   };
 
-  return (
-    <section className="w-full rounded-xl bg-white p-6 shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
-      <span className="text-[13px] font-medium text-gray-400">내 프로필</span>
+  const name = data?.name ?? "";
 
+  return (
+    <section className="flex w-full items-center gap-3 rounded-[16px] border border-gray-200 bg-white p-4">
       {isLoading ? (
-        <p className="mt-4 text-[14px] text-gray-500">불러오는 중...</p>
+        <div className="flex flex-1 items-center gap-3" aria-busy="true">
+          <div className="h-11 w-11 animate-pulse rounded-full bg-gray-100" />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="h-4 w-1/3 animate-pulse rounded bg-gray-100" />
+            <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+          </div>
+        </div>
       ) : isError ? (
-        <p className="mt-4 text-[14px] text-red-500">
+        <p className="flex-1 text-[14px] text-red-500">
           프로필 정보를 불러오지 못했습니다.
         </p>
       ) : (
-        <h2 className="mt-1 text-[20px] font-semibold tracking-[-0.5px] text-gray-900">
-          {data?.name ?? "-"}
-          <span className="ml-1 text-[14px] font-medium text-gray-400">
-            {isPrivilegedAdmin ? "관리자" : "선생님"}
-          </span>
-        </h2>
+        <>
+          <div
+            aria-hidden
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[16px] font-semibold text-gray-700"
+          >
+            {name.charAt(0) || "?"}
+          </div>
+          <h2 className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.4px] text-gray-900">
+            {name || "-"}
+            <span className="ml-1 text-[13px] font-medium text-gray-400">
+              {isPrivilegedAdmin ? "관리자" : "선생님"}
+            </span>
+          </h2>
+        </>
       )}
 
       <button
         type="button"
         onClick={handleLogout}
-        className="mt-5 flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-gray-100 text-[13px] font-medium text-gray-600 transition-colors hover:bg-gray-200 hover:text-gray-700"
+        aria-label="로그아웃"
+        title="로그아웃"
+        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700"
       >
-        <Logout className="h-[13px] w-[16px]" aria-hidden="true" />
-        로그아웃
+        <Logout className="h-[14px] w-[16px]" aria-hidden="true" />
       </button>
     </section>
   );

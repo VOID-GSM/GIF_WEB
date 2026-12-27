@@ -105,7 +105,7 @@ export default function MemoSection({ projectId }: MemoSectionProps) {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <span className="text-xl font-semibold tracking-tight text-gray-600">
+        <span className="text-[15px] font-semibold text-gray-900">
           메모
         </span>
         {statusText && (
@@ -122,7 +122,7 @@ export default function MemoSection({ projectId }: MemoSectionProps) {
         onBlur={handleBlur}
         disabled={isLoading}
         placeholder="메모를 입력하세요"
-        className="h-[300px] w-full resize-none rounded-xl border border-transparent bg-white p-4 text-base font-medium leading-relaxed tracking-tight text-gray-900 shadow outline-none transition-colors placeholder:text-gray-600 focus:border-yellow-600 disabled:opacity-60 lg:w-[378px]"
+        className="h-[300px] w-full resize-none rounded-[16px] border border-gray-200 bg-white p-4 text-[14px] leading-relaxed text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-yellow-600 disabled:opacity-60 xl:w-[320px]"
       />
     </section>
   );

@@ -1,6 +1,7 @@
 {
   "language": {
-    "switchTo": "{locale, select, ja {日本語で表示} other {韓国語で表示}}"
+    "switchTo": "{locale, select, ja {日本語で表示} other {韓国語で表示}}",
+    "select": "言語選択"
   },
   "nav": {
     "main": "メイン",
@@ -19,7 +20,16 @@
     "projects": "プロジェクト",
     "signin": "ログイン",
     "logout": "ログアウト",
-    "vote": "投票"
+    "vote": "投票",
+    "sections": {
+      "activity": "活動",
+      "evaluation": "評価",
+      "manage": "管理",
+      "experience": "体験",
+      "account": "アカウント"
+    },
+    "myProject": "マイプロジェクト",
+    "assignedProject": "担当プロジェクト"
   },
   "theme": {
     "select": "テーマ選択",
@@ -158,7 +168,11 @@
     "projectName": "プロジェクト名",
     "teamName": "チーム名",
     "members": "メンバー",
-    "aiTranslated": "AI翻訳"
+    "aiTranslated": "AI翻訳",
+    "leader": "リーダー",
+    "description": "プロジェクト紹介",
+    "links": "リンク",
+    "overview": "紹介"
   },
   "calendarEvent": {
     "titlePlaceholder": "予定を入力してください",
@@ -417,6 +431,20 @@
         "VOTE_CONFLICT": "投票が同時に保存されました。もう一度お試しください。",
         "default": "投票に失敗しました。しばらくしてからもう一度お試しください。"
       }
+    }
+  },
+  "projectList": {
+    "searchPlaceholder": "プロジェクト名・チーム名で検索",
+    "clearSearch": "検索語をクリア",
+    "viewMode": "表示方法",
+    "viewGrid": "グリッド表示",
+    "viewList": "リスト表示",
+    "sort": {
+      "label": "並び替え",
+      "name": "名前順",
+      "likes": "いいね順",
+      "comments": "コメント順",
+      "views": "閲覧数順"
     }
   }
 }

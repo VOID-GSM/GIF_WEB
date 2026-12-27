@@ -62,19 +62,19 @@ export default function FormListSection({
 
   return (
     <section className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-      <span className="text-xl font-semibold tracking-tight text-gray-600">
+      <h2 className="text-[15px] font-semibold text-gray-900">
         {t("formList")}
-      </span>
+      </h2>
 
       {announced.length === 0 ? (
-        <div className="rounded-xl bg-white px-6 py-10 text-center text-sm text-gray-500 shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+        <div className="rounded-[14px] border border-dashed border-gray-300 px-6 py-10 text-center text-sm text-gray-500">
           {t("noForms")}
         </div>
       ) : (
         // lg: 목록을 absolute로 띄워 좌측 컬럼 높이 계산에서 제외 → 우측 컬럼이 높이를 결정
         <div className="relative lg:-mx-2 lg:min-h-0 lg:flex-1">
           {/* lg: 스크롤바 숨김 + 좌우/상하 여백으로 카드 그림자가 잘리지 않게 */}
-          <ul className="flex flex-col gap-3 lg:absolute lg:inset-0 lg:overflow-y-auto lg:px-2 lg:py-1 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
+          <ul className="flex flex-col gap-2 lg:absolute lg:inset-0 lg:overflow-y-auto lg:px-2 lg:py-1 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden">
             {announced.map((form) => {
               const Row = onFormClick ? "button" : "div";
               return (
@@ -86,14 +86,14 @@ export default function FormListSection({
                         onClick: () => onFormClick(form.id),
                       }
                     : {})}
-                  className={`flex w-full items-center justify-between rounded-xl bg-white px-6 py-2.5 text-left shadow-[0_2px_8px_rgba(0,0,0,0.08)] ${
+                  className={`flex w-full items-center justify-between rounded-[14px] border border-gray-200 bg-white px-4 py-3 text-left ${
                     onFormClick
-                      ? "cursor-pointer transition-shadow hover:shadow-md"
+                      ? "cursor-pointer transition-colors hover:border-gray-300 hover:bg-gray-100"
                       : ""
                   }`}
                 >
                   <div className="flex flex-col gap-0.5">
-                    <span className="flex items-center gap-1.5 text-base font-medium tracking-tight text-black">
+                    <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-gray-900">
                       {form.title}
                       {/* 상태 점 — 준수 초록 / 마감 지난 미준수 빨강 / 마감 전 미제출(대기) 그레이 */}
                       <span
@@ -113,13 +113,13 @@ export default function FormListSection({
                         }
                       />
                     </span>
-                    <span className="text-xs font-medium tracking-tight text-gray-600">
+                    <span className="text-[12px] font-medium text-gray-500">
                       {formatDeadline(form.deadline)}
                     </span>
                   </div>
                   <Chevron
                     direction="right"
-                    className="size-4 shrink-0 text-gray-600"
+                    className="size-4 shrink-0 text-gray-400"
                     aria-hidden="true"
                   />
                 </Row>

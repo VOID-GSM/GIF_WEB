@@ -18,10 +18,10 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
 // 외부 사용자(Google 로그인)는 공개 메뉴에 더해 투표·역량검사·띤 꾸미기·마이페이지를 이용한다.
 const EXTERNAL_NAV_ITEMS: NavItem[] = [
   ...PUBLIC_NAV_ITEMS,
-  { labelKey: "vote", path: "/vote" },
-  { labelKey: "assessment", path: "/assessment" },
-  { labelKey: "thyn", path: "/thyn" },
-  { labelKey: "mypage", path: "/mypage" },
+  { labelKey: "vote", path: "/vote", section: "activity" },
+  { labelKey: "assessment", path: "/assessment", section: "experience" },
+  { labelKey: "thyn", path: "/thyn", section: "experience" },
+  { labelKey: "mypage", path: "/mypage", section: "account" },
 ];
 
 export default async function MainLayout({

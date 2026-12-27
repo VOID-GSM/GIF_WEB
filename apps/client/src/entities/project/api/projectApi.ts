@@ -52,10 +52,13 @@ export const getProject = async (
 // 맨 앞의 여러 줄짜리 <keep> 블록(<keep> 뒤에 줄바꿈)은 서버가 보낸 프로젝트명·팀명을
 // 반복한 것이라 통째로 지운다. 맨 앞이라도 한 줄 인라인 <keep>(예: <keep>GIF</keep>は…)은
 // 문장의 일부이므로 나머지 <keep> 과 마찬가지로 태그만 지우고 안의 글자는 남긴다.
+// 번역할 본문을 감싸 보낸 <text>…</text> 도 AI가 그대로 돌려주는 경우가 있어 태그를 지운다.
 const stripKeepMarkers = (text: string) =>
   text
     .replace(/^\s*<keep>[ \t]*\r?\n[\s\S]*?\r?\n[ \t]*<\/keep>\s*/, "")
-    .replace(/<\/?keep>/g, "");
+    .replace(/<\/?keep>/g, "")
+    .replace(/<\/?text>/g, "")
+    .trim();
 
 // 공개 상세 — 비로그인·외부 사용자는 팀원 userId·학번이 빠진 응답을 받는다.
 // lang=ja 면 서버가 소개(description)를 AI 일본어 번역문으로 준다 (descriptionTranslated 로 구분).
