@@ -65,7 +65,7 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
     patch({ [key]: checked });
 
   return (
-    <div className="flex w-full max-w-[720px] flex-col gap-6">
+    <div className="grid w-full max-w-[1000px] items-start gap-6 xl:grid-cols-2">
       <SettingSection title="투표자">
         <ToggleRow
           label="학생"
@@ -177,7 +177,8 @@ function PeriodForm({
         onSave({ startAt: toServerValue(startAt), endAt: toServerValue(endAt) });
       }}
     >
-      <div className="flex flex-col gap-3 sm:flex-row">
+      {/* 2열 배치에서 카드가 좁아지면 시작·종료 입력을 줄바꿈한다. */}
+      <div className="flex flex-wrap gap-3">
         <DateTimeField label="시작" value={startAt} onChange={setStartAt} />
         <DateTimeField label="종료" value={endAt} onChange={setEndAt} />
       </div>
@@ -211,7 +212,7 @@ function DateTimeField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex flex-1 flex-col gap-1 text-[13px] font-medium text-gray-600">
+    <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-[13px] font-medium text-gray-600">
       {label}
       <input
         type="datetime-local"
