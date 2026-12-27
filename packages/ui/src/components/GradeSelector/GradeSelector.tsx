@@ -1,6 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+
+import PillToggle, { type PillToggleSize } from "../PillToggle/PillToggle";
 
 export const GRADES = [1, 2] as const;
 
@@ -9,33 +12,32 @@ export type Grade = (typeof GRADES)[number];
 interface GradeSelectorProps {
   grade: Grade;
   onGradeChange: (grade: Grade) => void;
+  size?: PillToggleSize;
+  // 학년 이름 옆에 붙일 내용 (투표 완료 여부 등)
+  renderBadge?: (grade: Grade) => ReactNode;
 }
 
-const containerClass =
-  "inline-flex gap-2 sm:gap-3 md:gap-5 rounded-full p-1 sm:p-1.5 md:p-2 bg-white shadow-new";
-
-const buttonBaseClass =
-  "rounded-full px-4 sm:px-6 md:px-8 py-1 sm:py-1.5 md:py-2 text-sm sm:text-base md:text-xl font-medium transition-colors cursor-pointer text-gray-900";
-
-const buttonActiveClass =
-  "border border-yellow-400 bg-yellow-50 dark:border-yellow-500 dark:text-white";
-const buttonInactiveClass = "border border-transparent";
-
-export default function GradeSelector({ grade, onGradeChange }: GradeSelectorProps) {
+export default function GradeSelector({
+  grade,
+  onGradeChange,
+  size,
+  renderBadge,
+}: GradeSelectorProps) {
   const t = useTranslations("grade");
   return (
-    <div className={containerClass}>
-      {GRADES.map((g) => (
-        <button
-          key={g}
-          type="button"
-          aria-pressed={grade === g}
-          onClick={() => onGradeChange(g)}
-          className={`${buttonBaseClass} ${grade === g ? buttonActiveClass : buttonInactiveClass}`}
-        >
-          {t("label", { grade: g })}
-        </button>
-      ))}
-    </div>
+    <PillToggle
+      size={size}
+      value={grade}
+      onChange={onGradeChange}
+      options={GRADES.map((g) => ({
+        value: g,
+        label: (
+          <>
+            {t("label", { grade: g })}
+            {renderBadge?.(g)}
+          </>
+        ),
+      }))}
+    />
   );
 }
