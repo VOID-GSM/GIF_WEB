@@ -47,3 +47,12 @@ export const transferLeader = (
   const body: TransferLeaderRequest = { newLeaderUserId };
   return apiClient.patch<void>(`/api/project/${projectId}/transfer-leader`, body);
 };
+
+// 팀원 공개 프로필 — 프로필 이미지 표시용으로 필요한 필드만 받는다.
+export const getMemberProfile = async (userId: number) => {
+  const { data } = await apiClient.get<{
+    id: number;
+    profileImageUrl: string | null;
+  }>(`/api/users/${userId}/profile`);
+  return data;
+};

@@ -27,3 +27,11 @@ export interface GithubSyncResponse extends CurrentUserResponse {
 export interface GithubConnectRequest {
   code: string;
 }
+
+// GET /api/users/{userId}/profile — 화면에서 쓰는 필드만 정의한다.
+export interface UserProfileResponse {
+  id: number;
+  name: string;
+  // 업로드한 이미지 > GitHub 아바타 > null
+  profileImageUrl: string | null;
+}

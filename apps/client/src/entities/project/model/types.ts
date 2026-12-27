@@ -66,8 +66,9 @@ export interface ProjectMember {
   role: string;
 }
 
-// 비로그인·외부 사용자용 공개 응답의 팀원 — userId·학번이 빠진다.
+// 비로그인·외부 사용자용 공개 응답의 팀원 — 학번이 빠진다. (userId 는 서버 버전에 따라 올 수 있다)
 export interface PublicProjectMember {
+  userId?: number;
   name: string | null;
   role: string;
 }

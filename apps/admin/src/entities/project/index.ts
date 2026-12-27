@@ -7,6 +7,7 @@ export { useGetProjectLinks } from "./hooks/useGetProjectLinks";
 export { useGetProjectNote } from "./hooks/useGetProjectNote";
 export { useUpdateProjectNote } from "./hooks/useUpdateProjectNote";
 export { useTransferLeader } from "./hooks/useTransferLeader";
+export { useMemberProfileImages } from "./hooks/useMemberProfileImages";
 export { default as ProjectCard } from "./ui/ProjectCard";
 export { default as ProjectListItem } from "./ui/ProjectListItem";
 export { GRADES } from "./model/types";
