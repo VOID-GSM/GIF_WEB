@@ -17,10 +17,10 @@ const PUBLIC_NAV_ITEMS: NavItem[] = [
 const EXTERNAL_NAV_ITEMS: NavItem[] = [
   { labelKey: "intro", path: "/intro" },
   ...PUBLIC_NAV_ITEMS,
-  { labelKey: "vote", path: "/vote" },
-  { labelKey: "assessment", path: "/assessment" },
-  { labelKey: "thyn", path: "/thyn" },
-  { labelKey: "mypage", path: "/mypage" },
+  { labelKey: "vote", path: "/vote", section: "activity" },
+  { labelKey: "assessment", path: "/assessment", section: "experience" },
+  { labelKey: "thyn", path: "/thyn", section: "experience" },
+  { labelKey: "mypage", path: "/mypage", section: "account" },
 ];
 
 export default async function MainLayout({

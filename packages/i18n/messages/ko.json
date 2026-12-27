@@ -20,7 +20,16 @@
     "projects": "프로젝트",
     "signin": "로그인",
     "logout": "로그아웃",
-    "vote": "투표"
+    "vote": "투표",
+    "sections": {
+      "activity": "활동",
+      "evaluation": "평가",
+      "manage": "관리",
+      "experience": "체험",
+      "account": "계정"
+    },
+    "myProject": "내 프로젝트",
+    "assignedProject": "담당 프로젝트"
   },
   "theme": {
     "select": "테마 선택",

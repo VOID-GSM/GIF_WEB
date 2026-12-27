@@ -99,7 +99,7 @@ export {
 
 export { stripInvisibleChars } from "./lib/sanitizeText";
 
-export type { NavItem } from "./widgets/Navbar/model/type";
+export type { NavItem, NavSection } from "./widgets/Navbar/model/type";
 export type { NavbarProps } from "./widgets/Navbar/model/type";
 export type { SidebarProps } from "./widgets/Navbar/model/type";
 export type {
