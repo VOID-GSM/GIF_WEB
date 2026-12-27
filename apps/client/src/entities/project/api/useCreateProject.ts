@@ -14,6 +14,9 @@ export function useCreateProject() {
     mutationFn: createProject,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["project", "me"] });
+      // 생성하면 팀장이 되므로 내 정보의 clientRole·projectId 와 마이페이지 팀 목록도 갱신한다
+      queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      queryClient.invalidateQueries({ queryKey: ["mypage"] });
       toast.success(t("created"));
     },
     onError: () => {

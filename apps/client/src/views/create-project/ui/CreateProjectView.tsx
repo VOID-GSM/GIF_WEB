@@ -82,10 +82,8 @@ export function CreateProjectView() {
         teamName,
         description,
         grade,
-        memberIds: [
-          ...(me ? [me.userId] : []),
-          ...members.map((m) => m.userId),
-        ],
+        // 본인은 서버가 자동으로 팀장으로 등록하므로 팀원 목록에 넣지 않는다
+        memberIds: members.map((m) => m.userId),
         logo: thumbnail ?? undefined,
       },
       {
@@ -209,7 +207,7 @@ export function CreateProjectView() {
                 owner={
                   me
                     ? {
-                        userId: me.userId,
+                        userId: me.id,
                         name: me.name,
                         studentNumber: me.studentNumber,
                         hasTeam: true,
