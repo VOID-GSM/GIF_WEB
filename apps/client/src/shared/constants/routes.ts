@@ -22,6 +22,9 @@ export const isPublicPath = (pathname: string) =>
   matchesPathPrefix(pathname, PUBLIC_PATH_PREFIXES) ||
   PUBLIC_PATH_PATTERNS.some((pattern) => pattern.test(pathname));
 
+// 재학생 첫 로그인 약관 동의 페이지
+export const STUDENT_TERMS_PATH = "/signup/terms";
+
 // 외부 사용자 첫 가입(이름·휴대전화번호·약관 동의) 페이지
 export const EXTERNAL_SIGNUP_PATH = "/signup/external";
 

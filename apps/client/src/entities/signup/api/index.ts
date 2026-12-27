@@ -1,14 +1,14 @@
 import { apiClient } from "@repo/lib";
 
 import type {
-  PostClientInfoRequest,
-  PostClientInfoResponse,
   PostExternalProfileRequest,
   PostExternalProfileResponse,
+  PostTermsAgreementRequest,
+  PostTermsAgreementResponse,
 } from "../model/types";
 
-export const postClientInfo = (body: PostClientInfoRequest) =>
-  apiClient.post<PostClientInfoResponse>("/api/additional-info/client", body);
+export const postTermsAgreement = (body: PostTermsAgreementRequest) =>
+  apiClient.post<PostTermsAgreementResponse>("/api/auth/terms", body);
 
 export const postExternalProfile = (body: PostExternalProfileRequest) =>
   apiClient.post<PostExternalProfileResponse>(
