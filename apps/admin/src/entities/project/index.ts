@@ -8,6 +8,7 @@ export { useGetProjectNote } from "./hooks/useGetProjectNote";
 export { useUpdateProjectNote } from "./hooks/useUpdateProjectNote";
 export { useTransferLeader } from "./hooks/useTransferLeader";
 export { default as ProjectCard } from "./ui/ProjectCard";
+export { default as ProjectListItem } from "./ui/ProjectListItem";
 export { GRADES } from "./model/types";
 export type {
   Grade,
