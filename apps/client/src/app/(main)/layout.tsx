@@ -8,9 +8,6 @@ import { COOKIE_KEYS, PUBLIC_HOME_PATH } from "@/shared/constants";
 
 import StudentTermsGuard from "./StudentTermsGuard";
 
-// 1. Next.js전용 Script 컴포넌트를 import 합니다.
-import Script from "next/script";
-
 // 비로그인 사용자는 소개 페이지와 공개 프로젝트 목록을 이용한다.
 // 소개(/intro)에서 프로젝트 목록으로 넘어온 뒤 다시 돌아갈 수 있도록 소개를 맨 앞에 둔다.
 const PUBLIC_NAV_ITEMS: NavItem[] = [
@@ -48,31 +45,6 @@ export default async function MainLayout({
   // QueryClient·Toaster 등 Providers는 루트 레이아웃에서 한 번만 렌더링한다.
   return (
     <AuthSessionProvider isLoggedIn={isLoggedIn} accountType={accountType}>
-      {/* 2. Google Tag Manager 스크립트 추가 */}
-      <Script
-        id="gtm-script"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-NHGV58D6');
-          `,
-        }}
-      />
-
-      {/* 3. Google Tag Manager (noscript) 추가 */}
-      <noscript>
-        <iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-NHGV58D6"
-          height="0"
-          width="0"
-          style={{ display: "none", visibility: "hidden" }}
-        />
-      </noscript>
-
       <Navbar
         navItems={navItems}
         isGuest={!isLoggedIn}

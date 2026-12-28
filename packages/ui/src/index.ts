@@ -113,6 +113,7 @@ export { ADMIN_NAV_ITEMS, CLIENT_NAV_ITEMS } from "./widgets/Navbar/model/nav";
 export type { StyleOption } from "./components/Dropdown/StyleDropdown";
 
 export { ThemeProvider, useTheme } from "./widgets/Theme/model/ThemeContext";
+export { default as GoogleAnalytics } from "./components/GoogleAnalytics/GoogleAnalytics";
 export { default as ThemeScript } from "./widgets/Theme/ui/ThemeScript";
 export { default as ThemeToggle } from "./widgets/Theme/ui/ThemeToggle";
 export { default as LanguageToggle } from "./widgets/Language/ui/LanguageToggle";
