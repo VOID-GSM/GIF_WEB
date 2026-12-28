@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ProjectSearchInput } from "@repo/ui";
 import { matchesTeamQuery } from "@/shared/utils";
 
 interface TeamFilterProps {
@@ -18,7 +19,7 @@ export default function TeamFilter({
   value,
   onChange,
   placeholder = "팀명 검색",
-  widthClassName = "w-[140px] sm:w-[200px]",
+  widthClassName = "w-[180px] sm:w-[220px]",
 }: TeamFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,17 +40,15 @@ export default function TeamFilter({
 
   return (
     <div ref={containerRef} className={`relative ${widthClassName}`}>
-      <input
-        type="text"
+      <ProjectSearchInput
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange}
         onFocus={() => setIsOpen(true)}
         placeholder={placeholder}
-        className="w-full rounded-[8px] border border-gray-500 bg-white px-[10px] py-[6.5px] text-[12px] text-gray-500 outline-none transition-colors placeholder:text-gray-500 focus:border-yellow-600 dark:border-gray-600"
       />
 
       {isOpen && value.trim() !== "" && suggestions.length > 0 && (
-        <ul className="absolute top-[calc(100%+6px)] left-0 z-20 max-h-[220px] w-full overflow-y-auto rounded-[8px] border border-gray-100 bg-white shadow-new">
+        <ul className="absolute top-[calc(100%+6px)] left-0 z-20 max-h-[220px] w-full overflow-y-auto rounded-[16px] border border-gray-100 bg-white shadow-new">
           {suggestions.map((name) => (
             <li key={name}>
               <button
@@ -58,7 +57,7 @@ export default function TeamFilter({
                   onChange(name);
                   setIsOpen(false);
                 }}
-                className="w-full truncate px-[10px] py-2 text-left text-[12px] text-gray-700 transition-colors hover:bg-yellow-50"
+                className="w-full truncate px-4 py-2.5 text-left text-[14px] text-gray-700 transition-colors hover:bg-yellow-50"
               >
                 {name}
               </button>

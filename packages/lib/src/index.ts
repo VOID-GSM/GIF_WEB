@@ -17,6 +17,7 @@ export * from "./award/errors";
 export * from "./award/queryKeys";
 export * from "./award/api";
 export * from "./award/useGetAwardCandidates";
+export * from "./award/useGetAwardCandidateIntro";
 export * from "./award/useGetMyAwardVote";
 export * from "./award/useSaveAwardVote";
 export * from "./notification/types";

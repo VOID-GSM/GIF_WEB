@@ -12,7 +12,7 @@ import {
 import { useGetMyInfo } from "@/entities/mypage";
 
 import { canManageAwardSettings } from "./permissions";
-import VoteTabNav from "./VoteTabNav";
+import VotePageLayout from "./VotePageLayout";
 
 const PHASE_LABEL: Record<VotePhase, string> = {
   unscheduled: "기간 미설정",
@@ -35,9 +35,7 @@ export default function VoteSettingsView() {
   const { data, isPending, isError } = useGetAwardSettings({ enabled: isMaster });
 
   return (
-    <div className="flex min-h-dvh flex-col gap-8 bg-background px-4 py-10 sm:px-10">
-      <VoteTabNav />
-
+    <VotePageLayout>
       {isMyInfoPending ? (
         <p className="text-gray-500">불러오는 중...</p>
       ) : !isMaster ? (
@@ -53,7 +51,7 @@ export default function VoteSettingsView() {
       ) : (
         <SettingsForm setting={data} />
       )}
-    </div>
+    </VotePageLayout>
   );
 }
 
@@ -65,7 +63,7 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
     patch({ [key]: checked });
 
   return (
-    <div className="grid w-full max-w-[1000px] items-start gap-6 xl:grid-cols-2">
+    <div className="grid w-full items-start gap-6 xl:grid-cols-2">
       <SettingSection title="투표자">
         <ToggleRow
           label="학생"
@@ -141,6 +139,12 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           disabled={isPending}
           onChange={toggle("showVoteCount")}
         />
+        {phase !== "ended" && (
+          <p className="text-[12px] break-keep text-gray-500">
+            투표가 끝나기 전에 공개하면 현재 1위가 실시간으로 보입니다. 수상팀은
+            투표가 끝난 뒤 최종 결과로 확정됩니다.
+          </p>
+        )}
       </SettingSection>
     </div>
   );

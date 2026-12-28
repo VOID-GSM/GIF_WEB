@@ -5,6 +5,8 @@ export const awardQueryKeys = {
   all: ["award"] as const,
   myVote: ["award", "vote"] as const,
   candidates: (grade: AwardGrade) => ["award", "candidates", grade] as const,
+  candidateIntro: (projectId: number) =>
+    ["award", "candidateIntro", projectId] as const,
   settings: ["award", "settings"] as const,
   result: (type: string, grade: AwardGrade) =>
     ["award", "result", type, grade] as const,
