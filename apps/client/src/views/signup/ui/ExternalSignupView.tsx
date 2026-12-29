@@ -11,9 +11,9 @@ import {
   EXTERNAL_PROFILE_ERROR_CODES,
   EXTERNAL_TERMS,
   formatPhoneNumber,
-  isValidPhoneNumber,
   normalizePhoneNumber,
   TermsAgreement,
+  toNationalPhoneNumber,
   usePostExternalProfile,
 } from "@/entities/signup";
 import { PUBLIC_HOME_PATH, SEARCH_PARAM_KEYS } from "@/shared/constants";
@@ -57,7 +57,8 @@ export default function ExternalSignupView() {
   }, [me, shouldLeave, returnTo, router]);
 
   const trimmedName = name.trim();
-  const isPhoneValid = isValidPhoneNumber(phone);
+  const nationalPhone = toNationalPhoneNumber(phone);
+  const isPhoneValid = nationalPhone !== null;
   const showPhoneFormatError = isPhoneTouched && phone !== "" && !isPhoneValid;
   const canSubmit =
     trimmedName.length > 0 &&
@@ -73,12 +74,13 @@ export default function ExternalSignupView() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || !nationalPhone) return;
 
     mutate(
       {
         name: trimmedName,
-        phone: normalizePhoneNumber(phone),
+        // 국가번호(+82·+81)는 국내 형식으로 바꿔 보낸다.
+        phone: nationalPhone,
         agreedTerms: true,
         over14: true,
       },
@@ -171,12 +173,12 @@ export default function ExternalSignupView() {
             <input
               id={phoneId}
               type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
+              inputMode="tel"
+              autoComplete="tel"
               value={formatPhoneNumber(phone)}
               onChange={(e) => handlePhoneChange(e.target.value)}
               onBlur={() => setIsPhoneTouched(true)}
-              placeholder="010-0000-0000"
+              placeholder={t("phonePlaceholder")}
               aria-invalid={!!phoneMessage}
               aria-describedby={phoneMessage ? `${phoneId}-error` : undefined}
               className={`h-8 rounded border px-2 text-[12px] text-black outline-none ${
