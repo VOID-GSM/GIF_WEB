@@ -56,9 +56,11 @@ export default function RetrospectiveLikeButton({
         <button
           type="button"
           onClick={onShowLikeUsers}
+          // 토글이 서버에 반영되기 전에 열면 방금 누른 좋아요가 목록에서 어긋나므로 끝날 때까지 막는다
+          disabled={toggle.isPending}
           aria-label={tLikeUsers("openLabel", { count: likeCount })}
           title={tLikeUsers("open")}
-          className="cursor-pointer py-1 pr-2.5 pl-1 underline-offset-2 transition-colors hover:bg-gray-900/5 hover:underline"
+          className="cursor-pointer py-1 pr-2.5 pl-1 underline-offset-2 transition-colors enabled:hover:bg-gray-900/5 enabled:hover:underline disabled:cursor-default"
         >
           {likeCount.toLocaleString()}
         </button>

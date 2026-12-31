@@ -192,12 +192,14 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => onOpenLikeUsers(comment.id)}
+                // 토글이 서버에 반영되기 전에 열면 방금 누른 좋아요가 목록에서 어긋나므로 끝날 때까지 막는다
+                disabled={toggleLike.isPending}
                 aria-label={tLikeUsers("openLabel", {
                   count: comment.likeCount,
                 })}
                 title={tLikeUsers("open")}
                 // 눌러서 목록을 여는 버튼이라는 게 보이도록 칩 모양 + 화살표로 그린다
-                className="flex cursor-pointer items-center gap-0.5 rounded-full bg-gray-100 py-0.5 pr-1.5 pl-2 font-semibold text-gray-600 ring-1 ring-gray-200 transition-colors ring-inset hover:bg-gray-200 hover:text-gray-900 dark:ring-gray-600"
+                className="flex cursor-pointer items-center gap-0.5 rounded-full bg-gray-100 py-0.5 pr-1.5 pl-2 font-semibold text-gray-600 ring-1 ring-gray-200 transition-colors ring-inset enabled:hover:bg-gray-200 enabled:hover:text-gray-900 disabled:cursor-default dark:ring-gray-600"
               >
                 {tLikeUsers("count", {
                   count: comment.likeCount.toLocaleString(),
