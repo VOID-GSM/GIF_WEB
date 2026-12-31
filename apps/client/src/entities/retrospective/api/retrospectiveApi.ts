@@ -44,6 +44,7 @@ interface ServerRetrospectiveBase {
   likeCount?: number;
   liked?: boolean;
   commentCount?: number;
+  hidden?: boolean;
 }
 
 type ServerListRetrospectiveResponse = ServerRetrospectiveBase;
@@ -122,6 +123,7 @@ function mapListResponse(
     likeCount: response.likeCount,
     liked: response.liked,
     commentCount: response.commentCount,
+    hidden: response.hidden ?? false,
   };
 }
 

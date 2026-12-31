@@ -17,6 +17,7 @@ export { useCreateRetrospectiveComment } from "./hooks/useCreateRetrospectiveCom
 export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveComment";
 export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
+export { useReportRetrospective } from "./hooks/useReportRetrospective";
 export {
   retrospectiveMutationKeys,
   retrospectiveQueryKeys,
@@ -37,6 +38,7 @@ export {
   COMMENT_REPORT_REASONS,
   RETROSPECTIVE_IMAGE_EXTENSIONS,
 } from "./model/constants";
+export { getErrorStatus } from "./lib/getErrorStatus";
 export { getAuthorProfilePath } from "./lib/getAuthorProfilePath";
 export { useUploadRetrospectiveImage } from "./hooks/useUploadRetrospectiveImage";
 export {
@@ -65,6 +67,6 @@ export type {
   RetrospectiveCommentPageResponse,
   RetrospectiveLikeResponse,
   CommentReportReason,
-  ReportCommentRequest,
+  ReportRequest,
   RetrospectiveImageUploadResponse,
 } from "./model/type";

@@ -6,9 +6,9 @@ import { toast } from "sonner";
 
 import { reportRetrospectiveComment } from "../api/retrospectiveEngagementApi";
 import { getErrorStatus } from "../lib/getErrorStatus";
-import type { ReportCommentRequest } from "../model/type";
+import type { ReportRequest } from "../model/type";
 
-interface ReportVariables extends ReportCommentRequest {
+interface ReportVariables extends ReportRequest {
   commentId: number;
 }
 
