@@ -34,7 +34,11 @@ function CommentForm({ retrospectiveId }: { retrospectiveId: number }) {
 
   const submit = () => {
     if (!canSubmit) return;
-    createComment.mutate(trimmed, { onSuccess: () => setContent("") });
+    // 요청 중에 이어 쓴 내용은 지우지 않는다. 보낸 내용 그대로일 때만 비운다.
+    createComment.mutate(trimmed, {
+      onSuccess: () =>
+        setContent((current) => (current.trim() === trimmed ? "" : current)),
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
