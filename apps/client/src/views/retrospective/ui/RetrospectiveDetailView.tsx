@@ -97,6 +97,19 @@ export default function RetrospectiveDetailView({
                 {data.title || t("untitled")}
               </h1>
 
+              {!!data.tags?.length && (
+                <ul className="flex flex-wrap gap-1.5">
+                  {data.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full bg-yellow-50 px-2.5 py-1 text-[12px] font-medium text-gray-900"
+                    >
+                      #{tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[12px] text-gray-400">
