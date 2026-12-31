@@ -118,11 +118,9 @@ export default function ProjectDetailView({
           project={project}
           memberImages={memberImages}
           links={
-            // 링크 조회는 로그인이 필요하다 (외부 사용자는 조회 가능).
+            // 링크 조회는 비로그인·외부 사용자도 가능하다 (GIF_SERVER#511). 추가·수정·삭제는 내 팀만.
             // 다른 팀은 등록된 링크가 있을 때만 노출된다.
-            !isGuest && (
-              <ProjectLinkSection projectId={projectId} editable={isMine} />
-            )
+            <ProjectLinkSection projectId={projectId} editable={isMine} />
           }
           actions={
             <>
