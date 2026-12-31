@@ -7,6 +7,7 @@ import { Chevron, Markdown } from "@repo/ui";
 
 import {
   CATEGORY_COLOR,
+  getAuthorProfilePath,
   useDeleteRetrospective,
   useGetRetrospectiveDetail,
   useToggleBookmark,
@@ -28,6 +29,8 @@ export default function RetrospectiveDetailView({
     useToggleBookmark();
   const { mutate: deleteRetrospective, isPending: isDeleting } =
     useDeleteRetrospective();
+
+  const authorProfilePath = data ? getAuthorProfilePath(data) : null;
 
   const handleDelete = (id: number) => {
     if (
@@ -70,7 +73,7 @@ export default function RetrospectiveDetailView({
             </p>
             <Link
               href="/retrospective"
-              className="cursor-pointer text-[13px] font-medium text-yellow-700 underline underline-offset-2 hover:text-yellow-800"
+              className="cursor-pointer text-[13px] font-medium text-gray-900 underline underline-offset-2 hover:text-gray-600"
             >
               {t("backToList")}
             </Link>
@@ -96,10 +99,35 @@ export default function RetrospectiveDetailView({
                 {data.title || t("untitled")}
               </h1>
 
+              {!!data.tags?.length && (
+                <ul className="flex flex-wrap gap-1.5">
+                  {data.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full bg-yellow-50 px-2.5 py-1 text-[12px] font-medium text-gray-900"
+                    >
+                      #{tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[12px] text-gray-400">
-                    {data.authorName} · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
+                    {authorProfilePath ? (
+                      <Link
+                        href={authorProfilePath}
+                        className="cursor-pointer font-medium text-gray-600 transition-colors hover:text-gray-900 hover:underline hover:underline-offset-2"
+                      >
+                        {data.authorName}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-gray-600">
+                        {data.authorName}
+                      </span>
+                    )}{" "}
+                    · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
                     {data.createdAt.slice(0, 10)}
                   </span>
 
@@ -110,7 +138,7 @@ export default function RetrospectiveDetailView({
                         onClick={() =>
                           router.push(`/retrospective/write?id=${data.id}`)
                         }
-                        className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-yellow-600 hover:text-yellow-700"
+                        className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-yellow-600 hover:text-gray-900"
                       >
                         {t("edit")}
                       </button>
@@ -128,7 +156,7 @@ export default function RetrospectiveDetailView({
                   {data.teamName && data.projectId !== undefined && (
                     <Link
                       href={`/projects/${data.projectId}`}
-                      className="cursor-pointer text-[12px] font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-yellow-700 hover:decoration-yellow-600"
+                      className="cursor-pointer text-[12px] font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-yellow-600"
                     >
                       {data.teamName}
                     </Link>
@@ -155,7 +183,7 @@ export default function RetrospectiveDetailView({
                     }
                     className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 enabled:hover:scale-105 enabled:active:brightness-95 disabled:cursor-not-allowed ${
                       data.isBookmarked
-                        ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+                        ? "border-yellow-600 bg-yellow-50 text-gray-900"
                         : "border-gray-200 bg-white text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-700"
                     }`}
                   >
@@ -171,7 +199,11 @@ export default function RetrospectiveDetailView({
               className="animate-fade-in-up mt-6"
               style={{ animationDelay: "40ms" }}
             >
-              <Markdown content={data.content} className="text-[14px]" />
+              {/* 공용 Markdown은 13px 기준이라, 본문을 읽는 상세 화면에서는 글자·제목·간격을 키운다 */}
+              <Markdown
+                content={data.content}
+                className="text-[16px] leading-[1.8] text-gray-800 [&_code]:text-[14px] [&_h1]:text-[24px] [&_h2]:text-[20px] [&_h3]:text-[17px] [&_li]:my-1 [&_p]:my-3 [&_pre]:text-[14px]"
+              />
             </div>
 
             {/* 관련 작업 */}

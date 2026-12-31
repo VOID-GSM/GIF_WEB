@@ -9,6 +9,7 @@ export {
   formatPhoneNumber,
   isValidPhoneNumber,
   normalizePhoneNumber,
+  toNationalPhoneNumber,
 } from "./model/phone";
 export { EXTERNAL_PROFILE_ERROR_CODES } from "./model/types";
 export type {
