@@ -312,6 +312,7 @@ export default function NoticeCreateView() {
             onAdd={addImages}
             onRemove={removeImage}
             inputRef={imageInputRef}
+            disabled={isPending}
           />
         </div>
 

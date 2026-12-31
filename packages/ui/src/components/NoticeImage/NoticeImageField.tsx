@@ -21,6 +21,8 @@ interface NoticeImageFieldProps {
   onRemove: (previewUrl: string) => void;
   // 마크다운 툴바의 이미지 버튼에서도 파일 선택창을 열 수 있게 앱이 ref를 넘긴다.
   inputRef: RefObject<HTMLInputElement | null>;
+  // 등록 요청을 보낸 뒤에는 바꿔도 공지에 반영되지 않으므로 추가·삭제를 막는다.
+  disabled?: boolean;
 }
 
 // 공지 작성 화면의 이미지 첨부 — 상태와 업로드는 @repo/lib의 useNoticeImages가 맡는다.
@@ -29,6 +31,7 @@ export default function NoticeImageField({
   onAdd,
   onRemove,
   inputRef,
+  disabled = false,
 }: NoticeImageFieldProps) {
   const t = useTranslations("noticeImage");
 
@@ -76,8 +79,9 @@ export default function NoticeImageField({
             <button
               type="button"
               onClick={() => onRemove(previewUrl)}
+              disabled={disabled}
               aria-label={t("remove", { name })}
-              className="absolute top-1 right-1 grid size-5 cursor-pointer place-items-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
+              className="absolute top-1 right-1 grid size-5 cursor-pointer place-items-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Close width={8} height={8} aria-hidden="true" />
             </button>
@@ -88,8 +92,9 @@ export default function NoticeImageField({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
+              disabled={disabled}
               aria-label={t("addLabel")}
-              className="flex size-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gray-300 bg-white text-[11px] font-medium text-gray-500 transition-colors hover:border-gray-400 hover:text-gray-700"
+              className="flex size-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gray-300 bg-white text-[11px] font-medium text-gray-500 transition-colors hover:border-gray-400 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus width={12} height={12} aria-hidden="true" />
               {t("add")}
@@ -98,8 +103,10 @@ export default function NoticeImageField({
         )}
       </ul>
 
+      {/* 비활성화된 input은 click()으로도 열리지 않아, 툴바의 이미지 버튼도 함께 막힌다. */}
       <input
         ref={inputRef}
+        disabled={disabled}
         type="file"
         accept={ACCEPT}
         multiple
