@@ -7,6 +7,7 @@ import { Chevron, Markdown } from "@repo/ui";
 
 import {
   CATEGORY_COLOR,
+  getAuthorProfilePath,
   useDeleteRetrospective,
   useGetRetrospectiveDetail,
   useToggleBookmark,
@@ -30,7 +31,9 @@ export default function RetrospectiveDetailView({
   const { mutate: deleteRetrospective, isPending: isDeleting } =
     useDeleteRetrospective();
 
-  const handleDelete = (id: number) => {
+  const authorProfilePath = data ? getAuthorProfilePath(data) : null;
+
+  const handleDelete =(id: number) => {
     if (
       !window.confirm(
         t("deleteConfirm"),
@@ -113,7 +116,19 @@ export default function RetrospectiveDetailView({
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[12px] text-gray-400">
-                    {data.authorName} · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
+                    {authorProfilePath ? (
+                      <Link
+                        href={authorProfilePath}
+                        className="cursor-pointer font-medium text-gray-600 transition-colors hover:text-gray-900 hover:underline hover:underline-offset-2"
+                      >
+                        {data.authorName}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-gray-600">
+                        {data.authorName}
+                      </span>
+                    )}{" "}
+                    · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
                     {data.createdAt.slice(0, 10)}
                   </span>
 

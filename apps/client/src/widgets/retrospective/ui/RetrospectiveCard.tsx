@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import {
   CATEGORY_COLOR,
+  getAuthorProfilePath,
   type ListRetrospectiveResponse,
 } from "@/entities/retrospective";
 
@@ -34,6 +35,7 @@ export default function RetrospectiveCard({
     isBookmarked,
     createdAt,
   } = retrospective;
+  const authorProfilePath = getAuthorProfilePath(retrospective);
 
   return (
     <article
@@ -88,9 +90,18 @@ export default function RetrospectiveCard({
 
       <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
         <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-gray-400">
-          <span className="shrink-0 font-medium text-gray-600">
-            {authorName}
-          </span>
+          {authorProfilePath ? (
+            <Link
+              href={authorProfilePath}
+              className="shrink-0 cursor-pointer font-medium text-gray-600 transition-colors hover:text-gray-900 hover:underline hover:underline-offset-2"
+            >
+              {authorName}
+            </Link>
+          ) : (
+            <span className="shrink-0 font-medium text-gray-600">
+              {authorName}
+            </span>
+          )}
           <span className="shrink-0">
             · {t("grade", { grade })} · {createdAt.slice(0, 10)}
           </span>
