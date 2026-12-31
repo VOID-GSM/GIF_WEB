@@ -80,6 +80,16 @@ export default function Markdown({ content, className = "" }: MarkdownProps) {
             </blockquote>
           ),
           hr: () => <hr className="my-3 border-gray-200" />,
+          img: ({ src, alt }) =>
+            typeof src === "string" && src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={src}
+                alt={alt ?? ""}
+                loading="lazy"
+                className="my-2 h-auto max-w-full rounded-[8px] border border-gray-200"
+              />
+            ) : null,
           table: ({ children }) => (
             <div className="my-2 overflow-x-auto">
               <table className="w-full border-collapse text-left">
