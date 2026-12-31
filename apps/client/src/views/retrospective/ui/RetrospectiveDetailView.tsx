@@ -11,7 +11,6 @@ import {
   useGetRetrospectiveDetail,
   useToggleBookmark,
 } from "@/entities/retrospective";
-import AiSummaryCard from "@/widgets/retrospective/ui/AiSummaryCard";
 import RelatedWorkCard from "@/widgets/retrospective/ui/RelatedWorkCard";
 
 interface RetrospectiveDetailViewProps {
@@ -165,14 +164,6 @@ export default function RetrospectiveDetailView({
                   </button>
                 )}
               </div>
-            </div>
-
-            {/* AI 요약 */}
-            <div
-              className="animate-fade-in-up mt-5"
-              style={{ animationDelay: "20ms" }}
-            >
-              <AiSummaryCard content={data.content} />
             </div>
 
             {/* 본문 */}

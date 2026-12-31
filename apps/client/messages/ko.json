@@ -466,8 +466,6 @@
         "structure": "구조 추천",
         "portfolio": "포트폴리오로 변환"
       },
-      "summary": "AI 요약",
-      "summarizing": "내용을 요약하는 중...",
       "generating": "생성 중…",
       "pending": "AI가 결과를 만들고 있습니다…",
       "minContentHint": "본문을 {min}자 이상 쓰면 다듬기와 포트폴리오 변환을 쓸 수 있어요.",

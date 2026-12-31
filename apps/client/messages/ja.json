@@ -466,8 +466,6 @@
         "structure": "構成のおすすめ",
         "portfolio": "ポートフォリオに変換"
       },
-      "summary": "AI要約",
-      "summarizing": "内容を要約しています...",
       "generating": "生成中…",
       "pending": "AIが結果を作成しています…",
       "minContentHint": "本文を{min}文字以上書くと、整える機能とポートフォリオ変換が使えます。",
