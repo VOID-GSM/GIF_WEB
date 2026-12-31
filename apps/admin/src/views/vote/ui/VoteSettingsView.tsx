@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { getVotePhase, parseKstDateTime, type VotePhase } from "@repo/ui";
+import {
+  getVotePhase,
+  hasVoteStarted,
+  parseKstDateTime,
+  type VotePhase,
+} from "@repo/ui";
 
 import {
   useGetAwardSettings,
@@ -38,9 +43,9 @@ const PHASE_STYLE: Record<SettingPhase, string> = {
 function getSettingPhase(setting: AwardSetting, now = Date.now()): SettingPhase {
   const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen, now);
   if (phase !== "upcoming") return phase;
-  const start = parseKstDateTime(setting.startAt);
-  const isWithinPeriod = start !== null && now >= start;
-  return isWithinPeriod && setting.popularPublished && !setting.worstEnabled
+  return hasVoteStarted(setting.startAt, now) &&
+    setting.popularPublished &&
+    !setting.worstEnabled
     ? "closedByNotice"
     : phase;
 }
@@ -131,14 +136,7 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           key={`${setting.startAt}-${setting.endAt}`}
           setting={setting}
           isPending={isPending}
-          // 지난 회차의 성적 공지·인기상 공개가 남아 있으면 새 기간에도 인기상 투표가 닫혀 있으므로 공개를 함께 끈다.
-          onSave={(period) =>
-            patch(
-              setting.popularPublished
-                ? { ...period, popularPublished: false }
-                : period,
-            )
-          }
+          onSave={(body) => patch(body)}
         />
       </SettingSection>
 
@@ -178,6 +176,11 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
 const toInputValue = (value: string | null) => value?.slice(0, 16) ?? "";
 const toServerValue = (value: string) => `${value}:00`;
 
+const isFuture = (value: string, now = Date.now()) => {
+  const time = parseKstDateTime(value);
+  return time !== null && time > now;
+};
+
 function PeriodForm({
   setting,
   isPending,
@@ -185,10 +188,21 @@ function PeriodForm({
 }: {
   setting: AwardSetting;
   isPending: boolean;
-  onSave: (period: { startAt: string; endAt: string }) => void;
+  onSave: (body: {
+    startAt: string;
+    endAt: string;
+    popularPublished?: false;
+  }) => void;
 }) {
   const [startAt, setStartAt] = useState(toInputValue(setting.startAt));
   const [endAt, setEndAt] = useState(toInputValue(setting.endAt));
+  const [reopenPopular, setReopenPopular] = useState(false);
+
+  // 인기상 공개가 켜져 있으면 성적 공지와 함께 인기상 투표가 닫혀 있을 수 있다(지난 회차 공지가 남은 경우 포함).
+  // 공개를 끄면 서버가 확정한 수상팀·동점 결정을 지우므로, 새 종료 시각이 미래일 때만 담당자가 골라서 끈다.
+  const canReopenPopular =
+    setting.popularPublished && !!endAt && isFuture(toServerValue(endAt));
+  const willReopenPopular = canReopenPopular && reopenPopular;
 
   const isChanged =
     startAt !== toInputValue(setting.startAt) ||
@@ -202,7 +216,11 @@ function PeriodForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (isInvalid) return;
-        onSave({ startAt: toServerValue(startAt), endAt: toServerValue(endAt) });
+        onSave({
+          startAt: toServerValue(startAt),
+          endAt: toServerValue(endAt),
+          ...(willReopenPopular && { popularPublished: false }),
+        });
       }}
     >
       {/* 2열 배치에서 카드가 좁아지면 시작·종료 입력을 줄바꿈한다. */}
@@ -214,10 +232,19 @@ function PeriodForm({
         시작·종료 시각을 포함하며 한국 시간 기준입니다. 투표를 일찍 닫으려면 종료
         시각을 지금보다 이전으로 바꿔 주세요.
       </p>
-      {setting.popularPublished && (
-        <p className="text-[12px] break-keep text-gray-500">
-          기간을 저장하면 인기상 공개가 꺼져 인기상 투표가 다시 열립니다.
-        </p>
+      {canReopenPopular && (
+        <label className="flex cursor-pointer items-start gap-2 text-[12px] break-keep text-gray-600">
+          <input
+            type="checkbox"
+            checked={reopenPopular}
+            onChange={(event) => setReopenPopular(event.target.checked)}
+            className="mt-0.5 cursor-pointer accent-yellow-600"
+          />
+          <span>
+            인기상 투표도 다시 열기: 인기상 공개를 끕니다. 확정한 인기상
+            수상팀과 동점 결정이 지워지고, 다시 공개해도 복구되지 않습니다.
+          </span>
+        </label>
       )}
       {startAt && endAt && startAt >= endAt && (
         <p className="text-[12px] text-red-600">
@@ -226,7 +253,7 @@ function PeriodForm({
       )}
       <button
         type="submit"
-        disabled={isPending || !isChanged || isInvalid}
+        disabled={isPending || !(isChanged || willReopenPopular) || isInvalid}
         className="w-fit cursor-pointer rounded-[10px] bg-yellow-600 px-5 py-2 text-sm font-semibold text-gray-900 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
       >
         기간 저장
