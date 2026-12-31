@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { getVotePhase, type VotePhase } from "@repo/ui";
+import { getVotePhase, parseKstDateTime, type VotePhase } from "@repo/ui";
 
 import {
   useGetAwardSettings,
@@ -14,19 +14,36 @@ import { useGetMyInfo } from "@/entities/mypage";
 import { canManageAwardSettings } from "./permissions";
 import VotePageLayout from "./VotePageLayout";
 
-const PHASE_LABEL: Record<VotePhase, string> = {
+// closedByNotice: 기간 안이지만 인기상 결과가 공지돼(성적 공지 + 인기상 공개) 투표할 상이 없다.
+type SettingPhase = VotePhase | "closedByNotice";
+
+const PHASE_LABEL: Record<SettingPhase, string> = {
   unscheduled: "기간 미설정",
   upcoming: "시작 전",
   open: "투표 중",
   ended: "투표 종료",
+  closedByNotice: "결과 공지로 마감",
 };
 
-const PHASE_STYLE: Record<VotePhase, string> = {
+const PHASE_STYLE: Record<SettingPhase, string> = {
   unscheduled: "bg-gray-100 text-gray-600",
   upcoming: "bg-yellow-50 text-yellow-800",
   open: "bg-green-50 text-green-700",
   ended: "bg-red-50 text-red-700",
+  closedByNotice: "bg-red-50 text-red-700",
 };
+
+// 서버는 인기상 결과가 공지되면 기간이 남아 있어도 인기상 투표를 닫고, 워스트상도 꺼져 있으면 isOpen=false를 준다.
+// 설정의 endAt은 저장한 기간 그대로라 getVotePhase만 쓰면 "시작 전"으로 보이므로 따로 가린다.
+function getSettingPhase(setting: AwardSetting, now = Date.now()): SettingPhase {
+  const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen, now);
+  if (phase !== "upcoming") return phase;
+  const start = parseKstDateTime(setting.startAt);
+  const isWithinPeriod = start !== null && now >= start;
+  return isWithinPeriod && setting.popularPublished && !setting.worstEnabled
+    ? "closedByNotice"
+    : phase;
+}
 
 // 인기상·워스트상 투표 설정 (MASTER). 운영 기준이 정해지지 않아 모두 설정으로 조절한다.
 export default function VoteSettingsView() {
@@ -57,7 +74,7 @@ export default function VoteSettingsView() {
 
 function SettingsForm({ setting }: { setting: AwardSetting }) {
   const { mutate: patch, isPending } = usePatchAwardSettings();
-  const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen);
+  const phase = getSettingPhase(setting);
 
   const toggle = (key: AwardSettingToggleKey) => (checked: boolean) =>
     patch({ [key]: checked });
@@ -114,14 +131,21 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           key={`${setting.startAt}-${setting.endAt}`}
           setting={setting}
           isPending={isPending}
-          onSave={(period) => patch(period)}
+          // 지난 회차의 성적 공지·인기상 공개가 남아 있으면 새 기간에도 인기상 투표가 닫혀 있으므로 공개를 함께 끈다.
+          onSave={(period) =>
+            patch(
+              setting.popularPublished
+                ? { ...period, popularPublished: false }
+                : period,
+            )
+          }
         />
       </SettingSection>
 
       <SettingSection title="결과 공개">
         <ToggleRow
           label="인기상 공개"
-          description="등수 페이지에 인기상 수상팀을 보여줍니다. 본상 순위 공지 후에 노출됩니다."
+          description="등수 페이지에 인기상 수상팀을 보여줍니다. 본상 순위 공지 후에 노출되며, 공지와 공개가 모두 되면 기간이 남아 있어도 인기상 투표가 닫힙니다."
           checked={setting.popularPublished}
           disabled={isPending}
           onChange={toggle("popularPublished")}
@@ -139,7 +163,7 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           disabled={isPending}
           onChange={toggle("showVoteCount")}
         />
-        {phase !== "ended" && (
+        {phase !== "ended" && phase !== "closedByNotice" && (
           <p className="text-[12px] break-keep text-gray-500">
             투표가 끝나기 전에 공개하면 현재 1위가 실시간으로 보입니다. 수상팀은
             투표가 끝난 뒤 최종 결과로 확정됩니다.
@@ -190,6 +214,11 @@ function PeriodForm({
         시작·종료 시각을 포함하며 한국 시간 기준입니다. 투표를 일찍 닫으려면 종료
         시각을 지금보다 이전으로 바꿔 주세요.
       </p>
+      {setting.popularPublished && (
+        <p className="text-[12px] break-keep text-gray-500">
+          기간을 저장하면 인기상 공개가 꺼져 인기상 투표가 다시 열립니다.
+        </p>
+      )}
       {startAt && endAt && startAt >= endAt && (
         <p className="text-[12px] text-red-600">
           시작 시각은 종료 시각보다 이전이어야 합니다.
