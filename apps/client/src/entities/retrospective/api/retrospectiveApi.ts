@@ -284,6 +284,10 @@ export async function toggleRetrospectiveBookmark(
   return data;
 }
 
+// 기본 timeout(10초)으로는 느린 회선에서 10MB 이미지가 다 올라가기 전에 끊긴다
+// (5Mbps 기준 약 16초). 최대 크기를 여유 있게 보낼 수 있도록 따로 늘린다.
+const IMAGE_UPLOAD_TIMEOUT_MS = 60_000;
+
 // POST /api/retrospective/image — 본문에 넣거나 썸네일로 쓸 이미지를 올린다.
 // png·jpg·jpeg·gif·webp 만 받고(그 밖 400), 10MB 를 넘으면 413.
 export async function uploadRetrospectiveImage(
@@ -294,7 +298,10 @@ export async function uploadRetrospectiveImage(
   const { data } = await apiClient.post<RetrospectiveImageUploadResponse>(
     "/api/retrospective/image",
     formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: IMAGE_UPLOAD_TIMEOUT_MS,
+    },
   );
   return data;
 }
