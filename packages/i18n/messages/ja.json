@@ -88,6 +88,7 @@
     "optional": "任意",
     "hint": "png、jpg、gif、webp画像を1枚{size}MBまで添付できます。",
     "add": "追加",
+    "addLabel": "画像を追加",
     "uploading": "送信中",
     "remove": "{name} の添付を削除",
     "uploadError": "{name} をアップロードできませんでした。もう一度お試しください。",

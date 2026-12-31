@@ -88,6 +88,7 @@
     "optional": "선택",
     "hint": "png, jpg, gif, webp 이미지를 장당 {size}MB까지 첨부할 수 있습니다.",
     "add": "추가",
+    "addLabel": "이미지 추가",
     "uploading": "올리는 중",
     "remove": "{name} 첨부 삭제",
     "uploadError": "{name} 이미지를 올리지 못했습니다. 다시 시도해주세요.",

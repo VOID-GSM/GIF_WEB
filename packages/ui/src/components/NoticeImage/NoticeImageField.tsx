@@ -88,6 +88,7 @@ export default function NoticeImageField({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
+              aria-label={t("addLabel")}
               className="flex size-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gray-300 bg-white text-[11px] font-medium text-gray-500 transition-colors hover:border-gray-400 hover:text-gray-700"
             >
               <Plus width={12} height={12} aria-hidden="true" />
