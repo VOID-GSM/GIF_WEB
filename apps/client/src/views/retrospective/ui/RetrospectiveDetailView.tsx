@@ -202,7 +202,7 @@ export default function RetrospectiveDetailView({
               {/* 공용 Markdown은 13px 기준이라, 본문을 읽는 상세 화면에서는 글자·제목·간격을 키운다 */}
               <Markdown
                 content={data.content}
-                className="text-[16px] leading-[1.8] text-gray-800 [&_code]:text-[14px] [&_h1]:text-[24px] [&_h2]:text-[20px] [&_h3]:text-[17px] [&_li]:my-1 [&_p]:my-3 [&_pre]:text-[14px]"
+                className="text-[16px] leading-[1.8]! text-gray-800 [&_code]:text-[14px] [&_h1]:text-[24px] [&_h2]:text-[20px] [&_h3]:text-[17px] [&_li]:my-1 [&_p]:my-3 [&_pre]:text-[14px]"
               />
             </div>
 
