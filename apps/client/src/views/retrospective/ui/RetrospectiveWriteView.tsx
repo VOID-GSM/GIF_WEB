@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Chevron } from "@repo/ui";
 
@@ -56,6 +56,9 @@ export default function RetrospectiveWriteView({
   // 상세 API는 작성 완료된 글만 돌려준다 (임시 저장 글 id는 404).
   // 임시 저장 글은 목록 응답에 본문까지 있어서 handleSelectDraft에서 바로 채운다.
   const { data: retrospective } = useGetRetrospectiveDetail(retrospectiveId);
+  // 상세는 좋아요·댓글 수만 바뀌어도 다시 내려오므로, 글마다 처음 한 번만 폼을 채운다.
+  // (재조회 때마다 채우면 저장하지 않은 수정 내용이 서버 값으로 덮인다)
+  const filledIdRef = useRef<number | null>(null);
 
   const { mutate: submit, isPending: isSubmitting } = useUpsertRetrospective();
   // 보기 모드에 따라 패널이 다른 위치에 그려져도 결과·요청이 유지되도록 상태는 여기서 한 번만 만든다
@@ -87,6 +90,9 @@ export default function RetrospectiveWriteView({
       router.replace(`/retrospective/${retrospective.id}`);
       return;
     }
+
+    if (filledIdRef.current === retrospective.id) return;
+    filledIdRef.current = retrospective.id;
 
     startTransition(() => {
       setEditingId(retrospective.id);
