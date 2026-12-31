@@ -1,5 +1,10 @@
 import { apiClient } from "@repo/lib";
 
+import {
+  LIKE_USER_PAGE_SIZE,
+  type LikeUserPageResponse,
+} from "@/entities/engagement";
+
 import { RETROSPECTIVE_COMMENT_PAGE_SIZE } from "../model/constants";
 import type {
   ReportCommentRequest,
@@ -76,4 +81,31 @@ export async function reportRetrospectiveComment(
     `/api/retrospective/${retrospectiveId}/comments/${commentId}/report`,
     { reason: body.reason, detail: detail || undefined },
   );
+}
+
+// 좋아요한 사람 — 기록 작성자만 볼 수 있다 (아니면 403). 최근에 누른 순, page 는 1부터.
+export async function getRetrospectiveLikeUsers(
+  retrospectiveId: number,
+  page = 1,
+  size = LIKE_USER_PAGE_SIZE,
+): Promise<LikeUserPageResponse> {
+  const { data } = await apiClient.get<LikeUserPageResponse>(
+    `/api/retrospective/${retrospectiveId}/likes`,
+    { params: { page, size } },
+  );
+  return data;
+}
+
+// 댓글 좋아요한 사람 — 댓글 작성자만 볼 수 있다. 숨김·삭제된 댓글은 404.
+export async function getRetrospectiveCommentLikeUsers(
+  retrospectiveId: number,
+  commentId: number,
+  page = 1,
+  size = LIKE_USER_PAGE_SIZE,
+): Promise<LikeUserPageResponse> {
+  const { data } = await apiClient.get<LikeUserPageResponse>(
+    `/api/retrospective/${retrospectiveId}/comments/${commentId}/likes`,
+    { params: { page, size } },
+  );
+  return data;
 }

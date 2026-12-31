@@ -17,6 +17,8 @@ export { useCreateRetrospectiveComment } from "./hooks/useCreateRetrospectiveCom
 export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveComment";
 export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
+export { useGetRetrospectiveLikeUsers } from "./hooks/useGetRetrospectiveLikeUsers";
+export { useGetRetrospectiveCommentLikeUsers } from "./hooks/useGetRetrospectiveCommentLikeUsers";
 export {
   retrospectiveMutationKeys,
   retrospectiveQueryKeys,

@@ -4,6 +4,9 @@ export const retrospectiveQueryKeys = {
   all: ["retrospective"] as const,
   detail: (id: number) => ["retrospective", id] as const,
   comments: (id: number) => ["retrospective-comments", id] as const,
+  likeUsers: (id: number) => ["retrospective-likes", id] as const,
+  commentLikeUsers: (id: number, commentId: number) =>
+    ["retrospective-likes", id, "comments", commentId] as const,
 };
 
 // 이미지 업로드는 에디터·썸네일 선택이 각자 요청하므로, 작성 화면이 업로드 중인지 한 키로 확인한다.
