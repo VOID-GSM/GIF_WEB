@@ -42,6 +42,10 @@ export interface AwardResultEntry {
   voteRate: number;
   isWinner: boolean;
   isTied: boolean;
+  // 심사 1·2·3등이라 인기상 대상에서 빠졌으면 true (GIF_SERVER #501). 워스트상은 항상 false.
+  // 지금 심사 순위 기준이라, 이미 확정한 수상팀이면 isWinner와 함께 true일 수 있다.
+  // 서버 배포 전 응답에는 없을 수 있어 optional로 둔다.
+  isExcludedByJudging?: boolean;
   // 인기상 동점 판정에 쓴 선생님 심사 결과. 워스트상은 null
   judgingTotalScore: number | null;
   judgingFirstCount: number | null;
