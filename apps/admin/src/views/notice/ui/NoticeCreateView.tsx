@@ -4,7 +4,13 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useNoticeImages } from "@repo/lib";
-import { Input, Markdown, NoticeImageField, Textarea } from "@repo/ui";
+import {
+  Input,
+  Markdown,
+  NoticeImageField,
+  NoticeImages,
+  Textarea,
+} from "@repo/ui";
 
 import { usePostNotice } from "@/entities/notice";
 import type { NoticeTeacher } from "@/entities/notice";
@@ -264,8 +270,11 @@ export default function NoticeCreateView() {
             </div>
             {isPreview ? (
               <div className="h-[200px] overflow-y-auto rounded-[10px] border border-gray-200 bg-white px-[16px] py-[13px]">
-                {content.trim() ? (
-                  <Markdown content={content} />
+                {content.trim() || imageUrls.length > 0 ? (
+                  <div className="flex flex-col gap-4">
+                    <Markdown content={content} />
+                    <NoticeImages imageUrls={imageUrls} />
+                  </div>
                 ) : (
                   <p className="text-[13px] text-gray-400">
                     미리볼 내용이 없습니다.

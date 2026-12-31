@@ -10,6 +10,7 @@ import {
   Input,
   Markdown,
   NoticeImageField,
+  NoticeImages,
   Textarea,
 } from "@repo/ui";
 
@@ -318,8 +319,11 @@ function NoticeCreateForm() {
             </div>
             {isPreview ? (
               <div className="h-[200px] overflow-y-auto rounded-[10px] border border-gray-200 bg-white px-[16px] py-[13px]">
-                {content.trim() ? (
-                  <Markdown content={content} />
+                {content.trim() || imageUrls.length > 0 ? (
+                  <div className="flex flex-col gap-4">
+                    <Markdown content={content} />
+                    <NoticeImages imageUrls={imageUrls} />
+                  </div>
                 ) : (
                   <p className="text-[13px] text-gray-400">
                     {t("emptyPreview")}
