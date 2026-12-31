@@ -118,12 +118,16 @@ export interface RetrospectiveAiRequest {
   title?: string;
   category: RetrospectiveCategory;
   content: string;
+  /** true면 서버에 보관된 오늘 결과를 무시하고 새로 생성한다 (사용 횟수 차감) */
+  regenerate?: boolean;
 }
 
 export interface RetrospectiveAiResult {
   content: string;
   /** 구조 추천(structure)에서만 내려오는 추천 목차 */
   sections?: string[];
+  /** true면 오늘 같은 입력으로 만든 결과를 다시 받은 것이다 (사용 횟수 차감 없음) */
+  cached: boolean;
 }
 
 /** 회고록 댓글 작성자 (프로젝트 댓글 작성자와 같은 모양) */
