@@ -8,6 +8,7 @@ import {
   RETROSPECTIVE_IMAGE_EXTENSIONS,
   toImageAltText,
   useUploadRetrospectiveImage,
+  validateRetrospectiveImageFile,
 } from "@/entities/retrospective";
 import {
   applyToolbarItem,
@@ -42,7 +43,8 @@ export default function RetrospectiveEditor({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadImage = useUploadRetrospectiveImage();
-  // 업로드가 끝나는 사이에 본문이 바뀌어도 최신 값에 끼워 넣도록 ref 로도 들고 있는다
+  const uploadSeqRef = useRef(0);
+  // 업로드가 끝나는 사이에 본문이 바뀌어도 최신 값에서 자리표시를 찾도록 ref 로도 들고 있는다
   const valueRef = useRef(value);
   useEffect(() => {
     valueRef.current = value;
@@ -56,43 +58,64 @@ export default function RetrospectiveEditor({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => onModeChange?.(mode), []);
 
-  // 커서 위치에 텍스트를 넣고, 넣은 뒤로 커서를 옮긴다
-  const insertAt = (position: number, text: string) => {
+  // 본문의 [at, at + length) 를 text 로 바꾼다. 포커스는 옮기지 않는다.
+  // 사용자가 본문에 커서를 두고 있으면, 바뀐 길이만큼 커서 위치만 보정한다.
+  const replaceRange = (at: number, length: number, text: string) => {
     const current = valueRef.current;
-    const at = Math.min(position, current.length);
-    const next = `${current.slice(0, at)}${text}${current.slice(at)}`;
+    const next = `${current.slice(0, at)}${text}${current.slice(at + length)}`;
+    const textarea = textareaRef.current;
+    const selection =
+      textarea && document.activeElement === textarea
+        ? { start: textarea.selectionStart, end: textarea.selectionEnd }
+        : null;
+
     valueRef.current = next;
     onChange(next);
+    if (!textarea || !selection) return;
 
-    const cursor = at + text.length;
+    const shift = (pos: number) => {
+      if (pos < at || (pos === at && length > 0)) return pos;
+      if (pos >= at + length) return pos + text.length - length;
+      return at + text.length;
+    };
     requestAnimationFrame(() => {
-      const textarea = textareaRef.current;
-      if (!textarea) return;
-      textarea.focus();
-      textarea.setSelectionRange(cursor, cursor);
+      textarea.setSelectionRange(shift(selection.start), shift(selection.end));
     });
-    return cursor;
   };
 
-  // 이미지를 차례로 올리고, 올라간 순서대로 커서 자리에 ![이름](url) 을 넣는다.
+  // 이미지마다 커서 자리에 자리표시(![… 올리는 중 #n]())를 먼저 넣고, 업로드가 끝나면
+  // 그 자리표시를 찾아 ![이름](url) 로 바꾼다. 그 사이 앞부분을 고쳐도 엉뚱한 곳에 끼지 않는다.
   // 앞뒤 줄과 붙지 않게 이미지 한 줄을 따로 둔다.
   const uploadAndInsert = async (files: File[]) => {
-    if (files.length === 0) return;
-    let position =
-      textareaRef.current?.selectionEnd ?? valueRef.current.length;
+    // 형식·크기가 맞지 않는 파일은 자리표시 없이 훅의 안내 토스트만 띄운다
+    const invalid = files.filter((file) => validateRetrospectiveImageFile(file));
+    for (const file of invalid) void uploadImage.mutateAsync(file).catch(() => {});
+    const valid = files.filter((file) => !validateRetrospectiveImageFile(file));
+    if (valid.length === 0) return;
 
-    for (const file of files) {
+    const position =
+      textareaRef.current?.selectionEnd ?? valueRef.current.length;
+    const before = valueRef.current.slice(0, position);
+    const lead = before.length === 0 || before.endsWith("\n") ? "" : "\n";
+    const items = valid.map((file) => {
+      uploadSeqRef.current += 1;
+      const alt = toImageAltText(file.name);
+      const label = t("imageUploadingPlaceholder", { name: alt });
+      return { file, alt, token: `![${label} #${uploadSeqRef.current}]()\n` };
+    });
+    replaceRange(position, 0, lead + items.map((item) => item.token).join(""));
+
+    for (const { file, alt, token } of items) {
+      let replacement = "";
       try {
         const url = await uploadImage.mutateAsync(file);
-        const before = valueRef.current.slice(0, position);
-        const lead = before.length === 0 || before.endsWith("\n") ? "" : "\n";
-        position = insertAt(
-          position,
-          `${lead}![${toImageAltText(file.name)}](${url})\n`,
-        );
+        replacement = `![${alt}](${url})\n`;
       } catch {
-        // 안내 토스트는 훅에서 띄운다. 나머지 파일은 계속 올린다.
+        // 안내 토스트는 훅에서 띄운다. 자리표시만 지우고 나머지 파일은 계속 올린다.
       }
+      // 사용자가 자리표시를 지웠거나 고쳤으면 아무것도 넣지 않는다
+      const at = valueRef.current.indexOf(token);
+      if (at !== -1) replaceRange(at, token.length, replacement);
     }
   };
 

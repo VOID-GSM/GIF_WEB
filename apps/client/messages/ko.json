@@ -503,6 +503,7 @@
       "contentPlaceholder": "마크다운으로 자유롭게 기록해보세요.",
       "emptyPreview": "미리볼 내용이 없습니다.",
       "imageUploading": "이미지 올리는 중...",
+      "imageUploadingPlaceholder": "{name} 올리는 중...",
       "imageHint": "이미지는 붙여넣기·끌어다 놓기로도 올릴 수 있어요 (png·jpg·gif·webp, 10MB 이하)"
     },
     "image": {

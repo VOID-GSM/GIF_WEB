@@ -503,6 +503,7 @@
       "contentPlaceholder": "Markdownで自由に記録してみましょう。",
       "emptyPreview": "プレビューする内容がありません。",
       "imageUploading": "画像をアップロード中...",
+      "imageUploadingPlaceholder": "{name} をアップロード中...",
       "imageHint": "画像は貼り付け・ドラッグ＆ドロップでもアップロードできます（png・jpg・gif・webp、10MB以下）"
     },
     "image": {
