@@ -126,7 +126,9 @@ export default function RetrospectiveEditor({
     Array.from(list ?? []).filter((file) => file.type.startsWith("image/"));
 
   // 캡처 도구 등에서 붙여 넣은 이미지는 바로 올린다. 글자만 붙여 넣으면 평소대로 둔다.
+  // Excel·PowerPoint 등은 텍스트와 미리보기 이미지를 함께 넣으므로, 텍스트가 있으면 텍스트를 우선한다.
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    if (e.clipboardData.getData("text/plain").length > 0) return;
     const files = imageFilesOf(e.clipboardData.files);
     if (files.length === 0) return;
     e.preventDefault();
