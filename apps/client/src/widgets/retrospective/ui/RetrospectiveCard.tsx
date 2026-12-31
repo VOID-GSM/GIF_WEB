@@ -8,6 +8,8 @@ import {
 } from "@/entities/retrospective";
 import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
 
+import RetrospectiveCardThumbnail from "./RetrospectiveCardThumbnail";
+
 const VISIBLE_TAG_COUNT = 3;
 
 interface RetrospectiveCardProps {
@@ -41,6 +43,7 @@ export default function RetrospectiveCard({
     likeCount,
     liked,
     commentCount,
+    thumbnailUrl,
   } = retrospective;
   // 이미 그 사람의 프로필·마이페이지 안이면 자기 페이지로 가는 링크라 걸지 않는다
   const authorProfilePath = linkAuthor
@@ -56,6 +59,10 @@ export default function RetrospectiveCard({
         href={`/retrospective/${retrospective.id}`}
         className="flex flex-1 cursor-pointer flex-col gap-3"
       >
+        {thumbnailUrl && (
+          <RetrospectiveCardThumbnail key={thumbnailUrl} src={thumbnailUrl} />
+        )}
+
         <div className="flex items-center gap-1.5">
           <span
             className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[category]}`}

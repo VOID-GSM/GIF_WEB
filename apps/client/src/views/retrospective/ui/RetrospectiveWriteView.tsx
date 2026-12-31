@@ -25,6 +25,7 @@ import RetrospectiveEditor, {
 } from "@/widgets/retrospective/ui/RetrospectiveEditor";
 import RetrospectiveFormActions from "@/widgets/retrospective/ui/RetrospectiveFormActions";
 import RetrospectiveMetaFields from "@/widgets/retrospective/ui/RetrospectiveMetaFields";
+import RetrospectiveThumbnailPicker from "@/widgets/retrospective/ui/RetrospectiveThumbnailPicker";
 
 interface RetrospectiveWriteViewProps {
   retrospectiveId?: number;
@@ -47,6 +48,7 @@ export default function RetrospectiveWriteView({
   const [content, setContent] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [relatedWorks, setRelatedWorks] = useState<RelatedWork[]>([]);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
   const isSplit = editorMode === "split";
@@ -73,6 +75,7 @@ export default function RetrospectiveWriteView({
     setContent(source.content);
     setTags(source.tags ?? []);
     setRelatedWorks(source.relatedWorks);
+    setThumbnailUrl(source.thumbnailUrl ?? null);
   };
 
   useEffect(() => {
@@ -101,6 +104,7 @@ export default function RetrospectiveWriteView({
     visibility,
     tags,
     relatedWorks,
+    thumbnailUrl,
   });
 
   const handleSelectDraft = (draft: DetailRetrospectiveResponse) => {
@@ -201,6 +205,12 @@ export default function RetrospectiveWriteView({
               value={content}
               onChange={setContent}
               onModeChange={setEditorMode}
+            />
+
+            <RetrospectiveThumbnailPicker
+              content={content}
+              value={thumbnailUrl}
+              onChange={setThumbnailUrl}
             />
 
             <RelatedWorkList
