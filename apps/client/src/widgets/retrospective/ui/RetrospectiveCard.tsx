@@ -112,7 +112,7 @@ export default function RetrospectiveCard({
               </span>
               <Link
                 href={`/projects/${projectId}`}
-                className="min-w-0 cursor-pointer truncate font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-yellow-700 hover:decoration-yellow-600"
+                className="min-w-0 cursor-pointer truncate font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-yellow-600"
               >
                 {teamName}
               </Link>

@@ -74,7 +74,7 @@ export default function RetrospectiveDetailView({
             </p>
             <Link
               href="/retrospective"
-              className="cursor-pointer text-[13px] font-medium text-yellow-700 underline underline-offset-2 hover:text-yellow-800"
+              className="cursor-pointer text-[13px] font-medium text-gray-900 underline underline-offset-2 hover:text-gray-600"
             >
               {t("backToList")}
             </Link>
@@ -139,7 +139,7 @@ export default function RetrospectiveDetailView({
                         onClick={() =>
                           router.push(`/retrospective/write?id=${data.id}`)
                         }
-                        className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-yellow-600 hover:text-yellow-700"
+                        className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-yellow-600 hover:text-gray-900"
                       >
                         {t("edit")}
                       </button>
@@ -157,7 +157,7 @@ export default function RetrospectiveDetailView({
                   {data.teamName && data.projectId !== undefined && (
                     <Link
                       href={`/projects/${data.projectId}`}
-                      className="cursor-pointer text-[12px] font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-yellow-700 hover:decoration-yellow-600"
+                      className="cursor-pointer text-[12px] font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-yellow-600"
                     >
                       {data.teamName}
                     </Link>
@@ -184,7 +184,7 @@ export default function RetrospectiveDetailView({
                     }
                     className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 enabled:hover:scale-105 enabled:active:brightness-95 disabled:cursor-not-allowed ${
                       data.isBookmarked
-                        ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+                        ? "border-yellow-600 bg-yellow-50 text-gray-900"
                         : "border-gray-200 bg-white text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-700"
                     }`}
                   >
