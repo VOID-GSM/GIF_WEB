@@ -174,7 +174,10 @@ export default function RetrospectiveMetaFields({
                 draggable
                 onDragStart={(event) => {
                   event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", tag);
+                  event.dataTransfer.setData(
+                    "application/x-retrospective-tag",
+                    tag,
+                  );
                   // 끌 때 보이는 이미지는 글자만이 아니라 칩 전체로
                   const chip = event.currentTarget.parentElement;
                   if (chip) event.dataTransfer.setDragImage(chip, 12, 12);
