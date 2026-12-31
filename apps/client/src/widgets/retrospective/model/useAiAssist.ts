@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
 
@@ -62,6 +62,9 @@ function getErrorMessage(error: unknown) {
 export function useAiAssist({ title, category, content, onApply }: UseAiAssistParams) {
   const { mutate, isPending } = useRetrospectiveAiAssist();
   const [result, setResult] = useState<AiAssistResult | null>(null);
+  // 다시 생성하는 도중 모달을 닫았는지. 닫았다면 응답이 와도 모달을 다시 띄우지 않는다
+  const isDismissedRef = useRef(false);
+
   const sendRequest = (action: RetrospectiveAiAction, regenerate: boolean) => {
     // 버튼이 비활성화되기 전 연속 클릭으로 요청이 두 번 나가지 않게 막는다
     if (isPending) return;
@@ -74,6 +77,7 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
       return;
     }
 
+    isDismissedRef.current = false;
     mutate(
       {
         action,
@@ -86,6 +90,8 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
       },
       {
         onSuccess: (data) => {
+          // 새 결과는 서버에 보관되므로, 같은 내용으로 다시 요청하면 횟수 차감 없이 볼 수 있다
+          if (isDismissedRef.current) return;
           if (!data.content?.trim()) {
             toast.error("AI가 결과를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.");
             return;
@@ -108,7 +114,10 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
   const isContentChangedSinceRequest =
     result !== null && result.requestedContent !== content;
 
-  const dismissResult = () => setResult(null);
+  const dismissResult = () => {
+    isDismissedRef.current = true;
+    setResult(null);
+  };
   const applyResult = () => {
     if (!result) return;
     const previousContent = content;
