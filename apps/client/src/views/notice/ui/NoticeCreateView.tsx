@@ -129,6 +129,12 @@ function NoticeCreateForm() {
   };
 
   const handleToolbarItem = (item: ToolbarItem) => {
+    // 공지 이미지는 본문에 넣지 않고 따로 첨부한다. 등록 중에는 input이 비활성화되어 열리지 않는다.
+    if (item.key === "image") {
+      imageInputRef.current?.click();
+      return;
+    }
+
     const textarea = contentRef.current;
     if (!textarea) return;
 
@@ -334,7 +340,8 @@ function NoticeCreateForm() {
               <>
                 <EditorToolbar
                   onItemClick={handleToolbarItem}
-                  onImageClick={() => imageInputRef.current?.click()}
+                  imageEnabled
+                  imageBusy={isPending}
                 />
                 <Textarea
                   ref={contentRef}

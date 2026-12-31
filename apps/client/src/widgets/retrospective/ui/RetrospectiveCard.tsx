@@ -6,6 +6,9 @@ import {
   getAuthorProfilePath,
   type ListRetrospectiveResponse,
 } from "@/entities/retrospective";
+import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
+
+import RetrospectiveCardThumbnail from "./RetrospectiveCardThumbnail";
 
 const VISIBLE_TAG_COUNT = 3;
 
@@ -13,11 +16,14 @@ interface RetrospectiveCardProps {
   retrospective: ListRetrospectiveResponse;
   /** 목록 진입 시 카드가 순서대로 살짝 떠오르도록 지연 시간을 준다 */
   animationDelayMs?: number;
+  /** 작성자 이름을 프로필 링크로 걸지 — 이미 그 사람의 프로필·마이페이지 안이면 false */
+  linkAuthor?: boolean;
 }
 
 export default function RetrospectiveCard({
   retrospective,
   animationDelayMs = 0,
+  linkAuthor = true,
 }: RetrospectiveCardProps) {
   const t = useTranslations("retrospective.card");
   const tc = useTranslations("retrospective.category");
@@ -34,8 +40,15 @@ export default function RetrospectiveCard({
     bookmarkCount,
     isBookmarked,
     createdAt,
+    likeCount,
+    liked,
+    commentCount,
+    thumbnailUrl,
   } = retrospective;
-  const authorProfilePath = getAuthorProfilePath(retrospective);
+  // 이미 그 사람의 프로필·마이페이지 안이면 자기 페이지로 가는 링크라 걸지 않는다
+  const authorProfilePath = linkAuthor
+    ? getAuthorProfilePath(retrospective)
+    : null;
 
   return (
     <article
@@ -46,6 +59,10 @@ export default function RetrospectiveCard({
         href={`/retrospective/${retrospective.id}`}
         className="flex flex-1 cursor-pointer flex-col gap-3"
       >
+        {thumbnailUrl && (
+          <RetrospectiveCardThumbnail key={thumbnailUrl} src={thumbnailUrl} />
+        )}
+
         <div className="flex items-center gap-1.5">
           <span
             className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[category]}`}
@@ -119,21 +136,44 @@ export default function RetrospectiveCard({
             </>
           )}
         </div>
-        <span className="flex shrink-0 items-center gap-1 text-[12px] text-gray-400">
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="h-3.5 w-3.5"
-            fill={isBookmarked ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 4h12v16l-6-4-6 4V4z" />
-          </svg>
-          {bookmarkCount}
-        </span>
+        <div className="flex shrink-0 items-center gap-2.5 text-[12px] text-gray-400">
+          {likeCount !== undefined && (
+            <span className="flex items-center gap-1">
+              <HeartIcon
+                filled={liked}
+                className={`h-3.5 w-3.5 ${liked ? "text-yellow-600" : ""}`}
+              />
+              <span aria-hidden="true">{likeCount}</span>
+              <span className="sr-only">
+                {t("likeCount", { count: likeCount })}
+              </span>
+            </span>
+          )}
+          {commentCount !== undefined && (
+            <span className="flex items-center gap-1">
+              <CommentIcon className="h-3.5 w-3.5" />
+              <span aria-hidden="true">{commentCount}</span>
+              <span className="sr-only">
+                {t("commentCount", { count: commentCount })}
+              </span>
+            </span>
+          )}
+          <span className="flex items-center gap-1">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="h-3.5 w-3.5"
+              fill={isBookmarked ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 4h12v16l-6-4-6 4V4z" />
+            </svg>
+            {bookmarkCount}
+          </span>
+        </div>
       </div>
     </article>
   );

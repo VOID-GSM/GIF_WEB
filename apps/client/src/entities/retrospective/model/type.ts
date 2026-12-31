@@ -1,5 +1,7 @@
 // 회고록 도메인 타입
 
+import type { AccountType } from "@/entities/auth";
+
 export type RetrospectiveCategory =
   | "FEATURE"
   | "IMPROVEMENT"
@@ -13,7 +15,7 @@ export type RetrospectiveCategoryFilter = RetrospectiveCategory | "ALL";
 
 export type RetrospectiveVisibility = "PUBLIC" | "PRIVATE";
 
-export type RetrospectiveSort = "LATEST" | "OLDEST" | "BOOKMARK";
+export type RetrospectiveSort = "LATEST" | "OLDEST" | "LIKE";
 
 export type RelatedWorkType = "ISSUE" | "PR";
 
@@ -42,11 +44,20 @@ export interface ListRetrospectiveResponse {
   part: string;
   tags?: string[];
   authorName: string;
+  /** 작성자 사용자 id (프로필 이동용) — 서버 배포 전 응답에는 없을 수 있다 */
   authorId?: number;
   bookmarkCount: number;
   isBookmarked: boolean;
   isMine?: boolean;
   createdAt: string;
+  /** 작성자가 고른 썸네일 이미지 (POST /api/retrospective/image 로 올린 URL). 없으면 null */
+  thumbnailUrl?: string | null;
+  /** 좋아요 수 — 반응 API 배포 전 서버는 내려주지 않으므로 optional */
+  likeCount?: number;
+  /** 내가 좋아요를 눌렀는지 */
+  liked?: boolean;
+  /** 댓글 수 (숨김·삭제 제외) */
+  commentCount?: number;
 }
 
 /** GET /api/retrospective/{id} — 회고록 상세 */
@@ -80,6 +91,13 @@ export interface UpsertRetrospectiveRequest {
   relatedWorks: RelatedWork[];
   /** 임시 저장 글을 작성 완료할 때, 새 글 작성 후 삭제할 임시 저장 글 id */
   draftId?: number;
+  /** 썸네일 이미지 URL — 없으면 null. 수정 요청에서는 null 이면 빈 문자열로 보내 썸네일을 지운다 */
+  thumbnailUrl?: string | null;
+}
+
+/** POST /api/retrospective/image — 본문·썸네일 이미지 업로드 */
+export interface RetrospectiveImageUploadResponse {
+  url: string;
 }
 
 export interface RetrospectivePageResponse {
@@ -106,4 +124,50 @@ export interface RetrospectiveAiResult {
   content: string;
   /** 구조 추천(structure)에서만 내려오는 추천 목차 */
   sections?: string[];
+}
+
+/** 회고록 댓글 작성자 (프로젝트 댓글 작성자와 같은 모양) */
+export interface RetrospectiveCommentAuthor {
+  id: number;
+  name: string | null;
+  profileImage: string | null;
+  /** TEACHER 는 프로필이 없어 링크를 걸지 않는다. 사용자를 찾을 수 없으면 null */
+  accountType: AccountType | null;
+}
+
+/** GET /api/retrospective/{id}/comments 항목 */
+export interface RetrospectiveComment {
+  id: number;
+  author: RetrospectiveCommentAuthor;
+  content: string;
+  /** ISO-8601 instant (UTC) */
+  createdAt: string;
+  isMine: boolean;
+  likeCount: number;
+  liked: boolean;
+}
+
+/** 커서 기반 댓글 목록 — 다음 요청의 lastId 로 nextCursor 를 보낸다 */
+export interface RetrospectiveCommentPageResponse {
+  content: RetrospectiveComment[];
+  totalElements: number;
+  hasNext: boolean;
+  /** 더 없으면 null */
+  nextCursor: number | null;
+}
+
+/** 좋아요 토글 응답 — 프로젝트 좋아요와 같은 LikeResponse. 필드가 빠질 수 있어 optional */
+export interface RetrospectiveLikeResponse {
+  liked?: boolean;
+  likes?: number;
+}
+
+export type CommentReportReason =
+  "SPAM" | "ABUSE" | "SEXUAL" | "PRIVACY" | "OTHER";
+
+/** POST /api/retrospective/{id}/comments/{commentId}/report */
+export interface ReportCommentRequest {
+  reason: CommentReportReason;
+  /** 자세한 내용 (선택, 최대 200자) */
+  detail?: string;
 }

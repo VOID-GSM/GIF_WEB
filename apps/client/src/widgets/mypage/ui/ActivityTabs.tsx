@@ -114,6 +114,7 @@ function RetrospectiveList({
           key={retrospective.id}
           retrospective={retrospective}
           animationDelayMs={index * 40}
+          linkAuthor={!mine}
         />
       ))}
     </div>
