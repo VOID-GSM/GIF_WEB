@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Chevron, Markdown } from "@repo/ui";
 
+import { useAuthSession } from "@/entities/auth";
 import {
   CATEGORY_COLOR,
   getAuthorProfilePath,
@@ -12,6 +13,8 @@ import {
   useGetRetrospectiveDetail,
   useToggleBookmark,
 } from "@/entities/retrospective";
+import { RetrospectiveLikeButton } from "@/features/retrospective-like";
+import { RetrospectiveCommentSection } from "@/widgets/retrospective-comment";
 import RelatedWorkCard from "@/widgets/retrospective/ui/RelatedWorkCard";
 
 interface RetrospectiveDetailViewProps {
@@ -24,6 +27,8 @@ export default function RetrospectiveDetailView({
   const t = useTranslations("retrospective.detail");
   const tc = useTranslations("retrospective.category");
   const router = useRouter();
+  // 외부 사용자는 반응 API가 403이라 좋아요는 개수만 보여주고 댓글 영역은 그리지 않는다
+  const { isExternal } = useAuthSession();
   const { data, isLoading } = useGetRetrospectiveDetail(id);
   const { mutate: toggleBookmark, isPending: isBookmarking } =
     useToggleBookmark();
@@ -127,7 +132,8 @@ export default function RetrospectiveDetailView({
                         {data.authorName}
                       </span>
                     )}{" "}
-                    · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
+                    · {t("grade", { grade: data.grade })} ·{" "}
+                    {data.part && `${data.part} · `}
                     {data.createdAt.slice(0, 10)}
                   </span>
 
@@ -163,34 +169,42 @@ export default function RetrospectiveDetailView({
                   )}
                 </div>
 
-                {data.isMine ? (
-                  // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
-                  <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500">
-                    <BookmarkIcon filled={false} />
-                    <span aria-hidden="true">{data.bookmarkCount}</span>
-                    <span className="sr-only">
-                      {t("bookmarkCount", { count: data.bookmarkCount })}
+                <div className="ml-auto flex shrink-0 items-center gap-2">
+                  <RetrospectiveLikeButton
+                    retrospectiveId={data.id}
+                    liked={data.liked ?? false}
+                    likeCount={data.likeCount ?? 0}
+                    disabled={isExternal}
+                  />
+                  {data.isMine ? (
+                    // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
+                    <span className="flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500">
+                      <BookmarkIcon filled={false} />
+                      <span aria-hidden="true">{data.bookmarkCount}</span>
+                      <span className="sr-only">
+                        {t("bookmarkCount", { count: data.bookmarkCount })}
+                      </span>
                     </span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => toggleBookmark(data.id)}
-                    disabled={isBookmarking}
-                    aria-pressed={data.isBookmarked}
-                    aria-label={
-                      data.isBookmarked ? t("unbookmark") : t("bookmark")
-                    }
-                    className={`ml-auto flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 enabled:hover:scale-105 enabled:active:brightness-95 disabled:cursor-not-allowed ${
-                      data.isBookmarked
-                        ? "border-yellow-600 bg-yellow-50 text-gray-900"
-                        : "border-gray-200 bg-white text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-700"
-                    }`}
-                  >
-                    <BookmarkIcon filled={data.isBookmarked} />
-                    {data.bookmarkCount}
-                  </button>
-                )}
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => toggleBookmark(data.id)}
+                      disabled={isBookmarking}
+                      aria-pressed={data.isBookmarked}
+                      aria-label={
+                        data.isBookmarked ? t("unbookmark") : t("bookmark")
+                      }
+                      className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all duration-150 enabled:hover:scale-105 enabled:active:brightness-95 disabled:cursor-not-allowed ${
+                        data.isBookmarked
+                          ? "border-yellow-600 bg-yellow-50 text-gray-900"
+                          : "border-gray-200 bg-white text-gray-500 enabled:hover:border-gray-300 enabled:hover:text-gray-700"
+                      }`}
+                    >
+                      <BookmarkIcon filled={data.isBookmarked} />
+                      {data.bookmarkCount}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -225,6 +239,19 @@ export default function RetrospectiveDetailView({
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {/* 댓글 */}
+            {!isExternal && (
+              <div
+                className="animate-fade-in-up mt-8 border-t border-gray-200 pt-5"
+                style={{ animationDelay: "120ms" }}
+              >
+                <RetrospectiveCommentSection
+                  retrospectiveId={data.id}
+                  commentCount={data.commentCount}
+                />
               </div>
             )}
           </>
