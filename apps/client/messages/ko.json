@@ -608,7 +608,7 @@
         "commentDeleteError": "댓글 삭제에 실패했습니다.",
         "commentDeleteForbidden": "본인 댓글만 삭제할 수 있습니다.",
         "commentLikeError": "댓글 좋아요 처리에 실패했습니다.",
-        "reported": "신고가 접수되었습니다. 선생님이 확인 후 처리합니다.",
+        "reported": "신고가 접수되었습니다. 관리자가 확인 후 처리합니다.",
         "alreadyReported": "이미 신고한 댓글입니다.",
         "reportInvalid": "신고할 수 없는 댓글입니다.",
         "reportError": "신고 접수에 실패했습니다."
@@ -636,7 +636,7 @@
       },
       "report": {
         "title": "댓글 신고",
-        "description": "신고한 댓글은 선생님이 확인 후 숨기거나 삭제합니다. 같은 댓글은 한 번만 신고할 수 있습니다.",
+        "description": "신고한 댓글은 관리자가 확인 후 숨기거나 삭제합니다. 같은 댓글은 한 번만 신고할 수 있습니다.",
         "reasonLabel": "신고 사유",
         "reason": {
           "SPAM": "광고·도배",

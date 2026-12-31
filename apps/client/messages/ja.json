@@ -608,7 +608,7 @@
         "commentDeleteError": "コメントの削除に失敗しました。",
         "commentDeleteForbidden": "自分のコメントのみ削除できます。",
         "commentLikeError": "コメントのいいねの処理に失敗しました。",
-        "reported": "通報を受け付けました。先生が確認して対応します。",
+        "reported": "通報を受け付けました。管理者が確認して対応します。",
         "alreadyReported": "すでに通報したコメントです。",
         "reportInvalid": "このコメントは通報できません。",
         "reportError": "通報の受付に失敗しました。"
@@ -636,7 +636,7 @@
       },
       "report": {
         "title": "コメントを通報",
-        "description": "通報されたコメントは先生が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
+        "description": "通報されたコメントは管理者が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
         "reasonLabel": "通報理由",
         "reason": {
           "SPAM": "広告・荒らし",
