@@ -89,6 +89,7 @@ export default function LikeUserListModal({
     data,
     isPending,
     isError,
+    isFetching,
     isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
@@ -208,7 +209,8 @@ export default function LikeUserListModal({
             <button
               type="button"
               onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
+              // 다시 열어 최신화하는 중에 누르면 fetchNextPage 가 그 재조회를 취소하므로 함께 막는다
+              disabled={isFetching}
               className="mx-auto mb-2 cursor-pointer rounded-full border border-gray-200 px-4 py-1.5 text-[12px] font-medium text-gray-600 transition-colors hover:bg-gray-100 disabled:cursor-default disabled:opacity-50"
             >
               {isFetchingNextPage ? t("loadingMore") : t("more")}
