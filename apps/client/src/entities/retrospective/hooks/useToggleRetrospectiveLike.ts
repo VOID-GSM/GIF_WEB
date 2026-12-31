@@ -47,11 +47,19 @@ export function useToggleRetrospectiveLike(id: number) {
         likeCount: nextCount,
       }));
     },
+    // 요청 사이에 바뀐 북마크·댓글 수는 건드리지 않도록 좋아요 값만 되돌린다
     onError: (_error, _variables, context) => {
       if (context?.previous) {
-        queryClient.setQueryData(detailKey, context.previous);
+        const { liked, likeCount } = context.previous;
+        queryClient.setQueryData<DetailRetrospectiveResponse>(
+          detailKey,
+          (current) => (current ? { ...current, liked, likeCount } : current),
+        );
       }
       toast.error(t("likeError"));
     },
+    // onMutate 의 cancelQueries 가 북마크 뒤 시작된 재조회를 끊을 수 있어서, 끝나면 상세를 다시 맞춘다
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: detailKey, exact: true }),
   });
 }
