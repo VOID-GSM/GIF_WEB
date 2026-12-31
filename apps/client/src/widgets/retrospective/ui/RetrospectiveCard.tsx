@@ -44,6 +44,7 @@ export default function RetrospectiveCard({
     liked,
     commentCount,
     thumbnailUrl,
+    hidden,
   } = retrospective;
   // 이미 그 사람의 프로필·마이페이지 안이면 자기 페이지로 가는 링크라 걸지 않는다
   const authorProfilePath = linkAuthor
@@ -72,6 +73,11 @@ export default function RetrospectiveCard({
           {visibility === "PRIVATE" && (
             <span className="shrink-0 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
               {t("private")}
+            </span>
+          )}
+          {hidden && (
+            <span className="shrink-0 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
+              {t("hidden")}
             </span>
           )}
         </div>

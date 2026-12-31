@@ -7,7 +7,7 @@ import {
 
 import { RETROSPECTIVE_COMMENT_PAGE_SIZE } from "../model/constants";
 import type {
-  ReportCommentRequest,
+  ReportRequest,
   RetrospectiveComment,
   RetrospectiveCommentPageResponse,
   RetrospectiveLikeResponse,
@@ -74,7 +74,7 @@ export async function toggleRetrospectiveCommentLike(
 export async function reportRetrospectiveComment(
   retrospectiveId: number,
   commentId: number,
-  body: ReportCommentRequest,
+  body: ReportRequest,
 ): Promise<void> {
   const detail = body.detail?.trim();
   await apiClient.post(
@@ -108,4 +108,16 @@ export async function getRetrospectiveCommentLikeUsers(
     { params: { page, size } },
   );
   return data;
+}
+
+// 전체 공개 글만 신고할 수 있다 (비공개·숨긴 글은 404). 같은 글은 한 번만(409), 본인 글은 400.
+export async function reportRetrospective(
+  retrospectiveId: number,
+  body: ReportRequest,
+): Promise<void> {
+  const detail = body.detail?.trim();
+  await apiClient.post(`/api/retrospective/${retrospectiveId}/report`, {
+    reason: body.reason,
+    detail: detail || undefined,
+  });
 }

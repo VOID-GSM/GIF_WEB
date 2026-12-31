@@ -27,8 +27,6 @@ interface ToolbarItem {
   wrap?: [string, string];
   /** 줄 앞에 붙는 형태 (제목·목록 등) */
   prefix?: string;
-  /** 아직 지원하지 않는 기능 (이미지 업로드 등) */
-  disabled?: boolean;
 }
 
 const TOOLBAR_ITEMS: ToolbarItem[] = [
@@ -60,7 +58,6 @@ const TOOLBAR_ITEMS: ToolbarItem[] = [
     key: "image",
     title: "image",
     icon: <ImageIcon />,
-    disabled: true,
   },
 ];
 
@@ -69,6 +66,8 @@ interface MarkdownToolbarProps {
   value: string;
   onChange: (value: string) => void;
   maxLength?: number;
+  /** 이미지는 본문에 넣지 않고 따로 첨부하므로 화면이 처리한다 */
+  onImageClick: () => void;
 }
 
 export default function MarkdownToolbar({
@@ -76,12 +75,13 @@ export default function MarkdownToolbar({
   value,
   onChange,
   maxLength,
+  onImageClick,
 }: MarkdownToolbarProps) {
   const t = useTranslations("markdownToolbar");
 
   const applyItem = (item: ToolbarItem) => {
-    if (item.disabled) {
-      toast.info(t("imageComingSoon"));
+    if (item.key === "image") {
+      onImageClick();
       return;
     }
 
@@ -134,13 +134,8 @@ export default function MarkdownToolbar({
           <button
             type="button"
             aria-label={t(item.title)}
-            aria-disabled={item.disabled}
             onClick={() => applyItem(item)}
-            className={`flex h-7 w-8 cursor-pointer items-center justify-center rounded-[6px] text-gray-600 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-yellow-600 ${
-              item.disabled
-                ? "opacity-40 hover:bg-transparent"
-                : "hover:scale-110 hover:bg-white hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white"
-            }`}
+            className="flex h-7 w-8 cursor-pointer items-center justify-center rounded-[6px] text-gray-600 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-yellow-600 hover:scale-110 hover:bg-white hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white"
           >
             {item.icon}
           </button>

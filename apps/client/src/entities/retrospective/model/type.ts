@@ -15,7 +15,7 @@ export type RetrospectiveCategoryFilter = RetrospectiveCategory | "ALL";
 
 export type RetrospectiveVisibility = "PUBLIC" | "PRIVATE";
 
-export type RetrospectiveSort = "LATEST" | "OLDEST" | "BOOKMARK";
+export type RetrospectiveSort = "LATEST" | "OLDEST" | "LIKE";
 
 export type RelatedWorkType = "ISSUE" | "PR";
 
@@ -58,6 +58,8 @@ export interface ListRetrospectiveResponse {
   liked?: boolean;
   /** 댓글 수 (숨김·삭제 제외) */
   commentCount?: number;
+  /** 관리자가 신고를 확인해 숨긴 글인지 — 숨긴 글은 작성자 본인에게만 내려온다 */
+  hidden?: boolean;
 }
 
 /** GET /api/retrospective/{id} — 회고록 상세 */
@@ -118,12 +120,16 @@ export interface RetrospectiveAiRequest {
   title?: string;
   category: RetrospectiveCategory;
   content: string;
+  /** true면 서버에 보관된 오늘 결과를 무시하고 새로 생성한다 (사용 횟수 차감) */
+  regenerate?: boolean;
 }
 
 export interface RetrospectiveAiResult {
   content: string;
   /** 구조 추천(structure)에서만 내려오는 추천 목차 */
   sections?: string[];
+  /** true면 오늘 같은 입력으로 만든 결과를 다시 받은 것이다 (사용 횟수 차감 없음) */
+  cached: boolean;
 }
 
 /** 회고록 댓글 작성자 (프로젝트 댓글 작성자와 같은 모양) */
@@ -165,8 +171,8 @@ export interface RetrospectiveLikeResponse {
 export type CommentReportReason =
   "SPAM" | "ABUSE" | "SEXUAL" | "PRIVACY" | "OTHER";
 
-/** POST /api/retrospective/{id}/comments/{commentId}/report */
-export interface ReportCommentRequest {
+/** POST /api/retrospective/{id}/report, /api/retrospective/{id}/comments/{commentId}/report */
+export interface ReportRequest {
   reason: CommentReportReason;
   /** 자세한 내용 (선택, 최대 200자) */
   detail?: string;

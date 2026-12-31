@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Chevron, Input, Markdown, Textarea } from "@repo/ui";
+import { useNoticeImages } from "@repo/lib";
+import {
+  Chevron,
+  Input,
+  Markdown,
+  NoticeImageField,
+  NoticeImages,
+  Textarea,
+} from "@repo/ui";
 
 import { usePostNotice } from "@/entities/notice";
 import type { NoticeTeacher } from "@/entities/notice";
@@ -86,6 +94,9 @@ function NoticeCreateForm() {
   const [content, setContent] = useState("");
   const [isPreview, setIsPreview] = useState(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const { images, imageUrls, isUploading, addImages, removeImage } =
+    useNoticeImages();
 
   const [targetMode, setTargetMode] = useState<TargetMode>("ALL");
   const [selectedGrades, setSelectedGrades] = useState<number[]>([]);
@@ -118,8 +129,9 @@ function NoticeCreateForm() {
   };
 
   const handleToolbarItem = (item: ToolbarItem) => {
-    if (item.disabled) {
-      toast.info(t("imageComingSoon"));
+    // 공지 이미지는 본문에 넣지 않고 따로 첨부한다. 등록 중에는 input이 비활성화되어 열리지 않는다.
+    if (item.key === "image") {
+      imageInputRef.current?.click();
       return;
     }
 
@@ -149,7 +161,7 @@ function NoticeCreateForm() {
   };
 
   const handleSubmit = () => {
-    if (isPending) return;
+    if (isPending || isUploading) return;
 
     const trimmedTitle = title.trim();
     const trimmedContent = content.trim();
@@ -191,6 +203,7 @@ function NoticeCreateForm() {
           ? []
           : taggedTeachers.map((teacher) => teacher.userId),
         tagAllTeachers: isAllTeachersTagged,
+        imageUrls,
       },
       {
         onSuccess: (noticeId) => router.push(`/notice/${noticeId}`),
@@ -312,8 +325,11 @@ function NoticeCreateForm() {
             </div>
             {isPreview ? (
               <div className="h-[200px] overflow-y-auto rounded-[10px] border border-gray-200 bg-white px-[16px] py-[13px]">
-                {content.trim() ? (
-                  <Markdown content={content} />
+                {content.trim() || imageUrls.length > 0 ? (
+                  <div className="flex flex-col gap-4">
+                    <Markdown content={content} />
+                    <NoticeImages imageUrls={imageUrls} />
+                  </div>
                 ) : (
                   <p className="text-[13px] text-gray-400">
                     {t("emptyPreview")}
@@ -322,7 +338,11 @@ function NoticeCreateForm() {
               </div>
             ) : (
               <>
-                <EditorToolbar onItemClick={handleToolbarItem} />
+                <EditorToolbar
+                  onItemClick={handleToolbarItem}
+                  imageEnabled
+                  imageBusy={isPending}
+                />
                 <Textarea
                   ref={contentRef}
                   title={t("contentPlaceholder")}
@@ -336,6 +356,15 @@ function NoticeCreateForm() {
               </>
             )}
           </div>
+
+          {/* 이미지 */}
+          <NoticeImageField
+            images={images}
+            onAdd={addImages}
+            onRemove={removeImage}
+            inputRef={imageInputRef}
+            disabled={isPending}
+          />
         </div>
 
         {/* 공지 설정 — 본문과 구분해 받는 대상과 선생님 태그를 묶는다 */}
@@ -491,10 +520,14 @@ function NoticeCreateForm() {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={isPending}
+            disabled={isPending || isUploading}
             className="h-10 cursor-pointer rounded-[10px] bg-yellow-600 px-5 text-[13px] font-semibold text-gray-900 transition-all hover:bg-yellow-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 disabled:active:scale-100"
           >
-            {isPending ? t("submitting") : t("submit")}
+            {isUploading
+              ? t("uploadingImages")
+              : isPending
+                ? t("submitting")
+                : t("submit")}
           </button>
         </div>
       </div>

@@ -474,7 +474,7 @@
     "sort": {
       "LATEST": "新しい順",
       "OLDEST": "古い順",
-      "BOOKMARK": "人気順"
+      "LIKE": "人気順"
     },
     "ai": {
       "title": "AIアシスト",
@@ -491,6 +491,10 @@
       "result": {
         "title": "{action}の結果プレビュー",
         "sections": "おすすめの目次",
+        "cached": "今日、同じ内容で作成した結果を再表示しています。利用回数は減っていません。",
+        "regenerate": "再生成",
+        "regenerating": "新しい結果を作成しています…",
+        "regenerateHint": "再生成すると、現在の本文で新しい結果を作成し、今日の利用回数を1回消費します。",
         "contentChanged": "リクエスト後に本文が変更されました。適用すると、その後に書いた内容がこの結果に置き換わります。",
         "cancel": "キャンセル",
         "apply": "本文に適用",
@@ -581,6 +585,7 @@
     },
     "card": {
       "private": "非公開",
+      "hidden": "非表示",
       "untitled": "無題",
       "noContent": "まだ内容がありません。",
       "grade": "{grade}年生",
@@ -599,6 +604,8 @@
       "notFound": "存在しないか、削除された振り返りです。",
       "backToList": "一覧に戻る",
       "private": "非公開",
+      "hidden": "非表示",
+      "hiddenNotice": "管理者が非表示にした振り返りです。自分にのみ表示され、いいねとコメントは利用できません。",
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
@@ -646,6 +653,8 @@
         "reported": "通報を受け付けました。管理者が確認して対応します。",
         "alreadyReported": "すでに通報したコメントです。",
         "reportInvalid": "このコメントは通報できません。",
+        "alreadyReportedPost": "すでに通報した振り返りです。",
+        "reportPostInvalid": "この振り返りは通報できません。",
         "reportError": "通報の受付に失敗しました。"
       },
       "comment": {
@@ -673,6 +682,9 @@
       "report": {
         "title": "コメントを通報",
         "description": "通報されたコメントは管理者が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
+        "postButton": "通報",
+        "postTitle": "振り返りを通報",
+        "postDescription": "通報された振り返りは管理者が確認して非表示または削除します。同じ振り返りは一度だけ通報できます。",
         "reasonLabel": "通報理由",
         "reason": {
           "SPAM": "広告・荒らし",
@@ -997,7 +1009,6 @@
       "tabPreview": "プレビュー",
       "contentPlaceholder": "お知らせの内容を入力してください(Markdown記法に対応)",
       "emptyPreview": "プレビューする内容がありません。",
-      "imageComingSoon": "画像の追加機能は現在準備中です。",
       "maxLengthExceeded": "文字数制限のため書式を追加できません。",
       "targetLabel": "対象",
       "mode": {
@@ -1040,6 +1051,7 @@
       },
       "cancel": "キャンセル",
       "submit": "お知らせを登録",
+      "uploadingImages": "画像を送信中...",
       "submitting": "登録中...",
       "error": {
         "emptyFields": "タイトルと内容を入力してください。",

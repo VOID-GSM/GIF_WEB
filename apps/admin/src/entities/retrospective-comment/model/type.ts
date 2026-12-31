@@ -4,8 +4,8 @@ export type CommentReportReason =
 
 export interface RetrospectiveCommentReport {
   reporterId: number;
-  /** 신고자 이름 — 서버 배포 전(GIF_SERVER#522)이거나 사용자를 찾을 수 없으면 없음 */
-  reporterName?: string | null;
+  /** 신고자 이름. 사용자를 찾을 수 없으면(탈퇴 등) null */
+  reporterName: string | null;
   reason: CommentReportReason;
   /** 자세한 내용. 쓰지 않았으면 null */
   detail: string | null;

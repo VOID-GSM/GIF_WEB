@@ -174,7 +174,10 @@ export default function RetrospectiveMetaFields({
                 draggable
                 onDragStart={(event) => {
                   event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", tag);
+                  event.dataTransfer.setData(
+                    "application/x-retrospective-tag",
+                    tag,
+                  );
                   // 끌 때 보이는 이미지는 글자만이 아니라 칩 전체로
                   const chip = event.currentTarget.parentElement;
                   if (chip) event.dataTransfer.setDragImage(chip, 12, 12);
@@ -191,7 +194,7 @@ export default function RetrospectiveMetaFields({
                   onTagsChange(tags.filter((item) => item !== tag))
                 }
                 aria-label={t("removeTag", { tag })}
-                className="mr-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none text-gray-500 transition-colors hover:bg-yellow-200 hover:text-gray-900"
+                className="mr-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none text-gray-500 transition-colors hover:bg-yellow-100 hover:text-gray-900"
               >
                 ×
               </button>
