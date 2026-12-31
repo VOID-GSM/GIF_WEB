@@ -8,7 +8,7 @@ import {
 } from "@/entities/retrospective";
 import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
 
-import RetrospectiveCardThumbnail from "./RetrospectiveCardThumbnail";
+import RetrospectiveThumbnail from "./RetrospectiveThumbnail";
 
 const VISIBLE_TAG_COUNT = 3;
 
@@ -61,7 +61,7 @@ export default function RetrospectiveCard({
         className="flex flex-1 cursor-pointer flex-col gap-3"
       >
         {thumbnailUrl && (
-          <RetrospectiveCardThumbnail key={thumbnailUrl} src={thumbnailUrl} />
+          <RetrospectiveThumbnail key={thumbnailUrl} src={thumbnailUrl} />
         )}
 
         <div className="flex items-center gap-1.5">

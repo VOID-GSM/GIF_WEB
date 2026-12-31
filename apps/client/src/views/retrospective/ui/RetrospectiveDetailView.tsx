@@ -19,6 +19,7 @@ import { RetrospectiveLikeButton } from "@/features/retrospective-like";
 import { RetrospectiveReportButton } from "@/features/retrospective-report";
 import { RetrospectiveCommentSection } from "@/widgets/retrospective-comment";
 import RelatedWorkCard from "@/widgets/retrospective/ui/RelatedWorkCard";
+import RetrospectiveThumbnail from "@/widgets/retrospective/ui/RetrospectiveThumbnail";
 
 interface RetrospectiveDetailViewProps {
   id: number;
@@ -236,6 +237,16 @@ export default function RetrospectiveDetailView({
                 </div>
               </div>
             </div>
+
+            {/* 썸네일 — 예전에 본문 이미지 중에서 고른 글은 본문에 이미 나오므로 두 번 그리지 않는다 */}
+            {data.thumbnailUrl && !data.content.includes(data.thumbnailUrl) && (
+              <div className="animate-fade-in-up mt-6">
+                <RetrospectiveThumbnail
+                  key={data.thumbnailUrl}
+                  src={data.thumbnailUrl}
+                />
+              </div>
+            )}
 
             {/* 본문 */}
             <div
