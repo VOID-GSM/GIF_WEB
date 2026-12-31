@@ -218,7 +218,7 @@ export default function RetrospectiveDetailView({
             {/* 댓글 */}
             {!isExternal && (
               <div
-                className="animate-fade-in-up mt-10 border-t border-gray-200 pt-6"
+                className="animate-fade-in-up mt-8 border-t border-gray-200 pt-5"
                 style={{ animationDelay: "120ms" }}
               >
                 <RetrospectiveCommentSection
