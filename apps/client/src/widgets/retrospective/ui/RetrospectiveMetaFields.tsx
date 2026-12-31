@@ -194,7 +194,7 @@ export default function RetrospectiveMetaFields({
                   onTagsChange(tags.filter((item) => item !== tag))
                 }
                 aria-label={t("removeTag", { tag })}
-                className="mr-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none text-gray-500 transition-colors hover:bg-yellow-200 hover:text-gray-900"
+                className="mr-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none text-gray-500 transition-colors hover:bg-yellow-100 hover:text-gray-900"
               >
                 ×
               </button>
