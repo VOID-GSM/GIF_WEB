@@ -405,7 +405,8 @@
       "voterDisabled": "지금은 내 계정 유형의 투표가 열려 있지 않아요.",
       "unscheduled": "아직 투표 기간이 아니에요.",
       "upcoming": "아직 투표 기간이 아니에요.",
-      "ended": "투표가 마감되었어요."
+      "ended": "투표가 마감되었어요.",
+      "typeClosed": "{type} 결과가 공지되어 투표가 마감되었어요."
     },
     "progress": {
       "label": "학년별 투표 현황",

@@ -130,7 +130,7 @@ function VoteBody({
     candidate: AwardCandidate;
   } | null>(null);
 
-  // 인기상은 항상, 워스트상은 MASTER가 켰을 때만 탭을 보여준다.
+  // 인기상은 결과가 공지돼 닫혀도 내 표를 볼 수 있게 항상, 워스트상은 MASTER가 켰을 때만 탭을 보여준다.
   const availableTypes = AWARD_TYPES.filter(
     (type) => type === "POPULAR" || status.enabledTypes.includes(type),
   );
@@ -168,12 +168,15 @@ function VoteBody({
   };
 
   // 기간 밖이면 투표자 유형과 상관없이 아무도 투표할 수 없으므로 기간 안내를 먼저 보여준다.
+  // 인기상은 결과가 공지되면 기간 안이어도 닫힌다(enabledTypes에서 빠짐).
   const notice =
     phase !== "open"
       ? t(`notice.${phase}`)
       : !status.voterEnabled
         ? (voterDisabledMessage ?? t("notice.voterDisabled"))
-        : null;
+        : !status.enabledTypes.includes(type)
+          ? t("notice.typeClosed", { type: t(`type.${type}`) })
+          : null;
 
   return (
     <>
