@@ -14,6 +14,7 @@ import {
   useToggleBookmark,
 } from "@/entities/retrospective";
 import { RetrospectiveLikeButton } from "@/features/retrospective-like";
+import { RetrospectiveReportButton } from "@/features/retrospective-report";
 import { RetrospectiveCommentSection } from "@/widgets/retrospective-comment";
 import RelatedWorkCard from "@/widgets/retrospective/ui/RelatedWorkCard";
 
@@ -28,7 +29,7 @@ export default function RetrospectiveDetailView({
   const tc = useTranslations("retrospective.category");
   const router = useRouter();
   // 외부 사용자는 반응 API가 403이라 좋아요는 개수만 보여주고 댓글 영역은 그리지 않는다
-  const { isExternal } = useAuthSession();
+  const { isExternal, isLoggedIn } = useAuthSession();
   const { data, isLoading } = useGetRetrospectiveDetail(id);
   const { mutate: toggleBookmark, isPending: isBookmarking } =
     useToggleBookmark();
@@ -98,7 +99,19 @@ export default function RetrospectiveDetailView({
                     {t("private")}
                   </span>
                 )}
+                {data.hidden && (
+                  <span className="shrink-0 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
+                    {t("hidden")}
+                  </span>
+                )}
               </div>
+
+              {/* 숨긴 글은 작성자 본인만 볼 수 있어, 왜 반응이 막혔는지 알려 준다 */}
+              {data.hidden && (
+                <p className="rounded-[10px] bg-gray-100 px-3 py-2 text-[12px] leading-relaxed text-gray-600">
+                  {t("hiddenNotice")}
+                </p>
+              )}
 
               <h1 className="text-[20px] font-semibold tracking-[-0.3px] text-gray-900">
                 {data.title || t("untitled")}
@@ -174,7 +187,7 @@ export default function RetrospectiveDetailView({
                     retrospectiveId={data.id}
                     liked={data.liked ?? false}
                     likeCount={data.likeCount ?? 0}
-                    disabled={isExternal}
+                    disabled={isExternal || data.hidden}
                   />
                   {data.isMine ? (
                     // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
@@ -204,6 +217,12 @@ export default function RetrospectiveDetailView({
                       {data.bookmarkCount}
                     </button>
                   )}
+                  {isLoggedIn &&
+                    !isExternal &&
+                    !data.isMine &&
+                    data.visibility === "PUBLIC" && (
+                      <RetrospectiveReportButton retrospectiveId={data.id} />
+                    )}
                 </div>
               </div>
             </div>
@@ -242,8 +261,8 @@ export default function RetrospectiveDetailView({
               </div>
             )}
 
-            {/* 댓글 */}
-            {!isExternal && (
+            {/* 댓글 — 숨긴 글은 작성자에게도 댓글 API가 404라 그리지 않는다 */}
+            {!isExternal && !data.hidden && (
               <div
                 className="animate-fade-in-up mt-8 border-t border-gray-200 pt-5"
                 style={{ animationDelay: "120ms" }}

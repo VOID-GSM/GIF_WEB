@@ -1,22 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import type { ReportedRetrospectiveComment } from "@/entities/retrospective-comment";
-
 interface Props {
-  comment: ReportedRetrospectiveComment;
+  title: string;
+  description: string;
+  /** 지울 대상 미리보기 */
+  children: ReactNode;
   isPending: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-// 삭제한 댓글은 신고 목록에서도 사라지므로 한 번 더 확인받는다.
+// 삭제한 글·댓글은 신고 목록에서도 사라지므로 한 번 더 확인받는다.
 // 본문 안에서 그리면 사이드바가 덮이지 않고 본문 기준으로 배치되므로 body 로 띄운다.
 // (버튼을 눌러야 열리는 모달이라 SSR 시점에는 그리지 않는다)
-export default function DeleteReportedCommentModal({
-  comment,
+export default function DeleteReportedItemModal({
+  title,
+  description,
+  children,
   isPending,
   onConfirm,
   onClose,
@@ -46,28 +49,23 @@ export default function DeleteReportedCommentModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="delete-reported-comment-title"
+        aria-labelledby="delete-reported-item-title"
         className="flex w-full max-w-[360px] flex-col gap-5 rounded-[16px] bg-white px-5 py-6 shadow-new sm:px-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-2">
           <p
-            id="delete-reported-comment-title"
+            id="delete-reported-item-title"
             className="text-center text-base font-medium text-gray-900"
           >
-            댓글을 삭제하시겠어요?
+            {title}
           </p>
           <p className="text-center text-sm font-medium text-gray-500">
-            삭제한 댓글은 되돌릴 수 없으며 신고 목록에서도 사라집니다.
+            {description}
           </p>
           {/* line-clamp 를 안쪽 요소에 둬야 아래 여백에 다음 줄이 비쳐 보이지 않는다 */}
           <div className="mt-1 rounded-[10px] bg-gray-100 px-3 py-2 text-[13px] text-gray-600">
-            <p className="line-clamp-3 break-words">
-              <span className="font-medium text-gray-800">
-                {comment.authorName}
-              </span>
-              : {comment.content}
-            </p>
+            <p className="line-clamp-3 break-words">{children}</p>
           </div>
         </div>
 

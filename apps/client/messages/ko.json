@@ -568,6 +568,7 @@
     },
     "card": {
       "private": "비공개",
+      "hidden": "숨김",
       "untitled": "제목 없음",
       "noContent": "내용이 아직 없습니다.",
       "grade": "{grade}학년",
@@ -586,6 +587,8 @@
       "notFound": "존재하지 않거나 삭제된 회고록입니다.",
       "backToList": "목록으로 돌아가기",
       "private": "비공개",
+      "hidden": "숨김",
+      "hiddenNotice": "관리자가 숨긴 글입니다. 나에게만 보이며 좋아요와 댓글을 사용할 수 없습니다.",
       "edit": "수정",
       "unbookmark": "북마크 취소",
       "bookmark": "북마크에 추가",
@@ -633,6 +636,8 @@
         "reported": "신고가 접수되었습니다. 관리자가 확인 후 처리합니다.",
         "alreadyReported": "이미 신고한 댓글입니다.",
         "reportInvalid": "신고할 수 없는 댓글입니다.",
+        "alreadyReportedPost": "이미 신고한 회고록입니다.",
+        "reportPostInvalid": "신고할 수 없는 회고록입니다.",
         "reportError": "신고 접수에 실패했습니다."
       },
       "comment": {
@@ -660,6 +665,9 @@
       "report": {
         "title": "댓글 신고",
         "description": "신고한 댓글은 관리자가 확인 후 숨기거나 삭제합니다. 같은 댓글은 한 번만 신고할 수 있습니다.",
+        "postButton": "신고",
+        "postTitle": "회고록 신고",
+        "postDescription": "신고한 회고록은 관리자가 확인 후 숨기거나 삭제합니다. 같은 회고록은 한 번만 신고할 수 있습니다.",
         "reasonLabel": "신고 사유",
         "reason": {
           "SPAM": "광고·도배",

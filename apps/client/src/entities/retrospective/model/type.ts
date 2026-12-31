@@ -58,6 +58,8 @@ export interface ListRetrospectiveResponse {
   liked?: boolean;
   /** 댓글 수 (숨김·삭제 제외) */
   commentCount?: number;
+  /** 관리자가 신고를 확인해 숨긴 글인지 — 숨긴 글은 작성자 본인에게만 내려온다 */
+  hidden?: boolean;
 }
 
 /** GET /api/retrospective/{id} — 회고록 상세 */
@@ -169,8 +171,8 @@ export interface RetrospectiveLikeResponse {
 export type CommentReportReason =
   "SPAM" | "ABUSE" | "SEXUAL" | "PRIVACY" | "OTHER";
 
-/** POST /api/retrospective/{id}/comments/{commentId}/report */
-export interface ReportCommentRequest {
+/** POST /api/retrospective/{id}/report, /api/retrospective/{id}/comments/{commentId}/report */
+export interface ReportRequest {
   reason: CommentReportReason;
   /** 자세한 내용 (선택, 최대 200자) */
   detail?: string;

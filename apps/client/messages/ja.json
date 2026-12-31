@@ -568,6 +568,7 @@
     },
     "card": {
       "private": "非公開",
+      "hidden": "非表示",
       "untitled": "無題",
       "noContent": "まだ内容がありません。",
       "grade": "{grade}年生",
@@ -586,6 +587,8 @@
       "notFound": "存在しないか、削除された振り返りです。",
       "backToList": "一覧に戻る",
       "private": "非公開",
+      "hidden": "非表示",
+      "hiddenNotice": "管理者が非表示にした振り返りです。自分にのみ表示され、いいねとコメントは利用できません。",
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
@@ -633,6 +636,8 @@
         "reported": "通報を受け付けました。管理者が確認して対応します。",
         "alreadyReported": "すでに通報したコメントです。",
         "reportInvalid": "このコメントは通報できません。",
+        "alreadyReportedPost": "すでに通報した振り返りです。",
+        "reportPostInvalid": "この振り返りは通報できません。",
         "reportError": "通報の受付に失敗しました。"
       },
       "comment": {
@@ -660,6 +665,9 @@
       "report": {
         "title": "コメントを通報",
         "description": "通報されたコメントは管理者が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
+        "postButton": "通報",
+        "postTitle": "振り返りを通報",
+        "postDescription": "通報された振り返りは管理者が確認して非表示または削除します。同じ振り返りは一度だけ通報できます。",
         "reasonLabel": "通報理由",
         "reason": {
           "SPAM": "広告・荒らし",
