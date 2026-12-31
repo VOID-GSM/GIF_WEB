@@ -30,6 +30,9 @@ export function useNoticeImages() {
   // 목록에 있는 이미지의 미리보기 URL. 업로드 중에 지운 이미지의 결과를 무시하는 데도 쓴다.
   const previewUrls = useRef(new Set<string>());
 
+  // 동시에 올리면 대역폭을 나눠 써 함께 시간 초과될 수 있어 한 장씩 차례로 올린다.
+  const queue = useRef(Promise.resolve());
+
   useEffect(() => {
     const urls = previewUrls.current;
     return () => {
@@ -47,6 +50,9 @@ export function useNoticeImages() {
   };
 
   const upload = async (previewUrl: string, file: File) => {
+    // 차례를 기다리는 동안 지웠거나 화면을 떠난 이미지는 올리지 않는다.
+    if (!previewUrls.current.has(previewUrl)) return;
+
     try {
       const url = await mutateAsync(file);
       setImages((prev) =>
@@ -101,12 +107,14 @@ export function useNoticeImages() {
       ...prev,
       ...added.map(({ file, previewUrl }) => ({ previewUrl, name: file.name })),
     ]);
-    added.forEach(({ file, previewUrl }) => void upload(previewUrl, file));
+    added.forEach(({ file, previewUrl }) => {
+      queue.current = queue.current.then(() => upload(previewUrl, file));
+    });
   };
 
   return {
     images,
-    // 고른 순서 그대로 — 업로드가 끝난 순서와 무관하다.
+    // 고른 순서 그대로 담는다.
     imageUrls: images.flatMap(({ url }) => (url ? [url] : [])),
     isUploading: images.some(({ url }) => !url),
     addImages,

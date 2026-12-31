@@ -74,37 +74,47 @@ describe("useNoticeImages", () => {
     );
   });
 
-  it("업로드가 끝난 순서와 상관없이 고른 순서를 유지한다", async () => {
+  it("고른 순서대로 한 장씩 올린다", async () => {
     await settle(() => hook.addImages([png("a.png"), png("b.png")]));
-    await settle(() => uploads["b.png"].resolve("/b"));
-    expect(hook.isUploading).toBe(true);
+    expect(Object.keys(uploads)).toEqual(["a.png"]);
 
     await settle(() => uploads["a.png"].resolve("/a"));
+    expect(Object.keys(uploads)).toEqual(["a.png", "b.png"]);
+    expect(hook.isUploading).toBe(true);
+
+    await settle(() => uploads["b.png"].resolve("/b"));
     expect(hook.isUploading).toBe(false);
     expect(hook.imageUrls).toEqual(["/a", "/b"]);
   });
 
-  it("실패한 이미지는 안내하고 목록에서 뺀다", async () => {
-    await settle(() => hook.addImages([png("a.png")]));
+  it("실패한 이미지는 안내하고 목록에서 뺀 뒤 다음 이미지를 올린다", async () => {
+    await settle(() => hook.addImages([png("a.png"), png("b.png")]));
     await settle(() => uploads["a.png"].reject(new Error("500")));
-    expect(hook.images).toEqual([]);
-    expect(hook.isUploading).toBe(false);
     expect(toast.error).toHaveBeenCalledWith("uploadError");
+    expect(hook.images.map(({ name }) => name)).toEqual(["b.png"]);
+
+    await settle(() => uploads["b.png"].resolve("/b"));
+    expect(hook.imageUrls).toEqual(["/b"]);
+    expect(hook.isUploading).toBe(false);
   });
 
-  it("올리는 중에 지운 이미지는 나중에 끝나거나 실패해도 무시한다", async () => {
-    await settle(() => hook.addImages([png("a.png"), png("b.png")]));
-    const [a, b] = hook.images;
-    await settle(() => {
-      hook.removeImage(a.previewUrl);
-      hook.removeImage(b.previewUrl);
-    });
-    await settle(() => {
-      uploads["a.png"].resolve("/a");
-      uploads["b.png"].reject(new Error("500"));
-    });
+  it.each([
+    ["끝나도", (upload: Upload) => upload.resolve("/a")],
+    ["실패해도", (upload: Upload) => upload.reject(new Error("500"))],
+  ])("올리는 중에 지운 이미지는 나중에 %s 무시한다", async (_, finish) => {
+    await settle(() => hook.addImages([png("a.png")]));
+    await settle(() => hook.removeImage(hook.images[0].previewUrl));
+    await settle(() => finish(uploads["a.png"]));
     expect(hook.images).toEqual([]);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("차례를 기다리는 동안 지운 이미지는 올리지 않는다", async () => {
+    await settle(() => hook.addImages([png("a.png"), png("b.png")]));
+    await settle(() => hook.removeImage(hook.images[1].previewUrl));
+    await settle(() => uploads["a.png"].resolve("/a"));
+    expect(Object.keys(uploads)).toEqual(["a.png"]);
+    expect(hook.imageUrls).toEqual(["/a"]);
   });
 
   it("10장을 넘기면 앞의 10장만 첨부하고 안내한다", async () => {
