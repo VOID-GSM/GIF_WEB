@@ -147,14 +147,10 @@ export default function RetrospectiveMetaFields({
         </label>
         <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-[10px] border border-gray-200 bg-white px-3 py-2 transition-colors focus-within:border-yellow-600">
           {tags.map((tag, index) => (
+            // 드롭 대상은 칩 전체, 드래그 손잡이는 태그 글자만.
+            // × 버튼이 draggable 요소 안에 있으면 누르는 순간 칩이 잡혀서 삭제가 잘 안 되므로 형제로 뺀다.
             <span
               key={tag}
-              draggable
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = "move";
-                event.dataTransfer.setData("text/plain", tag);
-                setDragIndex(index);
-              }}
               onDragOver={(event) => {
                 if (dragIndex === null) return;
                 event.preventDefault();
@@ -166,8 +162,7 @@ export default function RetrospectiveMetaFields({
                 if (dragIndex !== null) moveTag(dragIndex, index);
                 resetDrag();
               }}
-              onDragEnd={resetDrag}
-              className={`flex cursor-grab items-center gap-0.5 rounded-full bg-yellow-50 py-1 pl-2 pr-1 text-[12px] font-medium text-gray-900 transition-all duration-150 select-none active:cursor-grabbing ${
+              className={`flex items-center rounded-full bg-yellow-50 text-[12px] font-medium text-gray-900 transition-all duration-150 select-none ${
                 dragIndex === index ? "opacity-40" : ""
               } ${
                 overIndex === index && dragIndex !== index
@@ -175,14 +170,28 @@ export default function RetrospectiveMetaFields({
                   : ""
               }`}
             >
-              #{tag}
+              <span
+                draggable
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", tag);
+                  // 끌 때 보이는 이미지는 글자만이 아니라 칩 전체로
+                  const chip = event.currentTarget.parentElement;
+                  if (chip) event.dataTransfer.setDragImage(chip, 12, 12);
+                  setDragIndex(index);
+                }}
+                onDragEnd={resetDrag}
+                className="cursor-grab py-1 pl-2.5 pr-0.5 active:cursor-grabbing"
+              >
+                #{tag}
+              </span>
               <button
                 type="button"
                 onClick={() =>
                   onTagsChange(tags.filter((item) => item !== tag))
                 }
                 aria-label={t("removeTag", { tag })}
-                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-gray-900 transition-colors hover:bg-yellow-200"
+                className="mr-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none text-gray-500 transition-colors hover:bg-yellow-200 hover:text-gray-900"
               >
                 ×
               </button>
