@@ -37,6 +37,9 @@ interface ServerRetrospectiveBase {
   tags?: string[] | null;
   projectId?: number;
   teamName?: string;
+  likeCount?: number;
+  liked?: boolean;
+  commentCount?: number;
 }
 
 type ServerListRetrospectiveResponse = ServerRetrospectiveBase;
@@ -110,6 +113,9 @@ function mapListResponse(
     tags: response.tags ?? [],
     projectId: response.projectId,
     teamName: response.teamName,
+    likeCount: response.likeCount,
+    liked: response.liked,
+    commentCount: response.commentCount,
   };
 }
 

@@ -58,3 +58,15 @@ export const aiActionNeedsMinContent = (action: RetrospectiveAiAction) =>
 export const isAiContentTooShort = (action: RetrospectiveAiAction, content: string) =>
   aiActionNeedsMinContent(action) &&
   content.trim().length < AI_ASSIST_MIN_CONTENT_LENGTH;
+
+/** 회고록 댓글 — 서버 제한과 같게 맞춘다 */
+export const RETROSPECTIVE_COMMENT_MAX_LENGTH = 500;
+export const RETROSPECTIVE_COMMENT_PAGE_SIZE = 20;
+export const COMMENT_REPORT_DETAIL_MAX_LENGTH = 200;
+export const COMMENT_REPORT_REASONS = [
+  "SPAM",
+  "ABUSE",
+  "SEXUAL",
+  "PRIVACY",
+  "OTHER",
+] as const;

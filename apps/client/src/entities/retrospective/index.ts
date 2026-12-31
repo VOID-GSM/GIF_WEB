@@ -11,6 +11,13 @@ export { useSaveDraftRetrospective } from "./hooks/useSaveDraftRetrospective";
 export { useDeleteDraftRetrospective } from "./hooks/useDeleteDraftRetrospective";
 export { useToggleBookmark } from "./hooks/useToggleBookmark";
 export { useRetrospectiveAiAssist } from "./hooks/useRetrospectiveAiAssist";
+export { useToggleRetrospectiveLike } from "./hooks/useToggleRetrospectiveLike";
+export { useGetRetrospectiveComments } from "./hooks/useGetRetrospectiveComments";
+export { useCreateRetrospectiveComment } from "./hooks/useCreateRetrospectiveComment";
+export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveComment";
+export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
+export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
+export { retrospectiveQueryKeys } from "./model/queryKeys";
 
 export {
   CATEGORY_ORDER,
@@ -21,6 +28,10 @@ export {
   AI_ASSIST_MIN_CONTENT_LENGTH,
   AI_ASSIST_MAX_TITLE_LENGTH,
   isAiContentTooShort,
+  RETROSPECTIVE_COMMENT_MAX_LENGTH,
+  RETROSPECTIVE_COMMENT_PAGE_SIZE,
+  COMMENT_REPORT_DETAIL_MAX_LENGTH,
+  COMMENT_REPORT_REASONS,
 } from "./model/constants";
 
 export type {
@@ -38,4 +49,10 @@ export type {
   RetrospectiveAiAction,
   RetrospectiveAiRequest,
   RetrospectiveAiResult,
+  RetrospectiveCommentAuthor,
+  RetrospectiveComment,
+  RetrospectiveCommentPageResponse,
+  RetrospectiveLikeResponse,
+  CommentReportReason,
+  ReportCommentRequest,
 } from "./model/type";

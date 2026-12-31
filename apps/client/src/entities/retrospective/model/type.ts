@@ -1,5 +1,7 @@
 // 회고록 도메인 타입
 
+import type { AccountType } from "@/entities/auth";
+
 export type RetrospectiveCategory =
   | "FEATURE"
   | "IMPROVEMENT"
@@ -46,6 +48,12 @@ export interface ListRetrospectiveResponse {
   isBookmarked: boolean;
   isMine?: boolean;
   createdAt: string;
+  /** 좋아요 수 — 반응 API 배포 전 서버는 내려주지 않으므로 optional */
+  likeCount?: number;
+  /** 내가 좋아요를 눌렀는지 */
+  liked?: boolean;
+  /** 댓글 수 (숨김·삭제 제외) */
+  commentCount?: number;
 }
 
 /** GET /api/retrospective/{id} — 회고록 상세 */
@@ -105,4 +113,50 @@ export interface RetrospectiveAiResult {
   content: string;
   /** 구조 추천(structure)에서만 내려오는 추천 목차 */
   sections?: string[];
+}
+
+/** 회고록 댓글 작성자 (프로젝트 댓글 작성자와 같은 모양) */
+export interface RetrospectiveCommentAuthor {
+  id: number;
+  name: string | null;
+  profileImage: string | null;
+  /** TEACHER 는 프로필이 없어 링크를 걸지 않는다. 사용자를 찾을 수 없으면 null */
+  accountType: AccountType | null;
+}
+
+/** GET /api/retrospective/{id}/comments 항목 */
+export interface RetrospectiveComment {
+  id: number;
+  author: RetrospectiveCommentAuthor;
+  content: string;
+  /** ISO-8601 instant (UTC) */
+  createdAt: string;
+  isMine: boolean;
+  likeCount: number;
+  liked: boolean;
+}
+
+/** 커서 기반 댓글 목록 — 다음 요청의 lastId 로 nextCursor 를 보낸다 */
+export interface RetrospectiveCommentPageResponse {
+  content: RetrospectiveComment[];
+  totalElements: number;
+  hasNext: boolean;
+  /** 더 없으면 null */
+  nextCursor: number | null;
+}
+
+/** 좋아요 토글 응답 — 프로젝트 좋아요와 같은 LikeResponse. 필드가 빠질 수 있어 optional */
+export interface RetrospectiveLikeResponse {
+  liked?: boolean;
+  likes?: number;
+}
+
+export type CommentReportReason =
+  "SPAM" | "ABUSE" | "SEXUAL" | "PRIVACY" | "OTHER";
+
+/** POST /api/retrospective/{id}/comments/{commentId}/report */
+export interface ReportCommentRequest {
+  reason: CommentReportReason;
+  /** 자세한 내용 (선택, 최대 200자) */
+  detail?: string;
 }
