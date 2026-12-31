@@ -70,3 +70,13 @@ export const COMMENT_REPORT_REASONS = [
   "PRIVACY",
   "OTHER",
 ] as const;
+
+/** 본문·썸네일 이미지 업로드 — 서버 검증 기준과 같다 (그 밖 형식 400, 10MB 초과 413) */
+export const RETROSPECTIVE_IMAGE_EXTENSIONS = [
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+] as const;
+export const RETROSPECTIVE_IMAGE_MAX_BYTES = 10 * 1024 * 1024;

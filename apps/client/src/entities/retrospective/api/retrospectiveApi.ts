@@ -5,6 +5,7 @@ import type {
   ListRetrospectiveResponse,
   RelatedWork,
   RetrospectiveCategory,
+  RetrospectiveImageUploadResponse,
   RetrospectivePageResponse,
   RetrospectiveQueryParams,
   RetrospectiveVisibility,
@@ -39,6 +40,7 @@ interface ServerRetrospectiveBase {
   tags?: string[] | null;
   projectId?: number;
   teamName?: string;
+  thumbnailUrl?: string | null;
   likeCount?: number;
   liked?: boolean;
   commentCount?: number;
@@ -116,6 +118,7 @@ function mapListResponse(
     tags: response.tags ?? [],
     projectId: response.projectId,
     teamName: response.teamName,
+    thumbnailUrl: response.thumbnailUrl ?? null,
     likeCount: response.likeCount,
     liked: response.liked,
     commentCount: response.commentCount,
@@ -140,7 +143,15 @@ function mapDetailResponse(
 }
 
 function toServerBody(payload: UpsertRetrospectiveRequest) {
+  // 수정(id 있음)에서 생략(null)하면 서버가 기존 썸네일을 유지하므로, 지울 때는 빈 문자열을 보낸다.
+  // 새로 만들 때는 썸네일이 없으면 아예 보내지 않는다.
+  const thumbnailUrl =
+    payload.id !== undefined
+      ? (payload.thumbnailUrl ?? "")
+      : payload.thumbnailUrl || undefined;
+
   return {
+    thumbnailUrl,
     category: categoryToServer[payload.category],
     visibility: payload.visibility,
     title: payload.title,
@@ -269,6 +280,21 @@ export async function toggleRetrospectiveBookmark(
 ): Promise<ServerBookmarkToggleResponse> {
   const { data } = await apiClient.post<ServerBookmarkToggleResponse>(
     `/api/retrospective/${id}/bookmark`,
+  );
+  return data;
+}
+
+// POST /api/retrospective/image — 본문에 넣거나 썸네일로 쓸 이미지를 올린다.
+// png·jpg·jpeg·gif·webp 만 받고(그 밖 400), 10MB 를 넘으면 413.
+export async function uploadRetrospectiveImage(
+  file: File,
+): Promise<RetrospectiveImageUploadResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await apiClient.post<RetrospectiveImageUploadResponse>(
+    "/api/retrospective/image",
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } },
   );
   return data;
 }

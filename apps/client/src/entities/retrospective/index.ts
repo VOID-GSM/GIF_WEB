@@ -32,8 +32,15 @@ export {
   RETROSPECTIVE_COMMENT_PAGE_SIZE,
   COMMENT_REPORT_DETAIL_MAX_LENGTH,
   COMMENT_REPORT_REASONS,
+  RETROSPECTIVE_IMAGE_EXTENSIONS,
 } from "./model/constants";
 export { getAuthorProfilePath } from "./lib/getAuthorProfilePath";
+export { useUploadRetrospectiveImage } from "./hooks/useUploadRetrospectiveImage";
+export {
+  extractUploadedImageUrls,
+  toImageAltText,
+  validateRetrospectiveImageFile,
+} from "./lib/retrospectiveImage";
 
 export type {
   RetrospectiveCategory,
@@ -56,4 +63,5 @@ export type {
   RetrospectiveLikeResponse,
   CommentReportReason,
   ReportCommentRequest,
+  RetrospectiveImageUploadResponse,
 } from "./model/type";

@@ -50,6 +50,8 @@ export interface ListRetrospectiveResponse {
   isBookmarked: boolean;
   isMine?: boolean;
   createdAt: string;
+  /** 작성자가 고른 썸네일 이미지 (POST /api/retrospective/image 로 올린 URL). 없으면 null */
+  thumbnailUrl?: string | null;
   /** 좋아요 수 — 반응 API 배포 전 서버는 내려주지 않으므로 optional */
   likeCount?: number;
   /** 내가 좋아요를 눌렀는지 */
@@ -89,6 +91,13 @@ export interface UpsertRetrospectiveRequest {
   relatedWorks: RelatedWork[];
   /** 임시 저장 글을 작성 완료할 때, 새 글 작성 후 삭제할 임시 저장 글 id */
   draftId?: number;
+  /** 썸네일 이미지 URL — 없으면 null. 수정 요청에서는 null 이면 빈 문자열로 보내 썸네일을 지운다 */
+  thumbnailUrl?: string | null;
+}
+
+/** POST /api/retrospective/image — 본문·썸네일 이미지 업로드 */
+export interface RetrospectiveImageUploadResponse {
+  url: string;
 }
 
 export interface RetrospectivePageResponse {
