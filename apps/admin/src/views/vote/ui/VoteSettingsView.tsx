@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { getVotePhase, type VotePhase } from "@repo/ui";
+import {
+  getVotePhase,
+  hasVoteStarted,
+  parseKstDateTime,
+  type VotePhase,
+} from "@repo/ui";
 
 import {
   useGetAwardSettings,
@@ -14,19 +19,36 @@ import { useGetMyInfo } from "@/entities/mypage";
 import { canManageAwardSettings } from "./permissions";
 import VotePageLayout from "./VotePageLayout";
 
-const PHASE_LABEL: Record<VotePhase, string> = {
+// closedByNotice: 기간 안이지만 인기상 결과가 공지돼(성적 공지 + 인기상 공개) 투표할 상이 없다.
+type SettingPhase = VotePhase | "closedByNotice";
+
+const PHASE_LABEL: Record<SettingPhase, string> = {
   unscheduled: "기간 미설정",
   upcoming: "시작 전",
   open: "투표 중",
   ended: "투표 종료",
+  closedByNotice: "결과 공지로 마감",
 };
 
-const PHASE_STYLE: Record<VotePhase, string> = {
+const PHASE_STYLE: Record<SettingPhase, string> = {
   unscheduled: "bg-gray-100 text-gray-600",
   upcoming: "bg-yellow-50 text-yellow-800",
   open: "bg-green-50 text-green-700",
   ended: "bg-red-50 text-red-700",
+  closedByNotice: "bg-red-50 text-red-700",
 };
+
+// 서버는 인기상 결과가 공지되면 기간이 남아 있어도 인기상 투표를 닫고, 워스트상도 꺼져 있으면 isOpen=false를 준다.
+// 설정의 endAt은 저장한 기간 그대로라 getVotePhase만 쓰면 "시작 전"으로 보이므로 따로 가린다.
+function getSettingPhase(setting: AwardSetting, now = Date.now()): SettingPhase {
+  const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen, now);
+  if (phase !== "upcoming") return phase;
+  return hasVoteStarted(setting.startAt, now) &&
+    setting.popularPublished &&
+    !setting.worstEnabled
+    ? "closedByNotice"
+    : phase;
+}
 
 // 인기상·워스트상 투표 설정 (MASTER). 운영 기준이 정해지지 않아 모두 설정으로 조절한다.
 export default function VoteSettingsView() {
@@ -57,7 +79,7 @@ export default function VoteSettingsView() {
 
 function SettingsForm({ setting }: { setting: AwardSetting }) {
   const { mutate: patch, isPending } = usePatchAwardSettings();
-  const phase = getVotePhase(setting.startAt, setting.endAt, setting.isOpen);
+  const phase = getSettingPhase(setting);
 
   const toggle = (key: AwardSettingToggleKey) => (checked: boolean) =>
     patch({ [key]: checked });
@@ -114,14 +136,14 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           key={`${setting.startAt}-${setting.endAt}`}
           setting={setting}
           isPending={isPending}
-          onSave={(period) => patch(period)}
+          onSave={(body) => patch(body)}
         />
       </SettingSection>
 
       <SettingSection title="결과 공개">
         <ToggleRow
           label="인기상 공개"
-          description="등수 페이지에 인기상 수상팀을 보여줍니다. 본상 순위 공지 후에 노출됩니다."
+          description="등수 페이지에 인기상 수상팀을 보여줍니다. 본상 순위 공지 후에 노출되며, 공지와 공개가 모두 되면 기간이 남아 있어도 인기상 투표가 닫힙니다."
           checked={setting.popularPublished}
           disabled={isPending}
           onChange={toggle("popularPublished")}
@@ -139,7 +161,7 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
           disabled={isPending}
           onChange={toggle("showVoteCount")}
         />
-        {phase !== "ended" && (
+        {phase !== "ended" && phase !== "closedByNotice" && (
           <p className="text-[12px] break-keep text-gray-500">
             투표가 끝나기 전에 공개하면 현재 1위가 실시간으로 보입니다. 수상팀은
             투표가 끝난 뒤 최종 결과로 확정됩니다.
@@ -154,6 +176,11 @@ function SettingsForm({ setting }: { setting: AwardSetting }) {
 const toInputValue = (value: string | null) => value?.slice(0, 16) ?? "";
 const toServerValue = (value: string) => `${value}:00`;
 
+const isFuture = (value: string, now = Date.now()) => {
+  const time = parseKstDateTime(value);
+  return time !== null && time > now;
+};
+
 function PeriodForm({
   setting,
   isPending,
@@ -161,10 +188,21 @@ function PeriodForm({
 }: {
   setting: AwardSetting;
   isPending: boolean;
-  onSave: (period: { startAt: string; endAt: string }) => void;
+  onSave: (body: {
+    startAt: string;
+    endAt: string;
+    popularPublished?: false;
+  }) => void;
 }) {
   const [startAt, setStartAt] = useState(toInputValue(setting.startAt));
   const [endAt, setEndAt] = useState(toInputValue(setting.endAt));
+  const [reopenPopular, setReopenPopular] = useState(false);
+
+  // 인기상 공개가 켜져 있으면 성적 공지와 함께 인기상 투표가 닫혀 있을 수 있다(지난 회차 공지가 남은 경우 포함).
+  // 공개를 끄면 서버가 확정한 수상팀·동점 결정을 지우므로, 새 종료 시각이 미래일 때만 담당자가 골라서 끈다.
+  const canReopenPopular =
+    setting.popularPublished && !!endAt && isFuture(toServerValue(endAt));
+  const willReopenPopular = canReopenPopular && reopenPopular;
 
   const isChanged =
     startAt !== toInputValue(setting.startAt) ||
@@ -178,7 +216,11 @@ function PeriodForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (isInvalid) return;
-        onSave({ startAt: toServerValue(startAt), endAt: toServerValue(endAt) });
+        onSave({
+          startAt: toServerValue(startAt),
+          endAt: toServerValue(endAt),
+          ...(willReopenPopular && { popularPublished: false }),
+        });
       }}
     >
       {/* 2열 배치에서 카드가 좁아지면 시작·종료 입력을 줄바꿈한다. */}
@@ -190,6 +232,20 @@ function PeriodForm({
         시작·종료 시각을 포함하며 한국 시간 기준입니다. 투표를 일찍 닫으려면 종료
         시각을 지금보다 이전으로 바꿔 주세요.
       </p>
+      {canReopenPopular && (
+        <label className="flex cursor-pointer items-start gap-2 text-[12px] break-keep text-gray-600">
+          <input
+            type="checkbox"
+            checked={reopenPopular}
+            onChange={(event) => setReopenPopular(event.target.checked)}
+            className="mt-0.5 cursor-pointer accent-yellow-600"
+          />
+          <span>
+            인기상 투표도 다시 열기: 인기상 공개를 끕니다. 확정한 인기상
+            수상팀과 동점 결정이 지워지고, 다시 공개해도 복구되지 않습니다.
+          </span>
+        </label>
+      )}
       {startAt && endAt && startAt >= endAt && (
         <p className="text-[12px] text-red-600">
           시작 시각은 종료 시각보다 이전이어야 합니다.
@@ -197,7 +253,7 @@ function PeriodForm({
       )}
       <button
         type="submit"
-        disabled={isPending || !isChanged || isInvalid}
+        disabled={isPending || !(isChanged || willReopenPopular) || isInvalid}
         className="w-fit cursor-pointer rounded-[10px] bg-yellow-600 px-5 py-2 text-sm font-semibold text-gray-900 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
       >
         기간 저장

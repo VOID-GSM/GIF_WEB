@@ -21,6 +21,13 @@ export function parseKstDateTime(value: string | null): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
+// 서버는 인기상 결과가 공지되면 기간 안이어도 인기상을 닫고, 투표할 상이 없으면 isOpen=false를 준다.
+// 투표 시작 전에 공지됐으면 endAt은 원래 기간 그대로라 getVotePhase가 upcoming을 주므로, 시작 시각이 지났는지로 가린다.
+export function hasVoteStarted(startAt: string | null, now = Date.now()): boolean {
+  const start = parseKstDateTime(startAt);
+  return start !== null && now >= start;
+}
+
 export type VotePhase = "unscheduled" | "upcoming" | "open" | "ended";
 
 export function getVotePhase(
