@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Chevron, Markdown } from "@repo/ui";
 
 import { useAuthSession } from "@/entities/auth";
@@ -13,6 +14,7 @@ import {
   useGetRetrospectiveDetail,
   useToggleBookmark,
 } from "@/entities/retrospective";
+import { RetrospectiveLikeUsersModal } from "@/features/like-user-list";
 import { RetrospectiveLikeButton } from "@/features/retrospective-like";
 import { RetrospectiveReportButton } from "@/features/retrospective-report";
 import { RetrospectiveCommentSection } from "@/widgets/retrospective-comment";
@@ -27,6 +29,8 @@ export default function RetrospectiveDetailView({
 }: RetrospectiveDetailViewProps) {
   const t = useTranslations("retrospective.detail");
   const tc = useTranslations("retrospective.category");
+  // 좋아요한 사람 목록 — 서버가 기록 작성자에게만 열어 준다 (GIF_SERVER#521)
+  const [isLikeUsersOpen, setIsLikeUsersOpen] = useState(false);
   const router = useRouter();
   // 외부 사용자는 반응 API가 403이라 좋아요는 개수만 보여주고 댓글 영역은 그리지 않는다
   const { isExternal, isLoggedIn } = useAuthSession();
@@ -188,6 +192,12 @@ export default function RetrospectiveDetailView({
                     liked={data.liked ?? false}
                     likeCount={data.likeCount ?? 0}
                     disabled={isExternal || data.hidden}
+                    // 작성자는 숫자를 눌러 좋아요한 사람을 본다
+                    onShowLikeUsers={
+                      data.isMine && (data.likeCount ?? 0) > 0
+                        ? () => setIsLikeUsersOpen(true)
+                        : undefined
+                    }
                   />
                   {data.isMine ? (
                     // 서버가 본인 회고 북마크를 막으므로(cannotBookmarkOwn) 본인 글은 개수만 보여준다.
@@ -272,6 +282,13 @@ export default function RetrospectiveDetailView({
                   commentCount={data.commentCount}
                 />
               </div>
+            )}
+
+            {isLikeUsersOpen && (
+              <RetrospectiveLikeUsersModal
+                retrospectiveId={data.id}
+                onClose={() => setIsLikeUsersOpen(false)}
+              />
             )}
           </>
         )}

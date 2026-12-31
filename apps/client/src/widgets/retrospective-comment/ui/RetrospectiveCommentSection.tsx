@@ -13,7 +13,9 @@ import {
   type RetrospectiveComment,
 } from "@/entities/retrospective";
 import { canViewProfile } from "@/entities/user";
+import { RetrospectiveCommentLikeUsersModal } from "@/features/like-user-list";
 import { HeartIcon } from "@/shared/ui/EngagementIcons";
+import ProfileAvatar from "@/shared/ui/ProfileAvatar";
 import { formatRelativeTime, uniqueBy } from "@/shared/utils";
 
 import CommentReportModal from "./CommentReportModal";
@@ -90,42 +92,24 @@ function CommentForm({ retrospectiveId }: { retrospectiveId: number }) {
   );
 }
 
-// 프로필 이미지 — 주소가 깨졌으면 이름 첫 글자로 대신한다.
-function Avatar({ src, name }: { src: string | null; name: string | null }) {
-  const [failed, setFailed] = useState(false);
-
-  if (src && !failed) {
-    return (
-      // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt=""
-        onError={() => setFailed(true)}
-        className="h-7 w-7 shrink-0 rounded-full bg-gray-100 object-cover"
-      />
-    );
-  }
-
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-[12px] font-semibold text-yellow-800"
-    >
-      {name?.charAt(0) ?? "?"}
-    </div>
-  );
-}
-
 interface CommentItemProps {
   retrospectiveId: number;
   comment: RetrospectiveComment;
   onReport: (commentId: number) => void;
+  onOpenLikeUsers: (commentId: number) => void;
 }
 
 // 댓글 한 줄 — 본인 댓글은 2단계(삭제 → 확인/취소)로 삭제하고, 남의 댓글은 신고할 수 있다.
-function CommentItem({ retrospectiveId, comment, onReport }: CommentItemProps) {
+function CommentItem({
+  retrospectiveId,
+  comment,
+  onReport,
+  onOpenLikeUsers,
+}: CommentItemProps) {
   const t = useTranslations("retrospective.reaction.comment");
+  const tLikeUsers = useTranslations("likeUsers");
+  // 좋아요한 사람 — 서버가 댓글 작성자에게만 열어 준다 (GIF_SERVER#521). 숫자를 누르면 연다.
+  const canShowLikeUsers = comment.isMine && comment.likeCount > 0;
   const locale = useLocale();
   const deleteComment = useDeleteRetrospectiveComment(retrospectiveId);
   const toggleLike = useToggleRetrospectiveCommentLike(retrospectiveId);
@@ -139,7 +123,9 @@ function CommentItem({ retrospectiveId, comment, onReport }: CommentItemProps) {
       ? `/users/${author.id}`
       : null;
 
-  const avatar = <Avatar src={author.profileImage} name={author.name} />;
+  const avatar = (
+    <ProfileAvatar src={author.profileImage} className="h-7 w-7" />
+  );
 
   return (
     <li className="flex gap-2.5 py-3">
@@ -182,24 +168,57 @@ function CommentItem({ retrospectiveId, comment, onReport }: CommentItemProps) {
         </p>
 
         <div className="mt-0.5 flex items-center gap-3 text-[11px]">
-          <button
-            type="button"
-            onClick={() => toggleLike.mutate(comment)}
-            disabled={toggleLike.isPending}
-            aria-pressed={comment.liked}
-            aria-label={comment.liked ? t("unlike") : t("like")}
-            className={`flex cursor-pointer items-center gap-1 tabular-nums transition-colors disabled:cursor-default ${
-              comment.liked
-                ? "text-yellow-700"
-                : "text-gray-400 hover:text-gray-600"
-            }`}
+          <span
+            // 숫자는 좋아요 여부와 관계없이 회색 — 누른 상태는 하트 색으로만 구분한다
+            className="flex items-center gap-1 text-gray-500 tabular-nums"
           >
-            <HeartIcon
-              filled={comment.liked}
-              className={`h-3 w-3 ${comment.liked ? "text-yellow-600" : ""}`}
-            />
-            {comment.likeCount > 0 && comment.likeCount.toLocaleString()}
-          </button>
+            <button
+              type="button"
+              onClick={() => toggleLike.mutate(comment)}
+              disabled={toggleLike.isPending}
+              aria-pressed={comment.liked}
+              aria-label={comment.liked ? t("unlike") : t("like")}
+              className="flex cursor-pointer items-center gap-1 transition-colors hover:text-gray-700 disabled:cursor-default"
+            >
+              <HeartIcon
+                filled={comment.liked}
+                className={`h-3 w-3 ${comment.liked ? "text-yellow-600" : ""}`}
+              />
+              {!canShowLikeUsers &&
+                comment.likeCount > 0 &&
+                comment.likeCount.toLocaleString()}
+            </button>
+            {canShowLikeUsers && (
+              <button
+                type="button"
+                onClick={() => onOpenLikeUsers(comment.id)}
+                // 토글이 서버에 반영되기 전에 열면 방금 누른 좋아요가 목록에서 어긋나므로 끝날 때까지 막는다
+                disabled={toggleLike.isPending}
+                aria-label={tLikeUsers("openLabel", {
+                  count: comment.likeCount,
+                })}
+                title={tLikeUsers("open")}
+                // 눌러서 목록을 여는 버튼이라는 게 보이도록 칩 모양 + 화살표로 그린다
+                className="flex cursor-pointer items-center gap-0.5 rounded-full bg-gray-100 py-0.5 pr-1.5 pl-2 font-semibold text-gray-600 ring-1 ring-gray-200 transition-colors ring-inset enabled:hover:bg-gray-200 enabled:hover:text-gray-900 disabled:cursor-default dark:ring-gray-600"
+              >
+                {tLikeUsers("count", {
+                  count: comment.likeCount.toLocaleString(),
+                })}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="h-3 w-3"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            )}
+          </span>
 
           {comment.isMine ? (
             confirming ? (
@@ -257,6 +276,9 @@ export default function RetrospectiveCommentSection({
 }: RetrospectiveCommentSectionProps) {
   const t = useTranslations("retrospective.reaction.comment");
   const [reportingId, setReportingId] = useState<number | null>(null);
+  const [likeUsersCommentId, setLikeUsersCommentId] = useState<number | null>(
+    null,
+  );
   const {
     data,
     isPending,
@@ -305,6 +327,7 @@ export default function RetrospectiveCommentSection({
             retrospectiveId={retrospectiveId}
             comment={comment}
             onReport={setReportingId}
+            onOpenLikeUsers={setLikeUsersCommentId}
           />
         ))}
       </ul>
@@ -346,6 +369,14 @@ export default function RetrospectiveCommentSection({
           retrospectiveId={retrospectiveId}
           commentId={reportingId}
           onClose={() => setReportingId(null)}
+        />
+      )}
+
+      {likeUsersCommentId !== null && (
+        <RetrospectiveCommentLikeUsersModal
+          retrospectiveId={retrospectiveId}
+          commentId={likeUsersCommentId}
+          onClose={() => setLikeUsersCommentId(null)}
         />
       )}
     </section>

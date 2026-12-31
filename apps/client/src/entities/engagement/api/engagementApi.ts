@@ -7,7 +7,9 @@ import {
   type CommentPageResponse,
   type CreateCommentRequest,
   MY_ENGAGEMENT_PAGE_SIZE,
+  LIKE_USER_PAGE_SIZE,
   type LikeResponse,
+  type LikeUserPageResponse,
   type MyCommentPageResponse,
   type MyLikedProjectPageResponse,
   type ProjectComment,
@@ -92,6 +94,19 @@ export const getMyLikedProjects = async (
 ): Promise<MyLikedProjectPageResponse> => {
   const { data } = await apiClient.get<MyLikedProjectPageResponse>(
     "/api/users/me/likes",
+    { params: { page, size } },
+  );
+  return data;
+};
+
+// 좋아요한 사람 — 그 프로젝트 팀원만 볼 수 있다 (아니면 403). 최근에 누른 순, page 는 1부터.
+export const getProjectLikeUsers = async (
+  projectId: number,
+  page = 1,
+  size = LIKE_USER_PAGE_SIZE,
+): Promise<LikeUserPageResponse> => {
+  const { data } = await apiClient.get<LikeUserPageResponse>(
+    `/api/project/${projectId}/likes`,
     { params: { page, size } },
   );
   return data;

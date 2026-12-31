@@ -82,3 +82,25 @@ export interface MyLikedProjectPageResponse {
   totalElements: number;
   hasNext: boolean;
 }
+
+export const LIKE_USER_PAGE_SIZE = 20;
+
+/** 좋아요한 사람 목록 항목 — 프로젝트·회고록·회고록 댓글 공통 (GIF_SERVER#521) */
+export interface LikeUser {
+  userId: number;
+  /** 사용자를 찾을 수 없으면 null */
+  name: string | null;
+  /** 업로드 이미지, 없으면 GitHub 아바타. 둘 다 없거나 사용자를 찾을 수 없으면 null */
+  profileImage: string | null;
+  /** TEACHER 는 프로필 조회가 404 라 링크를 걸지 않는다. 사용자를 찾을 수 없으면 null */
+  accountType: AccountType | null;
+  /** ISO-8601 instant (UTC) */
+  likedAt: string;
+}
+
+/** 최근에 누른 순. page 는 1부터, size 는 1~50 */
+export interface LikeUserPageResponse {
+  content: LikeUser[];
+  totalElements: number;
+  hasNext: boolean;
+}

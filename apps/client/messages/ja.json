@@ -242,6 +242,23 @@
       "error": "いいねの処理に失敗しました。"
     }
   },
+  "likeUsers": {
+    "open": "いいねした人",
+    "openLabel": "いいねした人 {count}人を見る",
+    "title": "いいねした人",
+    "count": "{count}人",
+    "close": "閉じる",
+    "loading": "読み込み中...",
+    "loadError": "一覧を読み込めませんでした。",
+    "empty": "まだいいねした人はいません。",
+    "unknown": "不明",
+    "teacher": "先生",
+    "me": "自分",
+    "viewProfile": "{name}のプロフィールを見る",
+    "more": "もっと見る",
+    "loadingMore": "読み込み中...",
+    "loadMoreError": "一覧をさらに読み込めませんでした。もう一度お試しください。"
+  },
   "formSubmission": {
     "toast": {
       "deleteFileError": "ファイルの削除に失敗しました。",
