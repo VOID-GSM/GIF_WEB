@@ -192,10 +192,17 @@ function ResultRow({
         entry.isWinner ? "bg-yellow-50" : ""
       }`}
     >
-      <td className="px-4 py-3 font-semibold text-gray-900">
+      {/* 순위는 서버 값 그대로 두되, 수상과 무관한 제외 팀은 흐리게 표시한다. */}
+      <td
+        className={`px-4 py-3 font-semibold ${
+          isExcluded(entry) ? "text-gray-400" : "text-gray-900"
+        }`}
+      >
         {entry.rank}
         {entry.isTied && (
-          <span className="ml-1 text-[12px] font-medium text-gray-500">(동점)</span>
+          <span className={`ml-1 text-[12px] font-medium ${
+              isExcluded(entry) ? "text-gray-400" : "text-gray-500"
+            }`}>(동점)</span>
         )}
       </td>
       <td className="px-4 py-3">
