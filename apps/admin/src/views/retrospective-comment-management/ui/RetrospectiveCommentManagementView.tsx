@@ -40,6 +40,8 @@ export default function RetrospectiveCommentManagementView() {
     isLoading: isCommentsLoading,
     isError,
     isPlaceholderData,
+    isFetching,
+    refetch,
   } = useGetReportedRetrospectiveComments({ page, size: PAGE_SIZE }, canManage);
 
   const hideMutation = useHideRetrospectiveComment();
@@ -128,9 +130,19 @@ export default function RetrospectiveCommentManagementView() {
               불러오는 중
             </p>
           ) : isError && !data ? (
-            <p className="py-16 text-center text-[13px] font-medium text-red-500">
-              신고된 댓글 목록을 불러오지 못했습니다.
-            </p>
+            <div className="flex flex-col items-center gap-3 py-16">
+              <p className="text-center text-[13px] font-medium text-red-500">
+                신고된 댓글 목록을 불러오지 못했습니다.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-wait disabled:opacity-40"
+              >
+                다시 시도
+              </button>
+            </div>
           ) : comments.length === 0 ? (
             <p className="py-16 text-center text-[13px] font-medium text-gray-400">
               신고된 댓글이 없습니다.
@@ -155,7 +167,9 @@ export default function RetrospectiveCommentManagementView() {
           )}
         </div>
 
-        {totalElements > 0 && (
+        {/* 다음 페이지 요청이 실패하면 data 가 비어 totalElements 가 0 이 되므로,
+            2페이지 이상에서는 이전 페이지로 돌아갈 수 있게 버튼을 계속 보여 준다. */}
+        {(totalElements > 0 || page > 1) && (
           <div className="flex shrink-0 items-center justify-center gap-3 border-t border-gray-200 pt-4">
             <button
               type="button"
@@ -166,7 +180,7 @@ export default function RetrospectiveCommentManagementView() {
               이전
             </button>
             <span className="text-[13px] tabular-nums text-gray-600">
-              {page} / {totalPages}
+              {data ? `${page} / ${totalPages}` : page}
             </span>
             <button
               type="button"
