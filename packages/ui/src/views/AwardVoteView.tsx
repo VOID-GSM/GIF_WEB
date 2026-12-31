@@ -19,6 +19,7 @@ import VoteCandidateCard from "../components/Vote/VoteCandidateCard";
 import VoteConfirmModal from "../components/Vote/VoteConfirmModal";
 import {
   getVotePhase,
+  hasVoteStarted,
   toPeriodParts,
   type PeriodParts,
 } from "../components/Vote/votePeriod";
@@ -167,15 +168,24 @@ function VoteBody({
     }
   };
 
-  // 기간 밖이면 투표자 유형과 상관없이 아무도 투표할 수 없으므로 기간 안내를 먼저 보여준다.
   // 인기상은 결과가 공지되면 기간 안이어도 닫힌다(enabledTypes에서 빠짐).
+  // 시작 전에 공지됐으면 서버가 원래 endAt을 줘서 phase가 upcoming이므로 시작 시각으로 다시 가린다.
+  const isTypeClosed =
+    !status.enabledTypes.includes(type) &&
+    (phase === "open" ||
+      (phase === "upcoming" && hasVoteStarted(status.startAt)));
+  const typeClosedNotice = t("notice.typeClosed", { type: t(`type.${type}`) });
+
+  // 기간 밖이면 투표자 유형과 상관없이 아무도 투표할 수 없으므로 기간 안내를 먼저 보여준다.
   const notice =
     phase !== "open"
-      ? t(`notice.${phase}`)
+      ? isTypeClosed
+        ? typeClosedNotice
+        : t(`notice.${phase}`)
       : !status.voterEnabled
         ? (voterDisabledMessage ?? t("notice.voterDisabled"))
-        : !status.enabledTypes.includes(type)
-          ? t("notice.typeClosed", { type: t(`type.${type}`) })
+        : isTypeClosed
+          ? typeClosedNotice
           : null;
 
   return (

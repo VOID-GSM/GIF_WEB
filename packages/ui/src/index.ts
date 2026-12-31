@@ -126,6 +126,7 @@ export { default as VoteCandidateCard } from "./components/Vote/VoteCandidateCar
 export { default as VoteConfirmModal } from "./components/Vote/VoteConfirmModal";
 export {
   getVotePhase,
+  hasVoteStarted,
   parseKstDateTime,
   toPeriodParts,
 } from "./components/Vote/votePeriod";
