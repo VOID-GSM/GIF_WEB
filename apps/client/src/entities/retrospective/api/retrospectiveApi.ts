@@ -33,6 +33,7 @@ interface ServerRetrospectiveBase {
   isBookmarked: boolean;
   isMine?: boolean;
   authorName: string;
+  authorId?: number | null;
   createdAt: string | number[];
   tags?: string[] | null;
   projectId?: number;
@@ -109,6 +110,7 @@ function mapListResponse(
     isBookmarked: response.isBookmarked,
     isMine: response.isMine ?? false,
     authorName: response.authorName,
+    authorId: response.authorId ?? undefined,
     createdAt: toIsoString(response.createdAt),
     tags: response.tags ?? [],
     projectId: response.projectId,

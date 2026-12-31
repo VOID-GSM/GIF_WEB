@@ -18,6 +18,7 @@ export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveCom
 export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
 export { retrospectiveQueryKeys } from "./model/queryKeys";
+export { getAuthorProfileHref } from "./lib/getAuthorProfileHref";
 
 export {
   CATEGORY_ORDER,

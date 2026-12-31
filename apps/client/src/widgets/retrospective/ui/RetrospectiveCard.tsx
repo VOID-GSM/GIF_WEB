@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import {
   CATEGORY_COLOR,
+  getAuthorProfileHref,
   type ListRetrospectiveResponse,
 } from "@/entities/retrospective";
 import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
@@ -11,11 +12,14 @@ interface RetrospectiveCardProps {
   retrospective: ListRetrospectiveResponse;
   /** 목록 진입 시 카드가 순서대로 살짝 떠오르도록 지연 시간을 준다 */
   animationDelayMs?: number;
+  /** 작성자 이름을 프로필 링크로 걸지 — 이미 그 사람의 프로필·마이페이지 안이면 false */
+  linkAuthor?: boolean;
 }
 
 export default function RetrospectiveCard({
   retrospective,
   animationDelayMs = 0,
+  linkAuthor = true,
 }: RetrospectiveCardProps) {
   const t = useTranslations("retrospective.card");
   const tc = useTranslations("retrospective.category");
@@ -36,6 +40,7 @@ export default function RetrospectiveCard({
     liked,
     commentCount,
   } = retrospective;
+  const authorHref = linkAuthor ? getAuthorProfileHref(retrospective) : null;
 
   return (
     <article
@@ -71,7 +76,17 @@ export default function RetrospectiveCard({
       <div className="flex items-end justify-between gap-3 pt-1">
         <div className="min-w-0 text-[12px] text-gray-400">
           <p className="truncate">
-            {authorName} · {t("grade", { grade })} · {createdAt.slice(0, 10)}
+            {authorHref ? (
+              <Link
+                href={authorHref}
+                className="cursor-pointer font-medium text-gray-500 transition-colors hover:text-yellow-700 hover:underline"
+              >
+                {authorName}
+              </Link>
+            ) : (
+              authorName
+            )}{" "}
+            · {t("grade", { grade })} · {createdAt.slice(0, 10)}
           </p>
           {teamName && projectId !== undefined && (
             <Link

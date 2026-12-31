@@ -44,6 +44,8 @@ export interface ListRetrospectiveResponse {
   part: string;
   tags?: string[];
   authorName: string;
+  /** 작성자 사용자 id (프로필 이동용) — 서버 배포 전 응답에는 없을 수 있다 */
+  authorId?: number;
   bookmarkCount: number;
   isBookmarked: boolean;
   isMine?: boolean;

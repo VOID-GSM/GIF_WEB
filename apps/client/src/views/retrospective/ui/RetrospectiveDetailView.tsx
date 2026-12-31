@@ -8,6 +8,7 @@ import { Chevron, Markdown } from "@repo/ui";
 import { useAuthSession } from "@/entities/auth";
 import {
   CATEGORY_COLOR,
+  getAuthorProfileHref,
   useDeleteRetrospective,
   useGetRetrospectiveDetail,
   useToggleBookmark,
@@ -104,7 +105,11 @@ export default function RetrospectiveDetailView({
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-[12px] text-gray-400">
-                    {data.authorName} · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
+                    <AuthorName
+                      name={data.authorName}
+                      href={getAuthorProfileHref(data)}
+                    />{" "}
+                    · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
                     {data.createdAt.slice(0, 10)}
                   </span>
 
@@ -225,6 +230,18 @@ export default function RetrospectiveDetailView({
         )}
       </div>
     </div>
+  );
+}
+
+function AuthorName({ name, href }: { name: string; href: string | null }) {
+  if (!href) return <>{name}</>;
+  return (
+    <Link
+      href={href}
+      className="cursor-pointer font-medium text-gray-600 transition-colors hover:text-yellow-700 hover:underline"
+    >
+      {name}
+    </Link>
   );
 }
 
