@@ -14,6 +14,7 @@ import {
 } from "@/entities/engagement";
 import { canViewProfile } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
+import ProfileAvatar from "@/shared/ui/ProfileAvatar";
 import { formatRelativeTime, uniqueBy } from "@/shared/utils";
 
 interface ProjectCommentSectionProps {
@@ -102,21 +103,12 @@ function CommentItem({ projectId, comment }: CommentItemProps) {
       ? `/users/${author.id}`
       : null;
 
-  const avatar = author.profileImage ? (
-    // 프로필 이미지는 외부 URL이라 next/image 대신 img 사용
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+  const avatar = (
+    <ProfileAvatar
       src={author.profileImage}
       alt={authorName}
-      className="h-9 w-9 shrink-0 rounded-full object-cover"
+      className="h-9 w-9"
     />
-  ) : (
-    <div
-      aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-100 text-sm font-semibold text-yellow-800"
-    >
-      {author.name?.charAt(0) ?? "?"}
-    </div>
   );
 
   return (
