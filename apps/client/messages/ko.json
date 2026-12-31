@@ -610,7 +610,8 @@
       "breadcrumb": "회고록",
       "editTitle": "회고록 수정",
       "createTitle": "새 회고록 작성",
-      "drafts": "임시 저장 목록"
+      "drafts": "임시 저장 목록",
+      "imageUploading": "이미지를 올리는 중입니다. 업로드가 끝난 뒤 다시 시도해주세요."
     },
     "reaction": {
       "like": "좋아요",

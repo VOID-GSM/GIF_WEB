@@ -610,7 +610,8 @@
       "breadcrumb": "振り返り",
       "editTitle": "振り返りを編集",
       "createTitle": "新しい振り返りを作成",
-      "drafts": "下書き一覧"
+      "drafts": "下書き一覧",
+      "imageUploading": "画像をアップロード中です。完了してからもう一度お試しください。"
     },
     "reaction": {
       "like": "いいね",

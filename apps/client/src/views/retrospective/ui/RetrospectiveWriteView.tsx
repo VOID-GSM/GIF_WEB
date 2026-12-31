@@ -3,11 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
+import { useIsMutating } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Chevron } from "@repo/ui";
 
 import { useGetMe } from "@/entities/auth";
 import {
+  retrospectiveMutationKeys,
   useGetRetrospectiveDetail,
   useSaveDraftRetrospective,
   useUpsertRetrospective,
@@ -70,6 +72,10 @@ export default function RetrospectiveWriteView({
   });
   const { mutate: saveDraft, isPending: isSavingDraft } =
     useSaveDraftRetrospective();
+  // 본문 이미지·썸네일 업로드가 끝나기 전에 저장하면 이미지가 빠지고,
+  // 다른 임시 저장 글을 불러오면 늦게 끝난 업로드가 그 글에 들어가므로 그동안 막는다.
+  const isUploadingImage =
+    useIsMutating({ mutationKey: retrospectiveMutationKeys.uploadImage }) > 0;
 
   const fillForm = (source: DetailRetrospectiveResponse) => {
     setCategory(source.category);
@@ -114,6 +120,10 @@ export default function RetrospectiveWriteView({
   });
 
   const handleSelectDraft = (draft: DetailRetrospectiveResponse) => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     setDraftId(draft.id);
     setEditingId(undefined);
     fillForm(draft);
@@ -122,6 +132,10 @@ export default function RetrospectiveWriteView({
   };
 
   const handleSaveDraft = () => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     if (!title.trim() && !content.trim()) {
       toast.error(t("titleOrContentRequired"));
       return;
@@ -139,6 +153,10 @@ export default function RetrospectiveWriteView({
   };
 
   const handleSubmit = () => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     if (!title.trim()) {
       toast.error(t("titleRequired"));
       return;
@@ -185,7 +203,8 @@ export default function RetrospectiveWriteView({
           <button
             type="button"
             onClick={() => setIsDraftModalOpen(true)}
-            className="shrink-0 cursor-pointer rounded-[10px] border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-600 transition-colors hover:border-yellow-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
+            disabled={isUploadingImage}
+            className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded-[10px] border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-600 transition-colors hover:border-yellow-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
           >
             {t("drafts")}
           </button>
@@ -244,6 +263,7 @@ export default function RetrospectiveWriteView({
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
           isEditing={Boolean(editingId)}
+          disabled={isUploadingImage}
         />
       </div>
 

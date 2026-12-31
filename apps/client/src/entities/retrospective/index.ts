@@ -17,7 +17,10 @@ export { useCreateRetrospectiveComment } from "./hooks/useCreateRetrospectiveCom
 export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveComment";
 export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
-export { retrospectiveQueryKeys } from "./model/queryKeys";
+export {
+  retrospectiveMutationKeys,
+  retrospectiveQueryKeys,
+} from "./model/queryKeys";
 
 export {
   CATEGORY_ORDER,
