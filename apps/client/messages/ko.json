@@ -242,6 +242,23 @@
       "error": "좋아요 처리에 실패했습니다."
     }
   },
+  "likeUsers": {
+    "open": "좋아요한 사람",
+    "openLabel": "좋아요한 사람 {count}명 보기",
+    "title": "좋아요한 사람",
+    "count": "{count}명",
+    "close": "닫기",
+    "loading": "불러오는 중...",
+    "loadError": "목록을 불러오지 못했습니다.",
+    "empty": "아직 좋아요한 사람이 없습니다.",
+    "unknown": "알 수 없음",
+    "teacher": "선생님",
+    "me": "나",
+    "viewProfile": "{name} 프로필 보기",
+    "more": "더보기",
+    "loadingMore": "불러오는 중...",
+    "loadMoreError": "목록을 더 불러오지 못했습니다. 다시 시도해주세요."
+  },
   "formSubmission": {
     "toast": {
       "deleteFileError": "파일 삭제에 실패했습니다.",
