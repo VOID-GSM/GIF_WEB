@@ -525,7 +525,7 @@
       "removeTag": "{tag} タグを削除",
       "addTag": "タグを追加",
       "tagPlaceholder": "タグを入力してEnter",
-      "tagLimit": "最大5個まで追加できます。"
+      "tagLimit": "最大5個まで追加できます。ドラッグで順番を変更できます。"
     },
     "relatedWork": {
       "invalidNumber": "番号は1以上の数字で入力してください。",

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   CATEGORY_ORDER,
@@ -41,7 +44,24 @@ export default function RetrospectiveMetaFields({
     onTagsChange([...tags, tag]);
   };
 
-  const handleTagKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  // 드래그로 태그 순서 바꾸기
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+
+  const resetDrag = () => {
+    setDragIndex(null);
+    setOverIndex(null);
+  };
+
+  const moveTag = (from: number, to: number) => {
+    if (from === to) return;
+    const next = [...tags];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onTagsChange(next);
+  };
+
+  const handleTagKeyDown =(event: React.KeyboardEvent<HTMLInputElement>) => {
     // 한글 조합 중에 누른 Enter는 무시한다 (마지막 글자가 남거나 태그가 두 번 생김)
     if (event.nativeEvent.isComposing) return;
     if (event.key !== "Enter" && event.key !== ",") return;
@@ -126,16 +146,47 @@ export default function RetrospectiveMetaFields({
           {t("tags")}
         </label>
         <div className="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-[10px] border border-gray-200 bg-white px-3 py-2 transition-colors focus-within:border-yellow-600">
-          {tags.map((tag) => (
-            <button
+          {tags.map((tag, index) => (
+            <span
               key={tag}
-              type="button"
-              onClick={() => onTagsChange(tags.filter((item) => item !== tag))}
-              aria-label={t("removeTag", { tag })}
-              className="cursor-pointer rounded-full bg-yellow-50 px-2 py-1 text-[12px] font-medium text-yellow-800 transition-colors hover:bg-yellow-100"
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", tag);
+                setDragIndex(index);
+              }}
+              onDragOver={(event) => {
+                if (dragIndex === null) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                if (overIndex !== index) setOverIndex(index);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragIndex !== null) moveTag(dragIndex, index);
+                resetDrag();
+              }}
+              onDragEnd={resetDrag}
+              className={`flex cursor-grab items-center gap-0.5 rounded-full bg-yellow-50 py-1 pl-2 pr-1 text-[12px] font-medium text-gray-900 transition-all duration-150 select-none active:cursor-grabbing ${
+                dragIndex === index ? "opacity-40" : ""
+              } ${
+                overIndex === index && dragIndex !== index
+                  ? "ring-2 ring-yellow-600"
+                  : ""
+              }`}
             >
-              #{tag} ×
-            </button>
+              #{tag}
+              <button
+                type="button"
+                onClick={() =>
+                  onTagsChange(tags.filter((item) => item !== tag))
+                }
+                aria-label={t("removeTag", { tag })}
+                className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-gray-900 transition-colors hover:bg-yellow-200"
+              >
+                ×
+              </button>
+            </span>
           ))}
           <input
             id="retrospective-tags"
