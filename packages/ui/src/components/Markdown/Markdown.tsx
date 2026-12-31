@@ -80,14 +80,22 @@ export default function Markdown({ content, className = "" }: MarkdownProps) {
             </blockquote>
           ),
           hr: () => <hr className="my-3 border-gray-200" />,
-          img: ({ src, alt }) =>
+          // HTML 로 크기를 지정한 이미지(<img width="80">)는 그 크기를 지킨다.
+          // 높이만 지정했으면 h-auto 를 빼야 그 높이가 적용되고, 너비가 있으면
+          // 화면이 좁아 max-w-full 로 줄어들 때 비율이 깨지지 않도록 h-auto 를 둔다.
+          img: ({ src, alt, width, height, title }) =>
             typeof src === "string" && src ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={src}
                 alt={alt ?? ""}
+                width={width}
+                height={height}
+                title={title}
                 loading="lazy"
-                className="my-2 h-auto max-w-full rounded-[8px] border border-gray-200"
+                className={`my-2 max-w-full rounded-[8px] border border-gray-200 ${
+                  height !== undefined && width === undefined ? "" : "h-auto"
+                }`}
               />
             ) : null,
           table: ({ children }) => (
