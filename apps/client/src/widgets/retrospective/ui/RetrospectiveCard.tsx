@@ -80,13 +80,21 @@ export default function RetrospectiveCard({
               {t("hidden")}
             </span>
           )}
+          {/* 긴 제목은 끝이 서서히 투명해진다. 흐려지는 폭(24px)만큼 오른쪽 여백을 둬서
+              다 들어가는 짧은 제목은 여백만 흐려지고 글자는 그대로 보인다. */}
+          <h2
+            title={title || undefined}
+            className="min-w-0 overflow-hidden mask-r-from-[calc(100%-24px)] pr-6 text-[15px] font-semibold tracking-[-0.2px] whitespace-nowrap text-gray-900"
+          >
+            {title || t("untitled")}
+          </h2>
         </div>
 
-        <h2 className="line-clamp-2 text-[15px] font-semibold tracking-[-0.2px] text-gray-900">
-          {title || t("untitled")}
-        </h2>
-
-        <p className="line-clamp-2 text-[13px] leading-relaxed text-gray-500">
+        {/* 썸네일이 없으면 그 자리만큼 요약을 더 보여 준다.
+            9줄은 썸네일(16:9) 높이 + 요약 2줄에 해당해, 옆 카드보다 길어지지 않는다. */}
+        <p
+          className={`text-[13px] leading-relaxed text-gray-500 ${thumbnailUrl ? "line-clamp-2" : "line-clamp-9"}`}
+        >
           {summary || t("noContent")}
         </p>
 
