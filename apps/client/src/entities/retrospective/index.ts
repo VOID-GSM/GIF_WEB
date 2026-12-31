@@ -23,6 +23,7 @@ export {
   AI_ASSIST_MAX_TITLE_LENGTH,
   isAiContentTooShort,
 } from "./model/constants";
+export { getAuthorProfilePath } from "./lib/getAuthorProfilePath";
 
 export type {
   RetrospectiveCategory,

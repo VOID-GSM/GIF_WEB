@@ -42,6 +42,7 @@ export interface ListRetrospectiveResponse {
   part: string;
   tags?: string[];
   authorName: string;
+  authorId?: number;
   bookmarkCount: number;
   isBookmarked: boolean;
   isMine?: boolean;
