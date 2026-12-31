@@ -56,23 +56,40 @@ export const TOOLBAR_ITEMS: ToolbarItem[] = [
 
 interface EditorToolbarProps {
   onItemClick: (item: ToolbarItem) => void;
+  /** 이미지 첨부를 지원하는 화면만 넘긴다. 없으면 이미지 버튼은 준비 중으로 보인다 */
+  onImageClick?: () => void;
 }
 
-export default function EditorToolbar({ onItemClick }: EditorToolbarProps) {
+export default function EditorToolbar({
+  onItemClick,
+  onImageClick,
+}: EditorToolbarProps) {
   const t = useTranslations("markdownToolbar");
+
+  // 이미지 첨부를 지원하는 화면에서는 준비 중 표시를 뗀다.
+  const items = TOOLBAR_ITEMS.map((item) =>
+    item.key === "image" && onImageClick
+      ? { ...item, title: "imageAttach", disabled: false }
+      : item,
+  );
+
   return (
     <div
       role="toolbar"
       aria-label={t("label")}
       className="flex flex-wrap justify-evenly gap-2 rounded-[10px] border border-gray-200 bg-gray-100 p-1.5"
     >
-      {TOOLBAR_ITEMS.map((item) => (
+      {items.map((item) => (
         <div key={item.key} className="group relative">
           <button
             type="button"
             aria-label={t(item.title)}
             aria-disabled={item.disabled}
-            onClick={() => onItemClick(item)}
+            onClick={() =>
+              item.key === "image" && onImageClick
+                ? onImageClick()
+                : onItemClick(item)
+            }
             className={`flex h-7 w-8 cursor-pointer items-center justify-center rounded-[6px] text-gray-600 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-yellow-600 ${
               item.disabled
                 ? "opacity-40 hover:bg-transparent"

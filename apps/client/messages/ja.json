@@ -13,7 +13,8 @@
     "quote": "引用",
     "code": "コードブロック",
     "link": "リンク",
-    "image": "画像を追加（準備中）"
+    "image": "画像を追加（準備中）",
+    "imageAttach": "画像を追加"
   },
   "assessment": {
     "toast": {
@@ -902,7 +903,6 @@
       "tabPreview": "プレビュー",
       "contentPlaceholder": "お知らせの内容を入力してください(Markdown記法に対応)",
       "emptyPreview": "プレビューする内容がありません。",
-      "imageComingSoon": "画像の追加機能は現在準備中です。",
       "maxLengthExceeded": "文字数制限のため書式を追加できません。",
       "targetLabel": "対象",
       "mode": {
@@ -945,6 +945,7 @@
       },
       "cancel": "キャンセル",
       "submit": "お知らせを登録",
+      "uploadingImages": "画像を送信中...",
       "submitting": "登録中...",
       "error": {
         "emptyFields": "タイトルと内容を入力してください。",
