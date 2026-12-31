@@ -48,8 +48,10 @@ function CommentForm({ retrospectiveId }: { retrospectiveId: number }) {
 
   // Enter 는 등록, Shift+Enter 는 줄바꿈.
   // 한글 조합 중의 Enter 는 글자 확정용이라 등록하지 않는다 (마지막 글자가 남아 두 번 등록되는 것 방지).
+  // Safari 는 조합이 끝난 뒤에 Enter keydown 을 보내 isComposing 이 false 이므로 keyCode 229 도 함께 본다.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    if (e.key !== "Enter" || e.shiftKey) return;
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     e.preventDefault();
     submit();
   };
