@@ -109,7 +109,8 @@ export default function RetrospectiveDetailView({
                       name={data.authorName}
                       href={getAuthorProfileHref(data)}
                     />{" "}
-                    · {t("grade", { grade: data.grade })} · {data.part} ·{" "}
+                    · {t("grade", { grade: data.grade })} ·{" "}
+                    {data.part && `${data.part} · `}
                     {data.createdAt.slice(0, 10)}
                   </span>
 
