@@ -97,6 +97,18 @@ function ResultSummary({ result }: { result: AwardResult }) {
   const winners = result.entries.filter((entry) => entry.isWinner);
   const isCoWinner = winners.length > 1;
   const excluded = result.entries.filter(isExcluded);
+  // decidedByJudging은 지금 순위로 계산한 값이라, 확정한 수상팀이 지금 순위의 1위와 다르면
+  // 그 팀이 뽑힌 이유가 아니다. entries는 순위 순이라 첫 대상 팀이 지금의 1위다.
+  const currentTop = result.entries.find(
+    (entry) => !entry.isExcludedByJudging && entry.voteCount > 0,
+  );
+  const isDecidedByJudging =
+    result.decidedByJudging &&
+    winners.length > 0 &&
+    winners.every(
+      (winner) =>
+        !winner.isExcludedByJudging && winner.rank === currentTop?.rank,
+    );
   const hasNoEligibleVotes =
     excluded.length > 0 &&
     // 확정한 수상팀이 삭제되거나 학년이 바뀌면 entries에서 빠지므로 ID 목록으로 확인한다.
@@ -131,7 +143,7 @@ function ResultSummary({ result }: { result: AwardResult }) {
           제외된 팀 외에 득표한 팀이 없어 수상팀이 없습니다.
         </p>
       )}
-      {result.decidedByJudging && (
+      {isDecidedByJudging && (
         <p className="text-[13px] text-gray-600">
           {excluded.length > 0 && "제외된 팀을 뺀 "}최다 득표가 동점이라 선생님 심사 결과(총점 → 1등 표 → 2등 표)로
           수상팀을 정했습니다.
