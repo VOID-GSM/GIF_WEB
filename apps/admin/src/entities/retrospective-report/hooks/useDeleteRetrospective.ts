@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { retrospectiveCommentQueryKeys } from "@/entities/retrospective-comment";
 
 import { deleteRetrospective } from "../api/retrospectiveReportApi";
+import { handleModerateError } from "../lib/moderateError";
 import {
   retrospectiveReportMutationKeys,
   retrospectiveReportQueryKeys,
@@ -27,8 +28,7 @@ export function useDeleteRetrospective() {
       });
       toast.success("회고록을 삭제했습니다.");
     },
-    onError: () => {
-      toast.error("회고록 삭제에 실패했습니다.");
-    },
+    onError: (error) =>
+      handleModerateError(error, queryClient, "회고록 삭제에 실패했습니다."),
   });
 }

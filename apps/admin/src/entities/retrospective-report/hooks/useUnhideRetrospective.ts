@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { unhideRetrospective } from "../api/retrospectiveReportApi";
+import { handleModerateError } from "../lib/moderateError";
 import {
   retrospectiveReportMutationKeys,
   retrospectiveReportQueryKeys,
@@ -21,8 +22,7 @@ export function useUnhideRetrospective() {
       });
       toast.success("회고록 숨김을 해제했습니다.");
     },
-    onError: () => {
-      toast.error("회고록 숨김 해제에 실패했습니다.");
-    },
+    onError: (error) =>
+      handleModerateError(error, queryClient, "회고록 숨김 해제에 실패했습니다."),
   });
 }

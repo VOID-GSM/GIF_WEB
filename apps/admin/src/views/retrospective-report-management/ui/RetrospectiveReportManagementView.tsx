@@ -5,6 +5,7 @@ import { useMutationState } from "@tanstack/react-query";
 
 import { canManageComments, useGetMyInfo } from "@/entities/mypage";
 import {
+  isRetrospectiveNotFound,
   retrospectiveReportMutationKeys,
   useDeleteRetrospective,
   useGetReportedRetrospectives,
@@ -55,9 +56,12 @@ export default function RetrospectiveReportManagementView() {
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
-    // 실패하면 모달을 열어 둬서 바로 다시 시도할 수 있게 한다.
+    // 실패하면 모달을 열어 둬서 바로 다시 시도할 수 있게 한다. 이미 지워진 글이면 닫는다.
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => setDeleteTarget(null),
+      onError: (error) => {
+        if (isRetrospectiveNotFound(error)) setDeleteTarget(null);
+      },
     });
   };
 
