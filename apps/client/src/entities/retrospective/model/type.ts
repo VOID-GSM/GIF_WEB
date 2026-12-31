@@ -15,7 +15,7 @@ export type RetrospectiveCategoryFilter = RetrospectiveCategory | "ALL";
 
 export type RetrospectiveVisibility = "PUBLIC" | "PRIVATE";
 
-export type RetrospectiveSort = "LATEST" | "OLDEST" | "BOOKMARK";
+export type RetrospectiveSort = "LATEST" | "OLDEST" | "LIKE";
 
 export type RelatedWorkType = "ISSUE" | "PR";
 

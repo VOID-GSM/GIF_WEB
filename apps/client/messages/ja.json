@@ -457,7 +457,7 @@
     "sort": {
       "LATEST": "新しい順",
       "OLDEST": "古い順",
-      "BOOKMARK": "人気順"
+      "LIKE": "人気順"
     },
     "ai": {
       "title": "AIアシスト",
