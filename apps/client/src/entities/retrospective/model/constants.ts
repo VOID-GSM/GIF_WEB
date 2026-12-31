@@ -43,7 +43,7 @@ export const CATEGORY_COLOR: Record<RetrospectiveCategory, string> = {
     "border-gray-200 bg-gray-100 text-gray-900 dark:border-gray-600 dark:bg-gray-800",
 };
 
-export const SORT_VALUES: RetrospectiveSort[] = ["LATEST", "OLDEST", "BOOKMARK"];
+export const SORT_VALUES: RetrospectiveSort[] = ["LATEST", "OLDEST", "LIKE"];
 
 /** AI 도움받기 요청 제한 (서버 검증 기준과 같다) */
 export const AI_ASSIST_MAX_CONTENT_LENGTH = 5000;

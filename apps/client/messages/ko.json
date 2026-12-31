@@ -456,7 +456,7 @@
     "sort": {
       "LATEST": "최신순",
       "OLDEST": "오래된순",
-      "BOOKMARK": "인기순"
+      "LIKE": "인기순"
     },
     "ai": {
       "title": "AI 도움받기",
