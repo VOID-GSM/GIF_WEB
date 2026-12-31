@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Chevron, Markdown } from "@repo/ui";
+import { Chevron, Markdown, NoticeImages } from "@repo/ui";
 
 import { formatTimestamp } from "@/entities/form/lib/formatDeadline";
 import { useDeleteNotice, useGetNoticeDetail } from "@/entities/notice";
@@ -79,8 +79,9 @@ export default function NoticeDetailView({ noticeId }: NoticeDetailViewProps) {
             </div>
 
             {/* 내용 — 배경 없이 본문 그대로 흐르게 둔다 */}
-            <div className="mt-5">
+            <div className="mt-5 flex flex-col gap-4">
               <Markdown content={data.content} />
+              <NoticeImages imageUrls={data.imageUrls} />
             </div>
 
             {/* 액션 */}

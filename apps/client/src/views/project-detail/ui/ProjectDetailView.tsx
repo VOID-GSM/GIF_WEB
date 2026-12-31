@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -23,6 +23,7 @@ import {
 } from "@/entities/project";
 import { canViewProfile, useUserProfileImages } from "@/entities/user";
 import { useRequireLogin } from "@/features/auth-guard";
+import { ProjectLikeUsersModal } from "@/features/like-user-list";
 import { LikeButton } from "@/features/project-like";
 import { CommentIcon, EyeIcon } from "@/shared/ui/EngagementIcons";
 
@@ -53,6 +54,9 @@ export default function ProjectDetailView({
     canManageTeam && (myProjects?.some((p) => p.id === projectId) ?? false);
 
   const { data: forms } = useGetForms(projectId, { enabled: isMine });
+
+  // 좋아요한 사람 목록 — 서버가 팀원에게만 열어 준다 (GIF_SERVER#521)
+  const [isLikeUsersOpen, setIsLikeUsersOpen] = useState(false);
 
   // 팀원 프로필 사진 — 프로필 조회는 로그인 사용자만 가능하다.
   const memberIds = (project?.members ?? []).flatMap((member) =>
@@ -118,11 +122,9 @@ export default function ProjectDetailView({
           project={project}
           memberImages={memberImages}
           links={
-            // 링크 조회는 로그인이 필요하다 (외부 사용자는 조회 가능).
+            // 링크 조회는 비로그인·외부 사용자도 가능하다 (GIF_SERVER#511). 추가·수정·삭제는 내 팀만.
             // 다른 팀은 등록된 링크가 있을 때만 노출된다.
-            !isGuest && (
-              <ProjectLinkSection projectId={projectId} editable={isMine} />
-            )
+            <ProjectLinkSection projectId={projectId} editable={isMine} />
           }
           actions={
             <>
@@ -130,6 +132,12 @@ export default function ProjectDetailView({
                 projectId={projectId}
                 isLiked={project.isLiked}
                 likeCount={project.likeCount}
+                // 팀원은 숫자를 눌러 좋아요한 사람을 본다
+                onShowLikeUsers={
+                  isMine && project.likeCount > 0
+                    ? () => setIsLikeUsersOpen(true)
+                    : undefined
+                }
               />
               {isMine && (
                 <button
@@ -240,6 +248,13 @@ export default function ProjectDetailView({
             </div>
           )}
         </ProjectInfo>
+
+        {isLikeUsersOpen && (
+          <ProjectLikeUsersModal
+            projectId={projectId}
+            onClose={() => setIsLikeUsersOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

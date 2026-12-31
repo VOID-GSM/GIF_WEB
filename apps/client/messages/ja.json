@@ -13,7 +13,8 @@
     "quote": "引用",
     "code": "コードブロック",
     "link": "リンク",
-    "image": "画像を追加（準備中）"
+    "image": "画像を追加（準備中）",
+    "imageUpload": "画像を追加"
   },
   "assessment": {
     "toast": {
@@ -241,6 +242,23 @@
       "error": "いいねの処理に失敗しました。"
     }
   },
+  "likeUsers": {
+    "open": "いいねした人",
+    "openLabel": "いいねした人 {count}人を見る",
+    "title": "いいねした人",
+    "count": "{count}人",
+    "close": "閉じる",
+    "loading": "読み込み中...",
+    "loadError": "一覧を読み込めませんでした。",
+    "empty": "まだいいねした人はいません。",
+    "unknown": "不明",
+    "teacher": "先生",
+    "me": "自分",
+    "viewProfile": "{name}のプロフィールを見る",
+    "more": "もっと見る",
+    "loadingMore": "読み込み中...",
+    "loadMoreError": "一覧をさらに読み込めませんでした。もう一度お試しください。"
+  },
   "formSubmission": {
     "toast": {
       "deleteFileError": "ファイルの削除に失敗しました。",
@@ -456,7 +474,7 @@
     "sort": {
       "LATEST": "新しい順",
       "OLDEST": "古い順",
-      "BOOKMARK": "人気順"
+      "LIKE": "人気順"
     },
     "ai": {
       "title": "AIアシスト",
@@ -466,8 +484,6 @@
         "structure": "構成のおすすめ",
         "portfolio": "ポートフォリオに変換"
       },
-      "summary": "AI要約",
-      "summarizing": "内容を要約しています...",
       "generating": "生成中…",
       "pending": "AIが結果を作成しています…",
       "minContentHint": "本文を{min}文字以上書くと、整える機能とポートフォリオ変換が使えます。",
@@ -475,6 +491,10 @@
       "result": {
         "title": "{action}の結果プレビュー",
         "sections": "おすすめの目次",
+        "cached": "今日、同じ内容で作成した結果を再表示しています。利用回数は減っていません。",
+        "regenerate": "再生成",
+        "regenerating": "新しい結果を作成しています…",
+        "regenerateHint": "再生成すると、現在の本文で新しい結果を作成し、今日の利用回数を1回消費します。",
         "contentChanged": "リクエスト後に本文が変更されました。適用すると、その後に書いた内容がこの結果に置き換わります。",
         "cancel": "キャンセル",
         "apply": "本文に適用",
@@ -500,10 +520,26 @@
         "split": "並べて表示"
       },
       "charCount": "{count}文字",
-      "imageComingSoon": "画像追加機能はまだ準備中です。",
       "contentLabel": "振り返りの内容",
       "contentPlaceholder": "Markdownで自由に記録してみましょう。",
-      "emptyPreview": "プレビューする内容がありません。"
+      "emptyPreview": "プレビューする内容がありません。",
+      "imageUploading": "画像をアップロード中...",
+      "imageUploadingPlaceholder": "{name} をアップロード中...",
+      "imageHint": "画像は貼り付け・ドラッグ＆ドロップでもアップロードできます（png・jpg・gif・webp、10MB以下）"
+    },
+    "image": {
+      "invalidType": "png、jpg、jpeg、gif、webp の画像のみアップロードできます。",
+      "tooLarge": "10MB以下の画像のみアップロードできます。",
+      "uploadError": "画像をアップロードできませんでした。しばらくしてから再度お試しください。"
+    },
+    "thumbnail": {
+      "title": "サムネイル",
+      "hint": "一覧カードに表示する代表画像を選んでください",
+      "none": "なし",
+      "select": "{index}番目の画像をサムネイルに選択",
+      "broken": "読み込み失敗",
+      "upload": "+ 直接アップロード",
+      "uploading": "アップロード中..."
     },
     "filter": {
       "categoryLabel": "カテゴリフィルター",
@@ -525,7 +561,7 @@
       "removeTag": "{tag} タグを削除",
       "addTag": "タグを追加",
       "tagPlaceholder": "タグを入力してEnter",
-      "tagLimit": "最大5個まで追加できます。"
+      "tagLimit": "最大5個まで追加できます。ドラッグで順番を変更できます。"
     },
     "relatedWork": {
       "invalidNumber": "番号は1以上の数字で入力してください。",
@@ -549,9 +585,12 @@
     },
     "card": {
       "private": "非公開",
+      "hidden": "非表示",
       "untitled": "無題",
       "noContent": "まだ内容がありません。",
-      "grade": "{grade}年生"
+      "grade": "{grade}年生",
+      "likeCount": "いいね{count}件",
+      "commentCount": "コメント{count}件"
     },
     "form": {
       "saveDraft": "下書き保存",
@@ -565,6 +604,8 @@
       "notFound": "存在しないか、削除された振り返りです。",
       "backToList": "一覧に戻る",
       "private": "非公開",
+      "hidden": "非表示",
+      "hiddenNotice": "管理者が非表示にした振り返りです。自分にのみ表示され、いいねとコメントは利用できません。",
       "edit": "編集",
       "unbookmark": "ブックマーク解除",
       "bookmark": "ブックマークに追加",
@@ -593,7 +634,71 @@
       "breadcrumb": "振り返り",
       "editTitle": "振り返りを編集",
       "createTitle": "新しい振り返りを作成",
-      "drafts": "下書き一覧"
+      "drafts": "下書き一覧",
+      "imageUploading": "画像をアップロード中です。完了してからもう一度お試しください。"
+    },
+    "reaction": {
+      "like": "いいね",
+      "unlike": "いいねを取り消す",
+      "likeCount": "いいね{count}件",
+      "toast": {
+        "likeError": "いいねの処理に失敗しました。",
+        "commentCreated": "コメントを投稿しました。",
+        "commentCreateError": "コメントの投稿に失敗しました。",
+        "commentRateLimit": "コメントは1分間に5件まで投稿できます。しばらくしてからもう一度お試しください。",
+        "commentDeleted": "コメントを削除しました。",
+        "commentDeleteError": "コメントの削除に失敗しました。",
+        "commentDeleteForbidden": "自分のコメントのみ削除できます。",
+        "commentLikeError": "コメントのいいねの処理に失敗しました。",
+        "reported": "通報を受け付けました。管理者が確認して対応します。",
+        "alreadyReported": "すでに通報したコメントです。",
+        "reportInvalid": "このコメントは通報できません。",
+        "alreadyReportedPost": "すでに通報した振り返りです。",
+        "reportPostInvalid": "この振り返りは通報できません。",
+        "reportError": "通報の受付に失敗しました。"
+      },
+      "comment": {
+        "placeholder": "振り返りへの意見を残してください。",
+        "inputLabel": "コメント入力",
+        "submitting": "投稿中...",
+        "submit": "投稿",
+        "unknown": "不明",
+        "viewProfile": "{name}のプロフィールを見る",
+        "deleteConfirm": "削除しますか？",
+        "confirm": "確認",
+        "cancel": "キャンセル",
+        "delete": "削除",
+        "report": "通報",
+        "like": "コメントにいいね",
+        "unlike": "コメントのいいねを取り消す",
+        "loading": "コメントを読み込み中...",
+        "loadError": "コメントを読み込めませんでした。",
+        "empty": "最初のコメントを残しましょう。",
+        "count": "コメント <hl>{count}</hl>",
+        "loadingMore": "読み込み中...",
+        "loadMoreError": "コメントをこれ以上読み込めませんでした。もう一度お試しください。",
+        "more": "もっと見る"
+      },
+      "report": {
+        "title": "コメントを通報",
+        "description": "通報されたコメントは管理者が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
+        "postButton": "通報",
+        "postTitle": "振り返りを通報",
+        "postDescription": "通報された振り返りは管理者が確認して非表示または削除します。同じ振り返りは一度だけ通報できます。",
+        "reasonLabel": "通報理由",
+        "reason": {
+          "SPAM": "広告・荒らし",
+          "ABUSE": "暴言・誹謗中傷",
+          "SEXUAL": "わいせつな内容",
+          "PRIVACY": "個人情報の露出",
+          "OTHER": "その他"
+        },
+        "detailLabel": "詳細（任意）",
+        "detailPlaceholder": "通報内容を詳しく書いてください。",
+        "cancel": "キャンセル",
+        "submit": "通報する",
+        "submitting": "通報中..."
+      }
     }
   },
   "thyn": {
@@ -904,7 +1009,6 @@
       "tabPreview": "プレビュー",
       "contentPlaceholder": "お知らせの内容を入力してください(Markdown記法に対応)",
       "emptyPreview": "プレビューする内容がありません。",
-      "imageComingSoon": "画像の追加機能は現在準備中です。",
       "maxLengthExceeded": "文字数制限のため書式を追加できません。",
       "targetLabel": "対象",
       "mode": {
@@ -947,6 +1051,7 @@
       },
       "cancel": "キャンセル",
       "submit": "お知らせを登録",
+      "uploadingImages": "画像を送信中...",
       "submitting": "登録中...",
       "error": {
         "emptyFields": "タイトルと内容を入力してください。",

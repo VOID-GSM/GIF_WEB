@@ -11,6 +11,8 @@ const TAB_CLASS = "relative px-3 py-2.5 text-[14px] font-medium transition-color
 const TABS = [
   { label: "프로젝트 통계", href: "/stats" },
   { label: "댓글 관리", href: "/stats/comments" },
+  { label: "회고록 글 신고", href: "/stats/retrospectives" },
+  { label: "회고록 댓글 신고", href: "/stats/retrospective-comments" },
 ];
 
 // 통계 페이지 상단 탭 — 댓글 관리는 VOID 권한 계정(또는 운영 계정)만 쓰므로

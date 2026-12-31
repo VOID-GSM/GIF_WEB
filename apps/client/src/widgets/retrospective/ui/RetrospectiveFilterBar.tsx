@@ -59,7 +59,7 @@ export default function RetrospectiveFilterBar({
               onClick={() => onCategoryChange(value)}
               className={`cursor-pointer rounded-full border px-3 py-1.5 text-[13px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 ${
                 isActive
-                  ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+                  ? "border-yellow-600 bg-yellow-50 text-gray-900"
                   : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700"
               }`}
             >
@@ -105,7 +105,7 @@ export default function RetrospectiveFilterBar({
           onClick={() => onBookmarkedOnlyChange(!bookmarkedOnly)}
           className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-[13px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 ${
             bookmarkedOnly
-              ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+              ? "border-yellow-600 bg-yellow-50 text-gray-900"
               : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700"
           }`}
         >
@@ -130,7 +130,7 @@ export default function RetrospectiveFilterBar({
           onClick={() => onMineOnlyChange(!mineOnly)}
           className={`shrink-0 cursor-pointer rounded-[10px] border px-3 py-2.5 text-[13px] font-medium transition-all duration-150 hover:scale-105 active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 ${
             mineOnly
-              ? "border-yellow-600 bg-yellow-50 text-yellow-700"
+              ? "border-yellow-600 bg-yellow-50 text-gray-900"
               : "border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700"
           }`}
         >

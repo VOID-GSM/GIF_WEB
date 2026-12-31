@@ -5,6 +5,7 @@ import type {
   ListRetrospectiveResponse,
   RelatedWork,
   RetrospectiveCategory,
+  RetrospectiveImageUploadResponse,
   RetrospectivePageResponse,
   RetrospectiveQueryParams,
   RetrospectiveVisibility,
@@ -33,10 +34,17 @@ interface ServerRetrospectiveBase {
   isBookmarked: boolean;
   isMine?: boolean;
   authorName: string;
+  /** 작성자 사용자 id — 백엔드 추가 예정. 오면 작성자 프로필(/users/{id})로 연결한다 */
+  authorId?: number | null;
   createdAt: string | number[];
   tags?: string[] | null;
   projectId?: number;
   teamName?: string;
+  thumbnailUrl?: string | null;
+  likeCount?: number;
+  liked?: boolean;
+  commentCount?: number;
+  hidden?: boolean;
 }
 
 type ServerListRetrospectiveResponse = ServerRetrospectiveBase;
@@ -106,10 +114,16 @@ function mapListResponse(
     isBookmarked: response.isBookmarked,
     isMine: response.isMine ?? false,
     authorName: response.authorName,
+    authorId: response.authorId ?? undefined,
     createdAt: toIsoString(response.createdAt),
     tags: response.tags ?? [],
     projectId: response.projectId,
     teamName: response.teamName,
+    thumbnailUrl: response.thumbnailUrl ?? null,
+    likeCount: response.likeCount,
+    liked: response.liked,
+    commentCount: response.commentCount,
+    hidden: response.hidden ?? false,
   };
 }
 
@@ -131,7 +145,15 @@ function mapDetailResponse(
 }
 
 function toServerBody(payload: UpsertRetrospectiveRequest) {
+  // 수정(id 있음)에서 생략(null)하면 서버가 기존 썸네일을 유지하므로, 지울 때는 빈 문자열을 보낸다.
+  // 새로 만들 때는 썸네일이 없으면 아예 보내지 않는다.
+  const thumbnailUrl =
+    payload.id !== undefined
+      ? (payload.thumbnailUrl ?? "")
+      : payload.thumbnailUrl || undefined;
+
   return {
+    thumbnailUrl,
     category: categoryToServer[payload.category],
     visibility: payload.visibility,
     title: payload.title,
@@ -260,6 +282,28 @@ export async function toggleRetrospectiveBookmark(
 ): Promise<ServerBookmarkToggleResponse> {
   const { data } = await apiClient.post<ServerBookmarkToggleResponse>(
     `/api/retrospective/${id}/bookmark`,
+  );
+  return data;
+}
+
+// 기본 timeout(10초)으로는 느린 회선에서 10MB 이미지가 다 올라가기 전에 끊긴다
+// (5Mbps 기준 약 16초). 최대 크기를 여유 있게 보낼 수 있도록 따로 늘린다.
+const IMAGE_UPLOAD_TIMEOUT_MS = 60_000;
+
+// POST /api/retrospective/image — 본문에 넣거나 썸네일로 쓸 이미지를 올린다.
+// png·jpg·jpeg·gif·webp 만 받고(그 밖 400), 10MB 를 넘으면 413.
+export async function uploadRetrospectiveImage(
+  file: File,
+): Promise<RetrospectiveImageUploadResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const { data } = await apiClient.post<RetrospectiveImageUploadResponse>(
+    "/api/retrospective/image",
+    formData,
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: IMAGE_UPLOAD_TIMEOUT_MS,
+    },
   );
   return data;
 }

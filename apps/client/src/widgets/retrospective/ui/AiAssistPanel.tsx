@@ -74,6 +74,7 @@ export default function AiAssistPanel({
     result,
     isContentChangedSinceRequest,
     requestAssist,
+    regenerateResult,
     dismissResult,
     applyResult,
   } = assist;
@@ -121,7 +122,7 @@ export default function AiAssistPanel({
               type="button"
               onClick={() => requestAssist(action.key)}
               disabled={disabled}
-              className={`flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-200 bg-white font-medium text-gray-800 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 hover:shadow active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
+              className={`flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-200 bg-white font-medium text-gray-800 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-yellow-600 hover:bg-yellow-50 hover:text-gray-900 hover:shadow active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
                 compact ? "px-3 py-1.5 text-[13px]" : "px-3.5 py-3 text-[13px]"
               }`}
             >
@@ -153,8 +154,11 @@ export default function AiAssistPanel({
           title={t("result.title", { action: t(`actions.${result.action}`) })}
           sections={result.data.sections}
           content={result.data.content}
+          isCached={result.data.cached}
+          isRegenerating={isPending}
           isContentChanged={isContentChangedSinceRequest}
           onClose={dismissResult}
+          onRegenerate={regenerateResult}
           onApply={applyResult}
         />
       )}
@@ -166,8 +170,12 @@ interface AiResultModalProps {
   title: string;
   sections?: string[];
   content: string;
+  /** 오늘 같은 입력으로 만들어 서버에 보관된 결과인지 */
+  isCached: boolean;
+  isRegenerating: boolean;
   isContentChanged: boolean;
   onClose: () => void;
+  onRegenerate: () => void;
   onApply: () => void;
 }
 
@@ -176,8 +184,11 @@ function AiResultModal({
   title,
   sections,
   content,
+  isCached,
+  isRegenerating,
   isContentChanged,
   onClose,
+  onRegenerate,
   onApply,
 }: AiResultModalProps) {
   const t = useTranslations("retrospective.ai.result");
@@ -206,6 +217,9 @@ function AiResultModal({
         <h3 id="ai-result-title" className="text-[18px] font-bold text-gray-900">
           {title}
         </h3>
+        {isCached && (
+          <p className="mt-1.5 text-[13px] text-gray-600">{t("cached")}</p>
+        )}
 
         <div className="thin-scrollbar mt-4 flex-1 overflow-y-auto">
           {sections && sections.length > 0 && (
@@ -226,11 +240,22 @@ function AiResultModal({
             {t("contentChanged")}
           </p>
         )}
-        <div className="mt-4 flex justify-end gap-2">
+        <p className="mt-3 text-[12px] text-gray-500" role="status">
+          {isRegenerating ? t("regenerating") : t("regenerateHint")}
+        </p>
+        <div className="mt-3 flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={onRegenerate}
+            disabled={isRegenerating}
+            className="rounded-[10px] border border-gray-200 px-4 py-2.5 text-[14px] font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 sm:mr-auto"
+          >
+            {t("regenerate")}
+          </button>
           <button type="button" onClick={onClose} className="rounded-[10px] border border-gray-200 px-4 py-2.5 text-[14px] font-medium text-gray-700 hover:bg-gray-100">
             {t("cancel")}
           </button>
-          <button type="button" onClick={onApply} className="rounded-[10px] bg-yellow-500 px-4 py-2.5 text-[14px] font-semibold text-gray-900 hover:bg-yellow-400">
+          <button type="button" onClick={onApply} disabled={isRegenerating} className="rounded-[10px] bg-yellow-500 px-4 py-2.5 text-[14px] font-semibold text-gray-900 hover:bg-yellow-400 disabled:cursor-not-allowed disabled:opacity-50">
             {isContentChanged ? t("applyAnyway") : t("apply")}
           </button>
         </div>

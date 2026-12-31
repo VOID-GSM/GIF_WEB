@@ -13,7 +13,8 @@
     "quote": "인용",
     "code": "코드 블록",
     "link": "링크",
-    "image": "이미지 추가 (준비 중)"
+    "image": "이미지 추가 (준비 중)",
+    "imageUpload": "이미지 추가"
   },
   "assessment": {
     "toast": {
@@ -241,6 +242,23 @@
       "error": "좋아요 처리에 실패했습니다."
     }
   },
+  "likeUsers": {
+    "open": "좋아요한 사람",
+    "openLabel": "좋아요한 사람 {count}명 보기",
+    "title": "좋아요한 사람",
+    "count": "{count}명",
+    "close": "닫기",
+    "loading": "불러오는 중...",
+    "loadError": "목록을 불러오지 못했습니다.",
+    "empty": "아직 좋아요한 사람이 없습니다.",
+    "unknown": "알 수 없음",
+    "teacher": "선생님",
+    "me": "나",
+    "viewProfile": "{name} 프로필 보기",
+    "more": "더보기",
+    "loadingMore": "불러오는 중...",
+    "loadMoreError": "목록을 더 불러오지 못했습니다. 다시 시도해주세요."
+  },
   "formSubmission": {
     "toast": {
       "deleteFileError": "파일 삭제에 실패했습니다.",
@@ -456,7 +474,7 @@
     "sort": {
       "LATEST": "최신순",
       "OLDEST": "오래된순",
-      "BOOKMARK": "인기순"
+      "LIKE": "인기순"
     },
     "ai": {
       "title": "AI 도움받기",
@@ -466,8 +484,6 @@
         "structure": "구조 추천",
         "portfolio": "포트폴리오로 변환"
       },
-      "summary": "AI 요약",
-      "summarizing": "내용을 요약하는 중...",
       "generating": "생성 중…",
       "pending": "AI가 결과를 만들고 있습니다…",
       "minContentHint": "본문을 {min}자 이상 쓰면 다듬기와 포트폴리오 변환을 쓸 수 있어요.",
@@ -475,6 +491,10 @@
       "result": {
         "title": "{action} 결과 미리보기",
         "sections": "추천 목차",
+        "cached": "오늘 같은 내용으로 만든 결과를 다시 불러왔어요. 사용 횟수는 차감되지 않았어요.",
+        "regenerate": "다시 생성",
+        "regenerating": "새 결과를 만들고 있습니다…",
+        "regenerateHint": "다시 생성하면 현재 본문으로 새 결과를 만들고, 오늘 사용 횟수가 1회 차감돼요.",
         "contentChanged": "요청 후 본문이 수정되었습니다. 적용하면 그 뒤에 쓴 내용이 이 결과로 바뀝니다.",
         "cancel": "취소",
         "apply": "본문에 적용",
@@ -500,10 +520,26 @@
         "split": "같이 보기"
       },
       "charCount": "{count}자",
-      "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
       "contentLabel": "회고록 내용",
       "contentPlaceholder": "마크다운으로 자유롭게 기록해보세요.",
-      "emptyPreview": "미리볼 내용이 없습니다."
+      "emptyPreview": "미리볼 내용이 없습니다.",
+      "imageUploading": "이미지 올리는 중...",
+      "imageUploadingPlaceholder": "{name} 올리는 중...",
+      "imageHint": "이미지는 붙여넣기·끌어다 놓기로도 올릴 수 있어요 (png·jpg·gif·webp, 10MB 이하)"
+    },
+    "image": {
+      "invalidType": "png, jpg, jpeg, gif, webp 이미지만 올릴 수 있어요.",
+      "tooLarge": "10MB 이하 이미지만 올릴 수 있어요.",
+      "uploadError": "이미지를 올리지 못했습니다. 잠시 후 다시 시도해주세요."
+    },
+    "thumbnail": {
+      "title": "썸네일",
+      "hint": "목록 카드에 보일 대표 이미지를 골라주세요",
+      "none": "없음",
+      "select": "{index}번째 이미지를 썸네일로 선택",
+      "broken": "불러오기 실패",
+      "upload": "+ 직접 올리기",
+      "uploading": "올리는 중..."
     },
     "filter": {
       "categoryLabel": "카테고리 필터",
@@ -525,7 +561,7 @@
       "removeTag": "{tag} 태그 삭제",
       "addTag": "태그 추가",
       "tagPlaceholder": "태그를 입력하고 Enter",
-      "tagLimit": "최대 5개까지 추가할 수 있어요."
+      "tagLimit": "최대 5개까지 추가할 수 있어요. 드래그해서 순서를 바꿀 수 있어요."
     },
     "relatedWork": {
       "invalidNumber": "번호는 1 이상의 숫자로 입력해주세요.",
@@ -549,9 +585,12 @@
     },
     "card": {
       "private": "비공개",
+      "hidden": "숨김",
       "untitled": "제목 없음",
       "noContent": "내용이 아직 없습니다.",
-      "grade": "{grade}학년"
+      "grade": "{grade}학년",
+      "likeCount": "좋아요 {count}개",
+      "commentCount": "댓글 {count}개"
     },
     "form": {
       "saveDraft": "임시 저장",
@@ -565,6 +604,8 @@
       "notFound": "존재하지 않거나 삭제된 회고록입니다.",
       "backToList": "목록으로 돌아가기",
       "private": "비공개",
+      "hidden": "숨김",
+      "hiddenNotice": "관리자가 숨긴 글입니다. 나에게만 보이며 좋아요와 댓글을 사용할 수 없습니다.",
       "edit": "수정",
       "unbookmark": "북마크 취소",
       "bookmark": "북마크에 추가",
@@ -593,7 +634,71 @@
       "breadcrumb": "회고록",
       "editTitle": "회고록 수정",
       "createTitle": "새 회고록 작성",
-      "drafts": "임시 저장 목록"
+      "drafts": "임시 저장 목록",
+      "imageUploading": "이미지를 올리는 중입니다. 업로드가 끝난 뒤 다시 시도해주세요."
+    },
+    "reaction": {
+      "like": "좋아요",
+      "unlike": "좋아요 취소",
+      "likeCount": "좋아요 {count}개",
+      "toast": {
+        "likeError": "좋아요 처리에 실패했습니다.",
+        "commentCreated": "댓글이 등록되었습니다.",
+        "commentCreateError": "댓글 등록에 실패했습니다.",
+        "commentRateLimit": "댓글은 1분에 5개까지 작성할 수 있습니다. 잠시 후 다시 시도해주세요.",
+        "commentDeleted": "댓글이 삭제되었습니다.",
+        "commentDeleteError": "댓글 삭제에 실패했습니다.",
+        "commentDeleteForbidden": "본인 댓글만 삭제할 수 있습니다.",
+        "commentLikeError": "댓글 좋아요 처리에 실패했습니다.",
+        "reported": "신고가 접수되었습니다. 관리자가 확인 후 처리합니다.",
+        "alreadyReported": "이미 신고한 댓글입니다.",
+        "reportInvalid": "신고할 수 없는 댓글입니다.",
+        "alreadyReportedPost": "이미 신고한 회고록입니다.",
+        "reportPostInvalid": "신고할 수 없는 회고록입니다.",
+        "reportError": "신고 접수에 실패했습니다."
+      },
+      "comment": {
+        "placeholder": "회고록에 대한 의견을 남겨주세요.",
+        "inputLabel": "댓글 입력",
+        "submitting": "등록 중...",
+        "submit": "등록",
+        "unknown": "알 수 없음",
+        "viewProfile": "{name} 프로필 보기",
+        "deleteConfirm": "삭제할까요?",
+        "confirm": "확인",
+        "cancel": "취소",
+        "delete": "삭제",
+        "report": "신고",
+        "like": "댓글 좋아요",
+        "unlike": "댓글 좋아요 취소",
+        "loading": "댓글을 불러오는 중...",
+        "loadError": "댓글을 불러오지 못했습니다.",
+        "empty": "첫 댓글을 남겨보세요.",
+        "count": "댓글 <hl>{count}</hl>",
+        "loadingMore": "불러오는 중...",
+        "loadMoreError": "댓글을 더 불러오지 못했습니다. 다시 시도해주세요.",
+        "more": "더보기"
+      },
+      "report": {
+        "title": "댓글 신고",
+        "description": "신고한 댓글은 관리자가 확인 후 숨기거나 삭제합니다. 같은 댓글은 한 번만 신고할 수 있습니다.",
+        "postButton": "신고",
+        "postTitle": "회고록 신고",
+        "postDescription": "신고한 회고록은 관리자가 확인 후 숨기거나 삭제합니다. 같은 회고록은 한 번만 신고할 수 있습니다.",
+        "reasonLabel": "신고 사유",
+        "reason": {
+          "SPAM": "광고·도배",
+          "ABUSE": "욕설·비방",
+          "SEXUAL": "음란물",
+          "PRIVACY": "개인정보 노출",
+          "OTHER": "기타"
+        },
+        "detailLabel": "자세한 내용 (선택)",
+        "detailPlaceholder": "신고 내용을 자세히 적어주세요.",
+        "cancel": "취소",
+        "submit": "신고하기",
+        "submitting": "신고 중..."
+      }
     }
   },
   "thyn": {
@@ -904,7 +1009,6 @@
       "tabPreview": "미리보기",
       "contentPlaceholder": "공지 내용을 입력해주세요 (마크다운 문법 지원)",
       "emptyPreview": "미리볼 내용이 없습니다.",
-      "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
       "maxLengthExceeded": "글자 수 제한으로 서식을 추가할 수 없습니다.",
       "targetLabel": "받는 대상",
       "mode": {
@@ -947,6 +1051,7 @@
       },
       "cancel": "취소",
       "submit": "공지 등록하기",
+      "uploadingImages": "이미지 올리는 중...",
       "submitting": "등록 중...",
       "error": {
         "emptyFields": "제목과 내용을 입력해주세요.",

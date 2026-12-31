@@ -2,12 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
+import { useIsMutating } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Chevron } from "@repo/ui";
 
 import { useGetMe } from "@/entities/auth";
 import {
+  retrospectiveMutationKeys,
   useGetRetrospectiveDetail,
   useSaveDraftRetrospective,
   useUpsertRetrospective,
@@ -25,6 +27,7 @@ import RetrospectiveEditor, {
 } from "@/widgets/retrospective/ui/RetrospectiveEditor";
 import RetrospectiveFormActions from "@/widgets/retrospective/ui/RetrospectiveFormActions";
 import RetrospectiveMetaFields from "@/widgets/retrospective/ui/RetrospectiveMetaFields";
+import RetrospectiveThumbnailPicker from "@/widgets/retrospective/ui/RetrospectiveThumbnailPicker";
 
 interface RetrospectiveWriteViewProps {
   retrospectiveId?: number;
@@ -47,6 +50,7 @@ export default function RetrospectiveWriteView({
   const [content, setContent] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [relatedWorks, setRelatedWorks] = useState<RelatedWork[]>([]);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
   const [editorMode, setEditorMode] = useState<EditorMode>("write");
   const isSplit = editorMode === "split";
@@ -54,6 +58,9 @@ export default function RetrospectiveWriteView({
   // 상세 API는 작성 완료된 글만 돌려준다 (임시 저장 글 id는 404).
   // 임시 저장 글은 목록 응답에 본문까지 있어서 handleSelectDraft에서 바로 채운다.
   const { data: retrospective } = useGetRetrospectiveDetail(retrospectiveId);
+  // 상세는 좋아요·댓글 수만 바뀌어도 다시 내려오므로, 글마다 처음 한 번만 폼을 채운다.
+  // (재조회 때마다 채우면 저장하지 않은 수정 내용이 서버 값으로 덮인다)
+  const filledIdRef = useRef<number | null>(null);
 
   const { mutate: submit, isPending: isSubmitting } = useUpsertRetrospective();
   // 보기 모드에 따라 패널이 다른 위치에 그려져도 결과·요청이 유지되도록 상태는 여기서 한 번만 만든다
@@ -65,6 +72,10 @@ export default function RetrospectiveWriteView({
   });
   const { mutate: saveDraft, isPending: isSavingDraft } =
     useSaveDraftRetrospective();
+  // 본문 이미지·썸네일 업로드가 끝나기 전에 저장하면 이미지가 빠지고,
+  // 다른 임시 저장 글을 불러오면 늦게 끝난 업로드가 그 글에 들어가므로 그동안 막는다.
+  const isUploadingImage =
+    useIsMutating({ mutationKey: retrospectiveMutationKeys.uploadImage }) > 0;
 
   const fillForm = (source: DetailRetrospectiveResponse) => {
     setCategory(source.category);
@@ -73,6 +84,7 @@ export default function RetrospectiveWriteView({
     setContent(source.content);
     setTags(source.tags ?? []);
     setRelatedWorks(source.relatedWorks);
+    setThumbnailUrl(source.thumbnailUrl ?? null);
   };
 
   useEffect(() => {
@@ -84,6 +96,9 @@ export default function RetrospectiveWriteView({
       router.replace(`/retrospective/${retrospective.id}`);
       return;
     }
+
+    if (filledIdRef.current === retrospective.id) return;
+    filledIdRef.current = retrospective.id;
 
     startTransition(() => {
       setEditingId(retrospective.id);
@@ -101,9 +116,14 @@ export default function RetrospectiveWriteView({
     visibility,
     tags,
     relatedWorks,
+    thumbnailUrl,
   });
 
   const handleSelectDraft = (draft: DetailRetrospectiveResponse) => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     setDraftId(draft.id);
     setEditingId(undefined);
     fillForm(draft);
@@ -112,6 +132,10 @@ export default function RetrospectiveWriteView({
   };
 
   const handleSaveDraft = () => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     if (!title.trim() && !content.trim()) {
       toast.error(t("titleOrContentRequired"));
       return;
@@ -129,6 +153,10 @@ export default function RetrospectiveWriteView({
   };
 
   const handleSubmit = () => {
+    if (isUploadingImage) {
+      toast.error(t("imageUploading"));
+      return;
+    }
     if (!title.trim()) {
       toast.error(t("titleRequired"));
       return;
@@ -175,7 +203,8 @@ export default function RetrospectiveWriteView({
           <button
             type="button"
             onClick={() => setIsDraftModalOpen(true)}
-            className="shrink-0 cursor-pointer rounded-[10px] border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-600 transition-colors hover:border-yellow-600 hover:text-yellow-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
+            disabled={isUploadingImage}
+            className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 rounded-[10px] border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-600 transition-colors hover:border-yellow-600 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
           >
             {t("drafts")}
           </button>
@@ -203,6 +232,12 @@ export default function RetrospectiveWriteView({
               onModeChange={setEditorMode}
             />
 
+            <RetrospectiveThumbnailPicker
+              content={content}
+              value={thumbnailUrl}
+              onChange={setThumbnailUrl}
+            />
+
             <RelatedWorkList
               relatedWorks={relatedWorks}
               onChange={setRelatedWorks}
@@ -228,6 +263,7 @@ export default function RetrospectiveWriteView({
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
           isEditing={Boolean(editingId)}
+          disabled={isUploadingImage}
         />
       </div>
 
