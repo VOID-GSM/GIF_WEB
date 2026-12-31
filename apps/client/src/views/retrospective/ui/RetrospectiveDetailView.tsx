@@ -33,7 +33,7 @@ export default function RetrospectiveDetailView({
 
   const authorProfilePath = data ? getAuthorProfilePath(data) : null;
 
-  const handleDelete =(id: number) => {
+  const handleDelete = (id: number) => {
     if (
       !window.confirm(
         t("deleteConfirm"),
