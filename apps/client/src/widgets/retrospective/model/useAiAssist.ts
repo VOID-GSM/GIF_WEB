@@ -62,7 +62,7 @@ function getErrorMessage(error: unknown) {
 export function useAiAssist({ title, category, content, onApply }: UseAiAssistParams) {
   const { mutate, isPending } = useRetrospectiveAiAssist();
   const [result, setResult] = useState<AiAssistResult | null>(null);
-  const requestAssist = (action: RetrospectiveAiAction) => {
+  const sendRequest = (action: RetrospectiveAiAction, regenerate: boolean) => {
     // 버튼이 비활성화되기 전 연속 클릭으로 요청이 두 번 나가지 않게 막는다
     if (isPending) return;
     if (content.length > AI_ASSIST_MAX_CONTENT_LENGTH) {
@@ -81,6 +81,7 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
           ...(title.trim() ? { title: title.trim().slice(0, AI_ASSIST_MAX_TITLE_LENGTH) } : {}),
           category,
           content,
+          ...(regenerate ? { regenerate } : {}),
         },
       },
       {
@@ -94,7 +95,13 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
         onError: (error) => toast.error(getErrorMessage(error)),
       },
     );
-    setResult(null);
+    // 재생성은 실패할 수 있으므로, 새 결과가 올 때까지 이전 결과를 남겨 둔다
+    if (!regenerate) setResult(null);
+  };
+
+  const requestAssist = (action: RetrospectiveAiAction) => sendRequest(action, false);
+  const regenerateResult = () => {
+    if (result) sendRequest(result.action, true);
   };
 
   // 요청 이후 본문을 고쳤다면, 적용 시 그 수정이 사라진다는 것을 미리보기에서 알린다
@@ -117,6 +124,7 @@ export function useAiAssist({ title, category, content, onApply }: UseAiAssistPa
     result,
     isContentChangedSinceRequest,
     requestAssist,
+    regenerateResult,
     dismissResult,
     applyResult,
   };
