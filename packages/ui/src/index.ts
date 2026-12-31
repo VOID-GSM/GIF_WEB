@@ -31,6 +31,8 @@ export {
 } from "./components/FilePreview/lib";
 export { useFileObjectUrl } from "./components/FilePreview/useFileObjectUrl";
 export { default as AttachmentCard } from "./components/Attachment/AttachmentCard";
+export { default as NoticeImageField } from "./components/NoticeImage/NoticeImageField";
+export { default as NoticeImages } from "./components/NoticeImage/NoticeImages";
 export { default as ProjectLogo } from "./components/ProjectLogo/ProjectLogo";
 export { default as ProjectLinkChip } from "./components/ProjectLink/ProjectLinkChip";
 export { default as SubmittedLinkCard } from "./components/SubmittedLink/SubmittedLinkCard";

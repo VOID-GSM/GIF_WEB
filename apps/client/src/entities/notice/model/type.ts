@@ -17,6 +17,8 @@ export interface PostNoticeRequest {
   taggedTeacherIds: number[];
   tagAllTeachers: boolean;
   teacherOnly: boolean;
+  // POST /api/notice/image로 올린 이미지 URL. 보여줄 순서대로 최대 10개, 중복이면 400이다.
+  imageUrls: string[];
 }
 
 // GET /api/notice — 공지 목록
@@ -31,6 +33,8 @@ export interface ListNoticeResponse {
   taggedAllTeachers?: boolean;
   // 선생님 전용 공지 — 일반 학생에게는 내려오지 않고, 학생회·선생님에게만 내려온다 (GIF_SERVER#321).
   teacherOnly?: boolean;
+  // 첨부 이미지 URL(올린 순서). 서버 배포 전 응답에는 없을 수 있어 optional로 둔다.
+  imageUrls?: string[];
   createdAt: string;
 }
 
@@ -47,5 +51,7 @@ export interface DetailNoticeResponse {
   taggedAllTeachers?: boolean;
   // 선생님 전용 공지 — 일반 학생에게는 내려오지 않고, 학생회·선생님에게만 내려온다 (GIF_SERVER#321).
   teacherOnly?: boolean;
+  // 첨부 이미지 URL(올린 순서). 서버 배포 전 응답에는 없을 수 있어 optional로 둔다.
+  imageUrls?: string[];
   createdAt: string;
 }

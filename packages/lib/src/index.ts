@@ -35,3 +35,5 @@ export * from "./push/usePushSubscription";
 export * from "./push/releasePushSubscription";
 export * from "./push/useSyncPushSubscription";
 export * from "./notice/useDismissedNotice";
+export * from "./notice/images";
+export * from "./notice/useNoticeImages";
