@@ -648,6 +648,7 @@
         "empty": "첫 댓글을 남겨보세요.",
         "count": "댓글 <hl>{count}</hl>",
         "loadingMore": "불러오는 중...",
+        "loadMoreError": "댓글을 더 불러오지 못했습니다. 다시 시도해주세요.",
         "more": "더보기"
       },
       "report": {

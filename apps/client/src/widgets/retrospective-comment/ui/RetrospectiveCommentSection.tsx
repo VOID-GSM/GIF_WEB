@@ -255,6 +255,7 @@ export default function RetrospectiveCommentSection({
     data,
     isPending,
     isError,
+    isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -275,7 +276,8 @@ export default function RetrospectiveCommentSection({
         </p>
       );
     }
-    if (isError) {
+    // 이미 불러온 댓글이 있으면 재조회·더보기가 실패해도 목록은 그대로 둔다
+    if (isError && !data) {
       return (
         <p className="py-6 text-center text-[13px] text-gray-400">
           {t("loadError")}
@@ -315,6 +317,12 @@ export default function RetrospectiveCommentSection({
       <CommentForm retrospectiveId={retrospectiveId} />
 
       {renderList()}
+
+      {isFetchNextPageError && !isFetchingNextPage && (
+        <p className="text-center text-[12px] text-red-500">
+          {t("loadMoreError")}
+        </p>
+      )}
 
       {hasNextPage && (
         <button

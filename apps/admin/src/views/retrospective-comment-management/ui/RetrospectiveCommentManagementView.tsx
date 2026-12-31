@@ -127,7 +127,7 @@ export default function RetrospectiveCommentManagementView() {
             <p className="py-16 text-center text-[13px] font-medium text-gray-400">
               불러오는 중
             </p>
-          ) : isError ? (
+          ) : isError && !data ? (
             <p className="py-16 text-center text-[13px] font-medium text-red-500">
               신고된 댓글 목록을 불러오지 못했습니다.
             </p>
