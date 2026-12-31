@@ -135,12 +135,13 @@ export default function RetrospectiveEditor({
     void uploadAndInsert(files);
   };
 
+  // 파일을 놓으면 브라우저가 그 파일을 열지 않도록 항상 기본 동작을 막는다.
+  // 이미지가 아닌 파일(PDF, type 이 비어 있는 HEIC 등)은 업로드 훅의 확장자 검사에서 안내 토스트를 띄운다.
   const handleDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
     setIsDragOver(false);
-    const files = imageFilesOf(e.dataTransfer.files);
-    if (files.length === 0) return;
+    if (!e.dataTransfer.types.includes("Files")) return;
     e.preventDefault();
-    void uploadAndInsert(files);
+    void uploadAndInsert(Array.from(e.dataTransfer.files));
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLTextAreaElement>) => {
