@@ -99,7 +99,8 @@ function ResultSummary({ result }: { result: AwardResult }) {
   const excluded = result.entries.filter(isExcluded);
   const hasNoEligibleVotes =
     excluded.length > 0 &&
-    winners.length === 0 &&
+    // 확정한 수상팀이 삭제되거나 학년이 바뀌면 entries에서 빠지므로 ID 목록으로 확인한다.
+    result.winnerProjectIds.length === 0 &&
     result.totalVotes > 0 &&
     result.entries.every((entry) => isExcluded(entry) || entry.voteCount === 0);
 
