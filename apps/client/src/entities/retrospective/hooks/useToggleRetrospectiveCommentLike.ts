@@ -71,5 +71,7 @@ export function useToggleRetrospectiveCommentLike(id: number) {
       }));
       toast.error(t("commentLikeError"));
     },
+    // onMutate 의 cancelQueries 가 등록·삭제 뒤 시작된 재조회를 끊을 수 있어서, 끝나면 목록을 다시 맞춘다
+    onSettled: () => queryClient.invalidateQueries({ queryKey: commentsKey }),
   });
 }
