@@ -5,6 +5,7 @@ import {
   CATEGORY_COLOR,
   type ListRetrospectiveResponse,
 } from "@/entities/retrospective";
+import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
 
 interface RetrospectiveCardProps {
   retrospective: ListRetrospectiveResponse;
@@ -31,6 +32,9 @@ export default function RetrospectiveCard({
     bookmarkCount,
     isBookmarked,
     createdAt,
+    likeCount,
+    liked,
+    commentCount,
   } = retrospective;
 
   return (
@@ -83,21 +87,44 @@ export default function RetrospectiveCard({
             </p>
           )}
         </div>
-        <span className="flex shrink-0 items-center gap-1 text-[12px] text-gray-400">
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="h-3.5 w-3.5"
-            fill={isBookmarked ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth={1.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M6 4h12v16l-6-4-6 4V4z" />
-          </svg>
-          {bookmarkCount}
-        </span>
+        <div className="flex shrink-0 items-center gap-2.5 text-[12px] text-gray-400">
+          {likeCount !== undefined && (
+            <span className="flex items-center gap-1">
+              <HeartIcon
+                filled={liked}
+                className={`h-3.5 w-3.5 ${liked ? "text-yellow-600" : ""}`}
+              />
+              <span aria-hidden="true">{likeCount}</span>
+              <span className="sr-only">
+                {t("likeCount", { count: likeCount })}
+              </span>
+            </span>
+          )}
+          {commentCount !== undefined && (
+            <span className="flex items-center gap-1">
+              <CommentIcon className="h-3.5 w-3.5" />
+              <span aria-hidden="true">{commentCount}</span>
+              <span className="sr-only">
+                {t("commentCount", { count: commentCount })}
+              </span>
+            </span>
+          )}
+          <span className="flex items-center gap-1">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="h-3.5 w-3.5"
+              fill={isBookmarked ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M6 4h12v16l-6-4-6 4V4z" />
+            </svg>
+            {bookmarkCount}
+          </span>
+        </div>
       </div>
     </article>
   );

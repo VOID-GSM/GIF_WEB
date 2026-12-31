@@ -549,7 +549,9 @@
       "private": "非公開",
       "untitled": "無題",
       "noContent": "まだ内容がありません。",
-      "grade": "{grade}年生"
+      "grade": "{grade}年生",
+      "likeCount": "いいね{count}件",
+      "commentCount": "コメント{count}件"
     },
     "form": {
       "saveDraft": "下書き保存",
@@ -592,6 +594,63 @@
       "editTitle": "振り返りを編集",
       "createTitle": "新しい振り返りを作成",
       "drafts": "下書き一覧"
+    },
+    "reaction": {
+      "like": "いいね",
+      "unlike": "いいねを取り消す",
+      "likeCount": "いいね{count}件",
+      "toast": {
+        "likeError": "いいねの処理に失敗しました。",
+        "commentCreated": "コメントを投稿しました。",
+        "commentCreateError": "コメントの投稿に失敗しました。",
+        "commentRateLimit": "コメントは1分間に5件まで投稿できます。しばらくしてからもう一度お試しください。",
+        "commentDeleted": "コメントを削除しました。",
+        "commentDeleteError": "コメントの削除に失敗しました。",
+        "commentDeleteForbidden": "自分のコメントのみ削除できます。",
+        "commentLikeError": "コメントのいいねの処理に失敗しました。",
+        "reported": "通報を受け付けました。先生が確認して対応します。",
+        "alreadyReported": "すでに通報したコメントです。",
+        "reportInvalid": "このコメントは通報できません。",
+        "reportError": "通報の受付に失敗しました。"
+      },
+      "comment": {
+        "placeholder": "振り返りへの意見を残してください。",
+        "inputLabel": "コメント入力",
+        "submitting": "投稿中...",
+        "submit": "投稿",
+        "unknown": "不明",
+        "viewProfile": "{name}のプロフィールを見る",
+        "deleteConfirm": "削除しますか？",
+        "confirm": "確認",
+        "cancel": "キャンセル",
+        "delete": "削除",
+        "report": "通報",
+        "like": "コメントにいいね",
+        "unlike": "コメントのいいねを取り消す",
+        "loading": "コメントを読み込み中...",
+        "loadError": "コメントを読み込めませんでした。",
+        "empty": "最初のコメントを残しましょう。",
+        "count": "コメント <hl>{count}</hl>",
+        "loadingMore": "読み込み中...",
+        "more": "もっと見る"
+      },
+      "report": {
+        "title": "コメントを通報",
+        "description": "通報されたコメントは先生が確認して非表示または削除します。同じコメントは一度だけ通報できます。",
+        "reasonLabel": "通報理由",
+        "reason": {
+          "SPAM": "広告・荒らし",
+          "ABUSE": "暴言・誹謗中傷",
+          "SEXUAL": "わいせつな内容",
+          "PRIVACY": "個人情報の露出",
+          "OTHER": "その他"
+        },
+        "detailLabel": "詳細（任意）",
+        "detailPlaceholder": "通報内容を詳しく書いてください。",
+        "cancel": "キャンセル",
+        "submit": "通報する",
+        "submitting": "通報中..."
+      }
     }
   },
   "thyn": {
