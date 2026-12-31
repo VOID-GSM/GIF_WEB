@@ -109,18 +109,19 @@ export default function RankCard({
               {detail.members.map((member, index) => (
                 <li
                   key={`${member.name}-${index}`}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium ${
+                  className={`flex items-center gap-1.5 rounded-full bg-gray-100 py-1 text-[13px] ${
                     member.isLeader
-                      ? "bg-yellow-100 text-gray-900"
-                      : "bg-gray-100 text-gray-700"
+                      ? "pr-2.5 pl-1 font-semibold text-gray-900"
+                      : "px-2.5 font-medium text-gray-700"
                   }`}
                 >
-                  {member.name}
+                  {/* 카드 바탕이 금·주황 그라데이션이라 옅은 노란 칩은 묻힌다 — 칩은 다른 팀원과 같게 두고 진한 노란 배지로 구분 */}
                   {member.isLeader && (
-                    <span className="text-[11px] font-semibold text-yellow-800">
+                    <span className="rounded-full bg-yellow-600 px-1.5 py-0.5 text-[11px] leading-none font-bold text-gray-900">
                       {t("leader")}
                     </span>
                   )}
+                  {member.name}
                 </li>
               ))}
             </ul>
