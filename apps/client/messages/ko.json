@@ -13,7 +13,8 @@
     "quote": "인용",
     "code": "코드 블록",
     "link": "링크",
-    "image": "이미지 추가 (준비 중)"
+    "image": "이미지 추가 (준비 중)",
+    "imageUpload": "이미지 추가"
   },
   "assessment": {
     "toast": {
@@ -498,10 +499,25 @@
         "split": "같이 보기"
       },
       "charCount": "{count}자",
-      "imageComingSoon": "이미지 추가 기능은 아직 준비 중이에요.",
       "contentLabel": "회고록 내용",
       "contentPlaceholder": "마크다운으로 자유롭게 기록해보세요.",
-      "emptyPreview": "미리볼 내용이 없습니다."
+      "emptyPreview": "미리볼 내용이 없습니다.",
+      "imageUploading": "이미지 올리는 중...",
+      "imageHint": "이미지는 붙여넣기·끌어다 놓기로도 올릴 수 있어요 (png·jpg·gif·webp, 10MB 이하)"
+    },
+    "image": {
+      "invalidType": "png, jpg, jpeg, gif, webp 이미지만 올릴 수 있어요.",
+      "tooLarge": "10MB 이하 이미지만 올릴 수 있어요.",
+      "uploadError": "이미지를 올리지 못했습니다. 잠시 후 다시 시도해주세요."
+    },
+    "thumbnail": {
+      "title": "썸네일",
+      "hint": "목록 카드에 보일 대표 이미지를 골라주세요",
+      "none": "없음",
+      "select": "{index}번째 이미지를 썸네일로 선택",
+      "broken": "불러오기 실패",
+      "upload": "+ 직접 올리기",
+      "uploading": "올리는 중..."
     },
     "filter": {
       "categoryLabel": "카테고리 필터",

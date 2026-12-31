@@ -13,7 +13,8 @@
     "quote": "引用",
     "code": "コードブロック",
     "link": "リンク",
-    "image": "画像を追加（準備中）"
+    "image": "画像を追加（準備中）",
+    "imageUpload": "画像を追加"
   },
   "assessment": {
     "toast": {
@@ -498,10 +499,25 @@
         "split": "並べて表示"
       },
       "charCount": "{count}文字",
-      "imageComingSoon": "画像追加機能はまだ準備中です。",
       "contentLabel": "振り返りの内容",
       "contentPlaceholder": "Markdownで自由に記録してみましょう。",
-      "emptyPreview": "プレビューする内容がありません。"
+      "emptyPreview": "プレビューする内容がありません。",
+      "imageUploading": "画像をアップロード中...",
+      "imageHint": "画像は貼り付け・ドラッグ＆ドロップでもアップロードできます（png・jpg・gif・webp、10MB以下）"
+    },
+    "image": {
+      "invalidType": "png、jpg、jpeg、gif、webp の画像のみアップロードできます。",
+      "tooLarge": "10MB以下の画像のみアップロードできます。",
+      "uploadError": "画像をアップロードできませんでした。しばらくしてから再度お試しください。"
+    },
+    "thumbnail": {
+      "title": "サムネイル",
+      "hint": "一覧カードに表示する代表画像を選んでください",
+      "none": "なし",
+      "select": "{index}番目の画像をサムネイルに選択",
+      "broken": "読み込み失敗",
+      "upload": "+ 直接アップロード",
+      "uploading": "アップロード中..."
     },
     "filter": {
       "categoryLabel": "カテゴリフィルター",

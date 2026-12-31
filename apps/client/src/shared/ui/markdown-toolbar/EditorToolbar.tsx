@@ -56,17 +56,30 @@ export const TOOLBAR_ITEMS: ToolbarItem[] = [
 
 interface EditorToolbarProps {
   onItemClick: (item: ToolbarItem) => void;
+  /** 이미지 업로드를 지원하는 에디터면 true — 이미지 버튼을 켠다 (기본은 준비 중으로 꺼 둔다) */
+  imageEnabled?: boolean;
+  /** 이미지 업로드 중이면 이미지 버튼을 막는다 */
+  imageBusy?: boolean;
 }
 
-export default function EditorToolbar({ onItemClick }: EditorToolbarProps) {
+export default function EditorToolbar({
+  onItemClick,
+  imageEnabled = false,
+  imageBusy = false,
+}: EditorToolbarProps) {
   const t = useTranslations("markdownToolbar");
+  const items = TOOLBAR_ITEMS.map((item) =>
+    item.key === "image" && imageEnabled
+      ? { ...item, title: "imageUpload", disabled: imageBusy }
+      : item,
+  );
   return (
     <div
       role="toolbar"
       aria-label={t("label")}
       className="flex flex-wrap justify-evenly gap-2 rounded-[10px] border border-gray-200 bg-gray-100 p-1.5"
     >
-      {TOOLBAR_ITEMS.map((item) => (
+      {items.map((item) => (
         <div key={item.key} className="group relative">
           <button
             type="button"
