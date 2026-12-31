@@ -18,7 +18,6 @@ export { useDeleteRetrospectiveComment } from "./hooks/useDeleteRetrospectiveCom
 export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiveCommentLike";
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
 export { retrospectiveQueryKeys } from "./model/queryKeys";
-export { getAuthorProfileHref } from "./lib/getAuthorProfileHref";
 
 export {
   CATEGORY_ORDER,
@@ -34,6 +33,7 @@ export {
   COMMENT_REPORT_DETAIL_MAX_LENGTH,
   COMMENT_REPORT_REASONS,
 } from "./model/constants";
+export { getAuthorProfilePath } from "./lib/getAuthorProfilePath";
 
 export type {
   RetrospectiveCategory,

@@ -523,7 +523,7 @@
       "removeTag": "{tag} タグを削除",
       "addTag": "タグを追加",
       "tagPlaceholder": "タグを入力してEnter",
-      "tagLimit": "最大5個まで追加できます。"
+      "tagLimit": "最大5個まで追加できます。ドラッグで順番を変更できます。"
     },
     "relatedWork": {
       "invalidNumber": "番号は1以上の数字で入力してください。",
@@ -744,12 +744,13 @@
       "name": "氏名",
       "namePlaceholder": "氏名を入力してください",
       "phone": "携帯電話番号",
+      "phonePlaceholder": "090-0000-0000 または 010-0000-0000",
       "over14": "満14歳以上です（必須）",
       "submit": "登録する",
       "submitting": "登録中...",
       "success": "登録が完了しました。",
       "errors": {
-        "invalidPhone": "携帯電話番号の形式が正しくありません。（例：010-1234-5678）",
+        "invalidPhone": "携帯電話番号の形式が正しくありません。日本・韓国の携帯電話番号のみ入力できます。（例：090-1234-5678、+81 90-1234-5678、010-1234-5678）",
         "invalidName": "氏名を正しく入力してください。",
         "phoneAlreadyRegistered": "すでに登録に使用された携帯電話番号です。",
         "collectionClosed": "登録情報の収集期間は終了しました。",

@@ -121,7 +121,7 @@ export default function AiAssistPanel({
               type="button"
               onClick={() => requestAssist(action.key)}
               disabled={disabled}
-              className={`flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-200 bg-white font-medium text-gray-800 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 hover:shadow active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
+              className={`flex cursor-pointer items-center gap-2 rounded-[10px] border border-gray-200 bg-white font-medium text-gray-800 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-yellow-600 hover:bg-yellow-50 hover:text-gray-900 hover:shadow active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
                 compact ? "px-3 py-1.5 text-[13px]" : "px-3.5 py-3 text-[13px]"
               }`}
             >

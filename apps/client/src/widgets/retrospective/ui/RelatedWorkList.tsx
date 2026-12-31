@@ -48,7 +48,7 @@ export default function RelatedWorkList({
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="flex h-full min-h-[76px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gray-300 text-[12px] font-medium text-gray-500 transition-all duration-150 hover:border-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
+              className="flex h-full min-h-[76px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-gray-300 text-[12px] font-medium text-gray-500 transition-all duration-150 hover:border-yellow-600 hover:bg-yellow-50 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-600"
             >
               {t("addButton")}
             </button>

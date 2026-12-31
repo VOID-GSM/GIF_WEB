@@ -33,6 +33,7 @@ interface ServerRetrospectiveBase {
   isBookmarked: boolean;
   isMine?: boolean;
   authorName: string;
+  /** 작성자 사용자 id — 백엔드 추가 예정. 오면 작성자 프로필(/users/{id})로 연결한다 */
   authorId?: number | null;
   createdAt: string | number[];
   tags?: string[] | null;
