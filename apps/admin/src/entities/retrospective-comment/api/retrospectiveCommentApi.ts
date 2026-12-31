@@ -5,7 +5,7 @@ import type {
   ReportedRetrospectiveCommentPageResponse,
 } from "../model/type";
 
-// 선생님(role=ADMIN)만 호출할 수 있다.
+// VOID 권한 계정만 호출할 수 있다 (다른 선생님은 403).
 export const getReportedRetrospectiveComments = async (
   params: GetReportedRetrospectiveCommentsParams,
 ): Promise<ReportedRetrospectiveCommentPageResponse> => {
