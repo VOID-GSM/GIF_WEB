@@ -30,6 +30,8 @@ function formatDate(value: string) {
 const ACTION_BUTTON_CLASS =
   "h-8 cursor-pointer rounded-[8px] border px-3 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
+// 신고 한 건 = 위쪽 신고 내역(누가·왜) + 아래쪽 신고 대상 댓글(누구의·무슨 내용).
+// 주의: 디자인 토큰의 gray-50 은 중간 회색(#939393)이라 연한 배경에는 gray-100 을 쓴다.
 export default function ReportedCommentRow({
   comment,
   isPending,
@@ -38,65 +40,75 @@ export default function ReportedCommentRow({
   onDelete,
 }: Props) {
   return (
-    <li
-      className={`flex w-full flex-col gap-2.5 rounded-[12px] border px-4 py-3.5 ${
-        comment.hidden
-          ? "border-gray-200 bg-gray-50 dark:bg-gray-900"
-          : "border-gray-200 bg-white"
-      }`}
-    >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
-        <span className="font-medium text-gray-800">{comment.authorName}</span>
-        <span className="text-gray-400">{formatDate(comment.createdAt)}</span>
-        <span className="rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
-          신고 {comment.reportCount}건
-        </span>
-        {comment.hidden && (
-          <span className="rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
-            숨김
+    <li className="flex w-full flex-col gap-3 rounded-[12px] border border-gray-200 bg-white px-4 py-3.5">
+      {/* 신고 내역 — 신고자 이름이 없으면(서버 배포 전) 사용자 id 만 보여준다 */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600">
+            신고 {comment.reportCount}건
           </span>
-        )}
+          {comment.hidden && (
+            <span className="rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
+              숨김 처리됨
+            </span>
+          )}
+        </div>
+
+        <ul className="flex flex-col gap-1.5">
+          {comment.reports.map((report, index) => (
+            <li
+              key={`${report.reporterId}-${report.createdAt}-${index}`}
+              className="flex flex-col gap-0.5"
+            >
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                <span className="font-semibold text-gray-900">
+                  {report.reporterName ? (
+                    <>
+                      {report.reporterName}{" "}
+                      <span className="font-normal text-gray-500">
+                        #{report.reporterId}
+                      </span>
+                    </>
+                  ) : (
+                    `신고자 #${report.reporterId}`
+                  )}
+                </span>
+                <span className="font-medium text-red-600">
+                  {COMMENT_REPORT_REASON_LABEL[report.reason] ?? report.reason}
+                </span>
+                <span className="text-[12px] text-gray-500">
+                  {formatDate(report.createdAt)}
+                </span>
+              </div>
+              {report.detail && (
+                <p className="whitespace-pre-wrap break-words text-[13px] text-gray-700">
+                  {report.detail}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <p
-        className={`whitespace-pre-wrap break-words text-[14px] leading-relaxed ${
-          comment.hidden ? "text-gray-400" : "text-gray-800"
-        }`}
-      >
-        {comment.content}
-      </p>
-
-      {/* 신고 내역 — 신고자 이름은 서버가 주지 않아 사유·내용·시각만 보여준다 */}
-      {comment.reports.length > 0 && (
-        <details className="group rounded-[10px] bg-gray-50 px-3 py-2 dark:bg-gray-800">
-          <summary className="cursor-pointer text-[12px] font-medium text-gray-600 select-none">
-            신고 내역 {comment.reports.length}건
-          </summary>
-          <ul className="mt-2 flex flex-col gap-2">
-            {comment.reports.map((report, index) => (
-              <li
-                key={`${report.reporterId}-${report.createdAt}-${index}`}
-                className="flex flex-col gap-0.5 border-t border-gray-200 pt-2 text-[12px] first:border-t-0 first:pt-0"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-gray-800">
-                    {COMMENT_REPORT_REASON_LABEL[report.reason] ??
-                      report.reason}
-                  </span>
-                  <span className="text-gray-400">
-                    {formatDate(report.createdAt)}
-                  </span>
-                </div>
-                {report.detail && (
-                  <p className="whitespace-pre-wrap break-words text-gray-600">
-                    {report.detail}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {/* 신고 대상 댓글 */}
+      <div className="flex flex-col gap-1.5 rounded-[10px] bg-gray-100 px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
+          <span className="font-medium text-gray-600">신고 대상</span>
+          <span className="font-semibold text-gray-900">
+            {comment.authorName}
+          </span>
+          <span className="text-gray-500">
+            {formatDate(comment.createdAt)} 작성
+          </span>
+        </div>
+        <p
+          className={`whitespace-pre-wrap break-words text-[14px] leading-relaxed ${
+            comment.hidden ? "text-gray-500" : "text-gray-900"
+          }`}
+        >
+          {comment.content}
+        </p>
+      </div>
 
       <div className="flex justify-end gap-2">
         {comment.hidden ? (
@@ -104,7 +116,7 @@ export default function ReportedCommentRow({
             type="button"
             onClick={onUnhide}
             disabled={isPending}
-            className={`${ACTION_BUTTON_CLASS} border-gray-300 text-gray-700 hover:bg-gray-50`}
+            className={`${ACTION_BUTTON_CLASS} border-gray-300 text-gray-700 hover:bg-gray-100`}
           >
             숨김 해제
           </button>
@@ -113,7 +125,7 @@ export default function ReportedCommentRow({
             type="button"
             onClick={onHide}
             disabled={isPending}
-            className={`${ACTION_BUTTON_CLASS} border-gray-300 text-gray-700 hover:bg-gray-50`}
+            className={`${ACTION_BUTTON_CLASS} border-gray-300 text-gray-700 hover:bg-gray-100`}
           >
             숨기기
           </button>

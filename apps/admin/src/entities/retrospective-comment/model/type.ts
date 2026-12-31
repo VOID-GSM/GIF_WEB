@@ -3,8 +3,9 @@ export type CommentReportReason =
   "SPAM" | "ABUSE" | "SEXUAL" | "PRIVACY" | "OTHER";
 
 export interface RetrospectiveCommentReport {
-  /** 신고자 이름은 내려오지 않는다 */
   reporterId: number;
+  /** 신고자 이름 — 서버 배포 전(GIF_SERVER#522)이거나 사용자를 찾을 수 없으면 없음 */
+  reporterName?: string | null;
   reason: CommentReportReason;
   /** 자세한 내용. 쓰지 않았으면 null */
   detail: string | null;

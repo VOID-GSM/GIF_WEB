@@ -89,7 +89,7 @@ export default function RetrospectiveCommentManagementView() {
         <button
           type="button"
           onClick={() => refetchMyInfo()}
-          className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-50"
+          className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-100"
         >
           다시 시도
         </button>
@@ -161,7 +161,7 @@ export default function RetrospectiveCommentManagementView() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               이전
             </button>
@@ -172,7 +172,7 @@ export default function RetrospectiveCommentManagementView() {
               type="button"
               onClick={() => setPage((p) => p + 1)}
               disabled={!data?.hasNext || isPlaceholderData}
-              className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-8 cursor-pointer rounded-[8px] border border-gray-300 px-3 text-[12px] font-medium text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               다음
             </button>
