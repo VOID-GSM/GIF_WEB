@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmModal } from "@repo/ui";
 import { useGetMyInfo } from "@/entities/mypage";
 import { PRIVILEGED_ADMIN_EMAIL } from "@/shared/constants";
 import ScoreAreaHeader from "../ScoreAreaHeader";
@@ -15,6 +16,7 @@ interface Props {
 
 export default function ScoreItemGradeView({ projectId, teamName }: Props) {
   const router = useRouter();
+  const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const { data: myInfo, isLoading: isMyInfoLoading } = useGetMyInfo();
   // void 관리자 계정은 채점 권한이 없다 (서버도 403).
   const isPrivilegedAdmin = myInfo?.email === PRIVILEGED_ADMIN_EMAIL;
@@ -44,7 +46,10 @@ export default function ScoreItemGradeView({ projectId, teamName }: Props) {
   }, [changedCount]);
 
   function handleBack() {
-    if (changedCount > 0 && !window.confirm("저장하지 않은 점수가 있습니다. 나가시겠습니까?")) return;
+    if (changedCount > 0) {
+      setIsLeaveOpen(true);
+      return;
+    }
     router.back();
   }
 
@@ -107,6 +112,20 @@ export default function ScoreItemGradeView({ projectId, teamName }: Props) {
           {renderBody()}
         </div>
       </div>
+
+      {isLeaveOpen && (
+        <ConfirmModal
+          title="저장하지 않은 점수가 있습니다."
+          description="나가면 변경한 점수가 사라집니다. 나가시겠습니까?"
+          confirmLabel="나가기"
+          cancelLabel="계속 채점하기"
+          onConfirm={() => {
+            setIsLeaveOpen(false);
+            router.back();
+          }}
+          onClose={() => setIsLeaveOpen(false)}
+        />
+      )}
     </div>
   );
 }
