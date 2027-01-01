@@ -46,6 +46,9 @@ export function useToggleRetrospectiveLike(id: number) {
         liked: nextLiked,
         likeCount: nextCount,
       }));
+      queryClient.invalidateQueries({
+        queryKey: retrospectiveQueryKeys.myActivity,
+      });
     },
     // 요청 사이에 바뀐 북마크·댓글 수는 건드리지 않도록 좋아요 값만 되돌린다
     onError: (_error, _variables, context) => {

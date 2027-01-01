@@ -1,8 +1,11 @@
 import { apiClient } from "@repo/lib";
 
+import { MY_ENGAGEMENT_PAGE_SIZE } from "@/entities/engagement";
+
 import type {
   DetailRetrospectiveResponse,
   ListRetrospectiveResponse,
+  MyLikedRetrospectivePageResponse,
   RelatedWork,
   RetrospectiveCategory,
   RetrospectiveImageUploadResponse,
@@ -210,6 +213,26 @@ export async function getUserRetrospectives(
   >(`/api/users/${userId}/retrospectives`, { params: { page: 0, size: 100 } });
 
   return { ...data, content: data.content.map(mapListResponse) };
+}
+
+// 마이페이지 — 좋아요한 회고록 (좋아요 누른 최신순). page 는 1부터, size 최대 50. 외부 사용자는 403.
+export async function getMyLikedRetrospectives(
+  page = 1,
+  size = MY_ENGAGEMENT_PAGE_SIZE,
+): Promise<MyLikedRetrospectivePageResponse> {
+  const { data } = await apiClient.get<
+    Omit<MyLikedRetrospectivePageResponse, "content"> & {
+      content: (ServerListRetrospectiveResponse & { likedAt: string })[];
+    }
+  >("/api/users/me/retrospective-likes", { params: { page, size } });
+
+  return {
+    ...data,
+    content: data.content.map((item) => ({
+      ...mapListResponse(item),
+      likedAt: item.likedAt,
+    })),
+  };
 }
 
 export async function getRetrospectiveDetail(

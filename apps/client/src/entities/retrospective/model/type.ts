@@ -162,6 +162,57 @@ export interface RetrospectiveCommentPageResponse {
   nextCursor: number | null;
 }
 
+/** GET /api/users/me/retrospective-comments 항목 */
+export interface MyRetrospectiveComment {
+  id: number;
+  content: string;
+  /** ISO-8601 instant (UTC) */
+  createdAt: string;
+  /** 관리자가 숨긴 댓글 — 회고록 댓글 목록에는 보이지 않는다 */
+  hidden: boolean;
+  likeCount: number;
+  retrospectiveId: number;
+  retrospectiveTitle: string;
+}
+
+export interface MyRetrospectiveCommentPageResponse {
+  content: MyRetrospectiveComment[];
+  totalElements: number;
+  hasNext: boolean;
+}
+
+/** GET /api/users/me/retrospective-comment-likes 항목 */
+export interface MyLikedRetrospectiveComment {
+  commentId: number;
+  content: string;
+  /** ISO-8601 instant (UTC) */
+  createdAt: string;
+  author: RetrospectiveCommentAuthor;
+  likeCount: number;
+  /** ISO-8601 instant (UTC) */
+  likedAt: string;
+  retrospectiveId: number;
+  retrospectiveTitle: string;
+}
+
+export interface MyLikedRetrospectiveCommentPageResponse {
+  content: MyLikedRetrospectiveComment[];
+  totalElements: number;
+  hasNext: boolean;
+}
+
+/** GET /api/users/me/retrospective-likes 항목 — 회고록 목록 항목에 좋아요 누른 시각이 더해진다 */
+export interface MyLikedRetrospective extends ListRetrospectiveResponse {
+  /** ISO-8601 instant (UTC) */
+  likedAt: string;
+}
+
+export interface MyLikedRetrospectivePageResponse {
+  content: MyLikedRetrospective[];
+  totalElements: number;
+  hasNext: boolean;
+}
+
 /** 좋아요 토글 응답 — 프로젝트 좋아요와 같은 LikeResponse. 필드가 빠질 수 있어 optional */
 export interface RetrospectiveLikeResponse {
   liked?: boolean;

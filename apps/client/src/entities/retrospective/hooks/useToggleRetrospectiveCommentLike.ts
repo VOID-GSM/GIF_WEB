@@ -62,6 +62,9 @@ export function useToggleRetrospectiveCommentLike(id: number) {
         liked: liked ?? current.liked,
         likeCount: likes ?? current.likeCount,
       }));
+      queryClient.invalidateQueries({
+        queryKey: retrospectiveQueryKeys.myActivity,
+      });
     },
     onError: (_error, comment) => {
       updateComment(comment.id, (current) => ({

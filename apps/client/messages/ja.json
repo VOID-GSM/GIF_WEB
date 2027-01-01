@@ -1207,6 +1207,27 @@
       "noLike": "まだいいねしたプロジェクトがありません。",
       "likedCount": "いいねしたプロジェクト {count}件",
       "likeCount": "いいね {count}",
+      "sectionLabel": "表示するリストを選択",
+      "commentSections": {
+        "project": "プロジェクト",
+        "retrospective": "振り返り"
+      },
+      "likeSections": {
+        "project": "プロジェクト",
+        "comment": "コメント",
+        "retrospective": "振り返り"
+      },
+      "retrospectiveCommentError": "振り返りに書いたコメントを読み込めませんでした。",
+      "noRetrospectiveComment": "まだ振り返りに書いたコメントがありません。",
+      "retrospectiveCommentCount": "振り返りに書いたコメント {count}件",
+      "hiddenRetrospectiveComment": "管理者が非表示にしたコメントです。振り返り画面には表示されません。",
+      "likedCommentError": "いいねしたコメントを読み込めませんでした。",
+      "noLikedComment": "まだいいねしたコメントがありません。",
+      "likedCommentCount": "いいねしたコメント {count}件",
+      "unknownAuthor": "不明",
+      "likedRetrospectiveError": "いいねした振り返りを読み込めませんでした。",
+      "noLikedRetrospective": "まだいいねした振り返りがありません。",
+      "likedRetrospectiveCount": "いいねした振り返り {count}件",
       "loadMore": "もっと見る",
       "loadMoreError": "読み込めませんでした。もう一度お試しください。"
     }

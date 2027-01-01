@@ -19,6 +19,9 @@ export { useToggleRetrospectiveCommentLike } from "./hooks/useToggleRetrospectiv
 export { useReportRetrospectiveComment } from "./hooks/useReportRetrospectiveComment";
 export { useGetRetrospectiveLikeUsers } from "./hooks/useGetRetrospectiveLikeUsers";
 export { useGetRetrospectiveCommentLikeUsers } from "./hooks/useGetRetrospectiveCommentLikeUsers";
+export { useGetMyRetrospectiveComments } from "./hooks/useGetMyRetrospectiveComments";
+export { useGetMyLikedRetrospectiveComments } from "./hooks/useGetMyLikedRetrospectiveComments";
+export { useGetMyLikedRetrospectives } from "./hooks/useGetMyLikedRetrospectives";
 export { useReportRetrospective } from "./hooks/useReportRetrospective";
 export {
   retrospectiveMutationKeys,
@@ -68,6 +71,12 @@ export type {
   RetrospectiveComment,
   RetrospectiveCommentPageResponse,
   RetrospectiveLikeResponse,
+  MyRetrospectiveComment,
+  MyRetrospectiveCommentPageResponse,
+  MyLikedRetrospectiveComment,
+  MyLikedRetrospectiveCommentPageResponse,
+  MyLikedRetrospective,
+  MyLikedRetrospectivePageResponse,
   CommentReportReason,
   ReportRequest,
   RetrospectiveImageUploadResponse,
