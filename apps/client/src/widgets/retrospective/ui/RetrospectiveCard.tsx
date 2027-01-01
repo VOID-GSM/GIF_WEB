@@ -8,6 +8,7 @@ import {
 } from "@/entities/retrospective";
 import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
 
+import RetrospectiveFillSummary from "./RetrospectiveFillSummary";
 import RetrospectiveThumbnail from "./RetrospectiveThumbnail";
 
 const VISIBLE_TAG_COUNT = 3;
@@ -90,13 +91,15 @@ export default function RetrospectiveCard({
           </h2>
         </div>
 
-        {/* 썸네일이 없으면 그 자리만큼 요약을 더 보여 준다.
-            14px 9줄이 썸네일(16:9) 높이 + 요약 2줄과 거의 같아, 옆 카드와 높이가 맞는다. */}
-        <p
-          className={`text-gray-500 ${thumbnailUrl ? "line-clamp-2 text-[13px] leading-relaxed" : "line-clamp-9 text-[14px] leading-[1.65]"}`}
-        >
-          {summary || t("noContent")}
-        </p>
+        {thumbnailUrl ? (
+          <p className="line-clamp-2 text-[13px] leading-relaxed text-gray-500">
+            {summary || t("noContent")}
+          </p>
+        ) : (
+          <RetrospectiveFillSummary>
+            {summary || t("noContent")}
+          </RetrospectiveFillSummary>
+        )}
 
         {/* 태그는 한 줄만: 카드 높이가 태그 수에 따라 들쭉날쭉하지 않게 앞 3개만 보이고 나머지는 +N으로 줄인다.
             본문보다 튀지 않도록 회색 톤으로 두고, mt-auto로 하단 메타 바로 위에 붙인다. */}
