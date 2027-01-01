@@ -34,7 +34,7 @@ export default function RetrospectiveListView() {
   });
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] w-full justify-center md:h-dvh bg-background px-4 py-8">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full justify-center md:min-h-dvh bg-background px-4 py-8">
       <div className="flex w-full max-w-[960px] flex-col">
         {/* 헤더 */}
         <div className="flex shrink-0 flex-wrap items-end justify-between gap-3 border-b border-gray-200 pb-4">
@@ -72,8 +72,8 @@ export default function RetrospectiveListView() {
           />
         </div>
 
-        {/* 목록 — 이 영역만 스크롤된다 */}
-        <div className="thin-scrollbar -mx-1 mt-3 flex-1 overflow-y-auto px-1 pt-2">
+        {/* 목록 — 다른 페이지처럼 페이지 전체가 스크롤된다 */}
+        <div className="mt-5">
           {isLoading ? (
             <p className="py-16 text-center text-[13px] font-medium text-gray-400">
               {t("loading")}
@@ -87,7 +87,7 @@ export default function RetrospectiveListView() {
                   : t("emptySearch")}
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 pb-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {data.map((retrospective, index) => (
                 <li key={retrospective.id}>
                   <RetrospectiveCard
