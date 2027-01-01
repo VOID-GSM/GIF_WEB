@@ -91,9 +91,9 @@ export default function RetrospectiveCard({
         </div>
 
         {/* 썸네일이 없으면 그 자리만큼 요약을 더 보여 준다.
-            9줄은 썸네일(16:9) 높이 + 요약 2줄에 해당해, 옆 카드보다 길어지지 않는다. */}
+            14px 9줄이 썸네일(16:9) 높이 + 요약 2줄과 거의 같아, 옆 카드와 높이가 맞는다. */}
         <p
-          className={`text-[13px] leading-relaxed text-gray-500 ${thumbnailUrl ? "line-clamp-2" : "line-clamp-9"}`}
+          className={`text-gray-500 ${thumbnailUrl ? "line-clamp-2 text-[13px] leading-relaxed" : "line-clamp-9 text-[14px] leading-[1.65]"}`}
         >
           {summary || t("noContent")}
         </p>
