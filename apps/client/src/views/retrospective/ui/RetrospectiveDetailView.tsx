@@ -93,22 +93,26 @@ export default function RetrospectiveDetailView({
           <>
             {/* 헤더 */}
             <div className="animate-fade-in-up mt-4 flex flex-col gap-3 border-b border-gray-200 pb-5">
-              <div className="flex items-center gap-1.5">
+              {/* 유형 배지 바로 옆에서 제목이 시작한다. 글처럼 이어지게 둬서, 제목이 길면 다음 줄은 배지 아래부터 채운다 */}
+              <div className="text-[20px] leading-[1.45] wrap-anywhere">
                 <span
-                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[data.category]}`}
+                  className={`mr-2 inline-block rounded-full align-middle border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[data.category]}`}
                 >
                   {tc(data.category)}
                 </span>
                 {data.visibility === "PRIVATE" && (
-                  <span className="shrink-0 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
+                  <span className="mr-2 inline-block rounded-full align-middle border border-gray-200 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
                     {t("private")}
                   </span>
                 )}
                 {data.hidden && (
-                  <span className="shrink-0 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
+                  <span className="mr-2 inline-block rounded-full align-middle border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
                     {t("hidden")}
                   </span>
                 )}
+                <h1 className="inline align-middle font-semibold tracking-[-0.3px] text-gray-900">
+                  {data.title || t("untitled")}
+                </h1>
               </div>
 
               {/* 숨긴 글은 작성자 본인만 볼 수 있어, 왜 반응이 막혔는지 알려 준다 */}
@@ -117,10 +121,6 @@ export default function RetrospectiveDetailView({
                   {t("hiddenNotice")}
                 </p>
               )}
-
-              <h1 className="text-[20px] font-semibold tracking-[-0.3px] text-gray-900">
-                {data.title || t("untitled")}
-              </h1>
 
               {!!data.tags?.length && (
                 <ul className="flex flex-wrap gap-1.5">
