@@ -341,6 +341,9 @@
 .dark .divide-gray-100 > :not(:last-child) {
   border-color: var(--color-gray-800);
 }
+.dark .divide-gray-200 > :not(:last-child) {
+  border-color: var(--color-gray-700);
+}
 
 /*
  * /intro 소개 페이지 전용 다크 팔레트.
