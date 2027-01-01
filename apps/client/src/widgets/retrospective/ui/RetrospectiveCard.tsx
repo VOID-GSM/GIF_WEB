@@ -34,8 +34,6 @@ export default function RetrospectiveCard({
     category,
     visibility,
     grade,
-    projectId,
-    teamName,
     tags,
     authorName,
     bookmarkCount,
@@ -139,19 +137,6 @@ export default function RetrospectiveCard({
           <span className="shrink-0">
             · {t("grade", { grade })} · {createdAt.slice(0, 10)}
           </span>
-          {teamName && projectId !== undefined && (
-            <>
-              <span aria-hidden="true" className="shrink-0">
-                ·
-              </span>
-              <Link
-                href={`/projects/${projectId}`}
-                className="min-w-0 cursor-pointer truncate font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-yellow-600"
-              >
-                {teamName}
-              </Link>
-            </>
-          )}
         </div>
         <div className="flex shrink-0 items-center gap-2.5 text-[12px] text-gray-400">
           {likeCount !== undefined && (
