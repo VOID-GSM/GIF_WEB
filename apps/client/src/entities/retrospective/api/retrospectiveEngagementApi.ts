@@ -2,11 +2,14 @@ import { apiClient } from "@repo/lib";
 
 import {
   LIKE_USER_PAGE_SIZE,
+  MY_ENGAGEMENT_PAGE_SIZE,
   type LikeUserPageResponse,
 } from "@/entities/engagement";
 
 import { RETROSPECTIVE_COMMENT_PAGE_SIZE } from "../model/constants";
 import type {
+  MyLikedRetrospectiveCommentPageResponse,
+  MyRetrospectiveCommentPageResponse,
   ReportRequest,
   RetrospectiveComment,
   RetrospectiveCommentPageResponse,
@@ -105,6 +108,30 @@ export async function getRetrospectiveCommentLikeUsers(
 ): Promise<LikeUserPageResponse> {
   const { data } = await apiClient.get<LikeUserPageResponse>(
     `/api/retrospective/${retrospectiveId}/comments/${commentId}/likes`,
+    { params: { page, size } },
+  );
+  return data;
+}
+
+// 마이페이지 — 내가 회고록에 쓴 댓글 (최신순, 숨김 포함·삭제 제외). page 는 1부터, size 최대 50.
+export async function getMyRetrospectiveComments(
+  page = 1,
+  size = MY_ENGAGEMENT_PAGE_SIZE,
+): Promise<MyRetrospectiveCommentPageResponse> {
+  const { data } = await apiClient.get<MyRetrospectiveCommentPageResponse>(
+    "/api/users/me/retrospective-comments",
+    { params: { page, size } },
+  );
+  return data;
+}
+
+// 마이페이지 — 좋아요한 회고록 댓글 (좋아요 누른 최신순, 숨김·삭제 제외). page 는 1부터, size 최대 50.
+export async function getMyLikedRetrospectiveComments(
+  page = 1,
+  size = MY_ENGAGEMENT_PAGE_SIZE,
+): Promise<MyLikedRetrospectiveCommentPageResponse> {
+  const { data } = await apiClient.get<MyLikedRetrospectiveCommentPageResponse>(
+    "/api/users/me/retrospective-comment-likes",
     { params: { page, size } },
   );
   return data;
