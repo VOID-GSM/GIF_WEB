@@ -58,7 +58,7 @@ export default function ActivityTabs({
             className={`shrink-0 cursor-pointer border-b-2 px-3 pb-3 text-[14px] font-medium transition-colors ${
               tab === key
                 ? "border-yellow-600 text-gray-900"
-                : "border-transparent text-gray-400 hover:text-gray-700"
+                : "border-transparent text-gray-600 hover:text-gray-900"
             }`}
           >
             {t(`tabs.${key}`)}
