@@ -19,6 +19,9 @@ export function useCreateRetrospectiveComment(id: number) {
       queryClient.invalidateQueries({
         queryKey: retrospectiveQueryKeys.comments(id),
       });
+      queryClient.invalidateQueries({
+        queryKey: retrospectiveQueryKeys.myActivity,
+      });
       changeCommentCount(queryClient, id, 1);
       toast.success(t("commentCreated"));
     },

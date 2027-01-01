@@ -9,6 +9,7 @@ import {
   deleteDraftRetrospective,
   updateRetrospective,
 } from "../api/retrospectiveApi";
+import { retrospectiveQueryKeys } from "../model/queryKeys";
 import type { UpsertRetrospectiveRequest } from "../model/type";
 
 export function useUpsertRetrospective() {
@@ -34,6 +35,9 @@ export function useUpsertRetrospective() {
     },
     onSuccess: (_id, payload) => {
       queryClient.invalidateQueries({ queryKey: ["retrospective"] });
+      queryClient.invalidateQueries({
+        queryKey: retrospectiveQueryKeys.myActivity,
+      });
       toast.success(
         payload.id === undefined
           ? t("created")
