@@ -599,7 +599,9 @@
       "create": "작성 완료"
     },
     "detail": {
-      "deleteConfirm": "이 회고록을 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.",
+      "deleteConfirm": "이 회고록을 삭제할까요?",
+      "deleteConfirmDescription": "삭제 후에는 복구할 수 없습니다.",
+      "cancel": "취소",
       "breadcrumb": "회고록",
       "loading": "불러오는 중",
       "notFound": "존재하지 않거나 삭제된 회고록입니다.",
@@ -1173,6 +1175,7 @@
       "save": "저장",
       "edit": "수정",
       "delete": "삭제",
+      "deleting": "삭제 중",
       "deleteConfirm": "이 링크를 삭제할까요?"
     },
     "activity": {

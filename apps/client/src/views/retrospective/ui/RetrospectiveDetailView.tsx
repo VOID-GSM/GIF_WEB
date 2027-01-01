@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Chevron, Markdown } from "@repo/ui";
+import { Chevron, ConfirmModal, Markdown } from "@repo/ui";
 
 import { useAuthSession } from "@/entities/auth";
 import {
@@ -32,6 +32,7 @@ export default function RetrospectiveDetailView({
   const tc = useTranslations("retrospective.category");
   // 좋아요한 사람 목록 — 서버가 기록 작성자에게만 열어 준다 (GIF_SERVER#521)
   const [isLikeUsersOpen, setIsLikeUsersOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const router = useRouter();
   // 외부 사용자는 반응 API가 403이라 좋아요는 개수만 보여주고 댓글 영역은 그리지 않는다
   const { isExternal, isLoggedIn } = useAuthSession();
@@ -44,14 +45,6 @@ export default function RetrospectiveDetailView({
   const authorProfilePath = data ? getAuthorProfilePath(data) : null;
 
   const handleDelete = (id: number) => {
-    if (
-      !window.confirm(
-        t("deleteConfirm"),
-      )
-    ) {
-      return;
-    }
-
     deleteRetrospective(id, {
       onSuccess: () => router.push("/retrospective"),
     });
@@ -168,7 +161,7 @@ export default function RetrospectiveDetailView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(data.id)}
+                        onClick={() => setIsDeleteOpen(true)}
                         disabled={isDeleting}
                         className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                       >
@@ -293,6 +286,19 @@ export default function RetrospectiveDetailView({
                   commentCount={data.commentCount}
                 />
               </div>
+            )}
+
+            {isDeleteOpen && (
+              <ConfirmModal
+                title={t("deleteConfirm")}
+                description={t("deleteConfirmDescription")}
+                confirmLabel={isDeleting ? t("deleting") : t("delete")}
+                cancelLabel={t("cancel")}
+                tone="danger"
+                isPending={isDeleting}
+                onConfirm={() => handleDelete(data.id)}
+                onClose={() => setIsDeleteOpen(false)}
+              />
             )}
 
             {isLikeUsersOpen && (
