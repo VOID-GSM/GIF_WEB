@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ConfirmModal } from "@repo/ui";
 
 import {
   useAddMyLink,
@@ -40,6 +41,7 @@ export default function LinkManager({ links }: LinkManagerProps) {
   const [editing, setEditing] = useState<EditingTarget>(null);
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<UserLink | null>(null);
 
   const { mutate: addLink, isPending: isAdding } = useAddMyLink();
   const { mutate: updateLink, isPending: isUpdating } = useUpdateMyLink();
@@ -58,8 +60,7 @@ export default function LinkManager({ links }: LinkManagerProps) {
   const closeForm = () => setEditing(null);
 
   const handleDelete = (linkId: number) => {
-    if (!window.confirm(t("deleteConfirm"))) return;
-    deleteLink(linkId);
+    deleteLink(linkId, { onSuccess: () => setDeleteTarget(null) });
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -183,7 +184,7 @@ export default function LinkManager({ links }: LinkManagerProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(link.id)}
+                  onClick={() => setDeleteTarget(link)}
                   disabled={isDeleting && deletingLinkId === link.id}
                   className="cursor-pointer text-[12px] font-medium text-red-500 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -196,6 +197,19 @@ export default function LinkManager({ links }: LinkManagerProps) {
       </ul>
 
       {editing === "new" && form}
+
+      {deleteTarget && (
+        <ConfirmModal
+          title={t("deleteConfirm")}
+          description={deleteTarget.title || deleteTarget.url}
+          confirmLabel={isDeleting ? t("deleting") : t("delete")}
+          cancelLabel={t("cancel")}
+          tone="danger"
+          isPending={isDeleting}
+          onConfirm={() => handleDelete(deleteTarget.id)}
+          onClose={() => setDeleteTarget(null)}
+        />
+      )}
     </section>
   );
 }

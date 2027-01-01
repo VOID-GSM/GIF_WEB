@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 
-interface RetrospectiveCardThumbnailProps {
+interface RetrospectiveThumbnailProps {
   src: string;
 }
 
-// 카드 상단 대표 이미지 — 불러오지 못하면 빈 회색 칸 대신 아예 숨긴다
-export default function RetrospectiveCardThumbnail({
+// 목록 카드·상세 화면의 대표 이미지 — 불러오지 못하면 빈 회색 칸 대신 아예 숨긴다
+export default function RetrospectiveThumbnail({
   src,
-}: RetrospectiveCardThumbnailProps) {
+}: RetrospectiveThumbnailProps) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
 

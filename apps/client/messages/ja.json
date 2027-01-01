@@ -534,11 +534,12 @@
     },
     "thumbnail": {
       "title": "サムネイル",
-      "hint": "一覧カードに表示する代表画像を選んでください",
-      "none": "なし",
-      "select": "{index}番目の画像をサムネイルに選択",
+      "hint": "一覧と詳細画面に表示する代表画像です",
+      "preview": "サムネイルのプレビュー",
+      "remove": "削除",
+      "removeLabel": "サムネイルを削除",
       "broken": "読み込み失敗",
-      "upload": "+ 直接アップロード",
+      "upload": "+ 画像をアップロード",
       "uploading": "アップロード中..."
     },
     "filter": {
@@ -598,7 +599,9 @@
       "create": "作成完了"
     },
     "detail": {
-      "deleteConfirm": "この振り返りを削除しますか？削除後は元に戻せません。",
+      "deleteConfirm": "この振り返りを削除しますか？",
+      "deleteConfirmDescription": "削除後は元に戻せません。",
+      "cancel": "キャンセル",
       "breadcrumb": "振り返り",
       "loading": "読み込み中",
       "notFound": "存在しないか、削除された振り返りです。",
@@ -1172,6 +1175,7 @@
       "save": "保存",
       "edit": "編集",
       "delete": "削除",
+      "deleting": "削除中",
       "deleteConfirm": "このリンクを削除しますか？"
     },
     "activity": {

@@ -69,6 +69,8 @@ export { default as AiSummary } from "./widgets/project-detail/ui/AiSummary";
 export { default as DeadlineStatusSection } from "./widgets/project-detail/ui/DeadlineStatusSection";
 export { default as FormListSection } from "./widgets/project-detail/ui/FormListSection";
 
+export { default as ConfirmModal } from "./components/ConfirmModal/ConfirmModal";
+export type { ConfirmModalProps } from "./components/ConfirmModal/ConfirmModal";
 export { default as EventFormModal } from "./widgets/Modal/ui/EventFormModal";
 export { default as EventViewModal } from "./widgets/Modal/ui/EventViewModal";
 export { default as DatePicker } from "./widgets/Calendar/ui/DatePicker";

@@ -8,7 +8,8 @@ import {
 } from "@/entities/retrospective";
 import { CommentIcon, HeartIcon } from "@/shared/ui/EngagementIcons";
 
-import RetrospectiveCardThumbnail from "./RetrospectiveCardThumbnail";
+import RetrospectiveFillSummary from "./RetrospectiveFillSummary";
+import RetrospectiveThumbnail from "./RetrospectiveThumbnail";
 
 const VISIBLE_TAG_COUNT = 3;
 
@@ -33,8 +34,6 @@ export default function RetrospectiveCard({
     category,
     visibility,
     grade,
-    projectId,
-    teamName,
     tags,
     authorName,
     bookmarkCount,
@@ -61,7 +60,7 @@ export default function RetrospectiveCard({
         className="flex flex-1 cursor-pointer flex-col gap-3"
       >
         {thumbnailUrl && (
-          <RetrospectiveCardThumbnail key={thumbnailUrl} src={thumbnailUrl} />
+          <RetrospectiveThumbnail key={thumbnailUrl} src={thumbnailUrl} />
         )}
 
         <div className="flex items-center gap-1.5">
@@ -80,15 +79,25 @@ export default function RetrospectiveCard({
               {t("hidden")}
             </span>
           )}
+          {/* 긴 제목은 끝이 서서히 투명해진다. 흐려지는 폭(24px)만큼 오른쪽 여백을 둬서
+              다 들어가는 짧은 제목은 여백만 흐려지고 글자는 그대로 보인다. */}
+          <h2
+            title={title || undefined}
+            className="min-w-0 overflow-hidden mask-r-from-[calc(100%-24px)] pr-6 text-[15px] font-semibold tracking-[-0.2px] whitespace-nowrap text-gray-900"
+          >
+            {title || t("untitled")}
+          </h2>
         </div>
 
-        <h2 className="line-clamp-2 text-[15px] font-semibold tracking-[-0.2px] text-gray-900">
-          {title || t("untitled")}
-        </h2>
-
-        <p className="line-clamp-2 text-[13px] leading-relaxed text-gray-500">
-          {summary || t("noContent")}
-        </p>
+        {thumbnailUrl ? (
+          <p className="line-clamp-2 text-[13px] leading-relaxed text-gray-500">
+            {summary || t("noContent")}
+          </p>
+        ) : (
+          <RetrospectiveFillSummary>
+            {summary || t("noContent")}
+          </RetrospectiveFillSummary>
+        )}
 
         {/* 태그는 한 줄만: 카드 높이가 태그 수에 따라 들쭉날쭉하지 않게 앞 3개만 보이고 나머지는 +N으로 줄인다.
             본문보다 튀지 않도록 회색 톤으로 두고, mt-auto로 하단 메타 바로 위에 붙인다. */}
@@ -128,19 +137,6 @@ export default function RetrospectiveCard({
           <span className="shrink-0">
             · {t("grade", { grade })} · {createdAt.slice(0, 10)}
           </span>
-          {teamName && projectId !== undefined && (
-            <>
-              <span aria-hidden="true" className="shrink-0">
-                ·
-              </span>
-              <Link
-                href={`/projects/${projectId}`}
-                className="min-w-0 cursor-pointer truncate font-medium text-gray-500 underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-yellow-600"
-              >
-                {teamName}
-              </Link>
-            </>
-          )}
         </div>
         <div className="flex shrink-0 items-center gap-2.5 text-[12px] text-gray-400">
           {likeCount !== undefined && (

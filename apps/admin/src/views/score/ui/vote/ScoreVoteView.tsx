@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { ConfirmModal, type ConfirmModalProps } from "@repo/ui";
 import { useGetMyInfo } from "@/entities/mypage";
 import { useGetFilteredProjects, useStoredGrade } from "@/entities/project";
 import {
@@ -20,15 +21,24 @@ import GradeToggle from "../GradeToggle";
 import EvaluationPeriodBadge from "../EvaluationPeriodBadge";
 import EvaluationPeriodBar from "../EvaluationPeriodBar";
 import { SCORE_GRADE_STORAGE_KEY } from "./constants";
-import {
-  UNSAVED_MESSAGE,
-  useUnsavedChangesGuard,
-} from "./useUnsavedChangesGuard";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 import { useVoteDraft } from "./useVoteDraft";
 import VoteGuidePanel from "./VoteGuidePanel";
 import VoteHowItWorks from "./VoteHowItWorks";
 import VoteSlotBoard from "./VoteSlotBoard";
 import VoteTeamList from "./VoteTeamList";
+
+type Confirmation = Pick<
+  ConfirmModalProps,
+  "title" | "description" | "confirmLabel" | "cancelLabel" | "tone" | "onConfirm"
+>;
+
+const LEAVE_CONFIRMATION = {
+  title: "저장하지 않은 순위 선정이 있습니다.",
+  description: "나가면 변경한 순위가 사라집니다. 나가시겠습니까?",
+  confirmLabel: "나가기",
+  cancelLabel: "계속 선정하기",
+};
 
 // "순위 선정" 탭 — 선생님이 학년마다 1·2·3등 팀을 하나씩 고른다(1등 5점 · 2등 3점 · 3등 1점).
 export default function ScoreVoteView() {
@@ -38,6 +48,8 @@ export default function ScoreVoteView() {
   const grade: VoteGrade = storedGrade ?? 1;
   const [teamQuery, setTeamQuery] = useState("");
   const [isEditingPeriod, setIsEditingPeriod] = useState(false);
+  // 지금 확인받고 있는 동작 — null 이면 확인 모달을 띄우지 않는다
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
   const { data: myInfo, isLoading: isMyInfoLoading } = useGetMyInfo();
   // VOID 계정·역할 없는 관리자는 서버가 403을 주므로 조회도 하지 않는다.
@@ -76,7 +88,12 @@ export default function ScoreVoteView() {
     grade,
     savedVote,
   );
-  useUnsavedChangesGuard(isDirty);
+  const confirmLeave = useCallback(
+    (proceed: () => void) =>
+      setConfirmation({ ...LEAVE_CONFIRMATION, onConfirm: proceed }),
+    [],
+  );
+  useUnsavedChangesGuard(isDirty, confirmLeave);
 
   // 기간을 못 불러왔을 때는 막지 않는다. 저장 시 서버가 기간을 검증하고 사유를 돌려준다.
   const isClosed = !!period && !period.isOpen;
@@ -101,19 +118,38 @@ export default function ScoreVoteView() {
 
   function handleGradeChange(next: VoteGrade) {
     if (next === grade) return;
-    if (isDirty && !window.confirm(UNSAVED_MESSAGE)) return;
-    reset();
-    setTeamQuery("");
-    setGrade(next);
+    const changeGrade = () => {
+      reset();
+      setTeamQuery("");
+      setGrade(next);
+    };
+    if (!isDirty) {
+      changeGrade();
+      return;
+    }
+    setConfirmation({
+      title: LEAVE_CONFIRMATION.title,
+      description: `${next}학년으로 바꾸면 변경한 순위가 사라집니다. 바꾸시겠습니까?`,
+      confirmLabel: "바꾸기",
+      cancelLabel: LEAVE_CONFIRMATION.cancelLabel,
+      onConfirm: changeGrade,
+    });
   }
 
   function handleSave() {
-    if (
-      pickedCount === 0 &&
-      !window.confirm(`${grade}학년 투표를 모두 취소하시겠습니까?`)
-    )
+    const save = () => saveVote({ grade, ...picks }, { onSuccess: reset });
+    if (pickedCount > 0) {
+      save();
       return;
-    saveVote({ grade, ...picks }, { onSuccess: reset });
+    }
+    setConfirmation({
+      title: `${grade}학년 투표를 모두 취소하시겠습니까?`,
+      description: "저장된 순위 선정이 모두 지워집니다.",
+      confirmLabel: "투표 취소",
+      cancelLabel: "닫기",
+      tone: "danger",
+      onConfirm: save,
+    });
   }
 
   function handlePeriodConfirm(startDate: string) {
@@ -257,6 +293,17 @@ export default function ScoreVoteView() {
           <div className="min-h-0 border-t border-gray-100 lg:max-h-[680px] lg:overflow-y-auto">{renderBody()}</div>
         </ScoreCard>
       </div>
+
+      {confirmation && (
+        <ConfirmModal
+          {...confirmation}
+          onConfirm={() => {
+            setConfirmation(null);
+            confirmation.onConfirm();
+          }}
+          onClose={() => setConfirmation(null)}
+        />
+      )}
     </ScorePageLayout>
   );
 }

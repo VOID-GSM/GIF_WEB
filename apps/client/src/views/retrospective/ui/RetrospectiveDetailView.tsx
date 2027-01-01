@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Chevron, Markdown } from "@repo/ui";
+import { Chevron, ConfirmModal, Markdown } from "@repo/ui";
 
 import { useAuthSession } from "@/entities/auth";
 import {
@@ -19,6 +19,7 @@ import { RetrospectiveLikeButton } from "@/features/retrospective-like";
 import { RetrospectiveReportButton } from "@/features/retrospective-report";
 import { RetrospectiveCommentSection } from "@/widgets/retrospective-comment";
 import RelatedWorkCard from "@/widgets/retrospective/ui/RelatedWorkCard";
+import RetrospectiveThumbnail from "@/widgets/retrospective/ui/RetrospectiveThumbnail";
 
 interface RetrospectiveDetailViewProps {
   id: number;
@@ -31,6 +32,7 @@ export default function RetrospectiveDetailView({
   const tc = useTranslations("retrospective.category");
   // 좋아요한 사람 목록 — 서버가 기록 작성자에게만 열어 준다 (GIF_SERVER#521)
   const [isLikeUsersOpen, setIsLikeUsersOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const router = useRouter();
   // 외부 사용자는 반응 API가 403이라 좋아요는 개수만 보여주고 댓글 영역은 그리지 않는다
   const { isExternal, isLoggedIn } = useAuthSession();
@@ -43,14 +45,6 @@ export default function RetrospectiveDetailView({
   const authorProfilePath = data ? getAuthorProfilePath(data) : null;
 
   const handleDelete = (id: number) => {
-    if (
-      !window.confirm(
-        t("deleteConfirm"),
-      )
-    ) {
-      return;
-    }
-
     deleteRetrospective(id, {
       onSuccess: () => router.push("/retrospective"),
     });
@@ -92,22 +86,26 @@ export default function RetrospectiveDetailView({
           <>
             {/* 헤더 */}
             <div className="animate-fade-in-up mt-4 flex flex-col gap-3 border-b border-gray-200 pb-5">
-              <div className="flex items-center gap-1.5">
+              {/* 유형 배지 바로 옆에서 제목이 시작한다. 글처럼 이어지게 둬서, 제목이 길면 다음 줄은 배지 아래부터 채운다 */}
+              <div className="text-[20px] leading-[1.45] wrap-anywhere">
                 <span
-                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[data.category]}`}
+                  className={`mr-2 inline-block rounded-full align-middle border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_COLOR[data.category]}`}
                 >
                   {tc(data.category)}
                 </span>
                 {data.visibility === "PRIVATE" && (
-                  <span className="shrink-0 rounded-full border border-gray-200 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
+                  <span className="mr-2 inline-block rounded-full align-middle border border-gray-200 bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
                     {t("private")}
                   </span>
                 )}
                 {data.hidden && (
-                  <span className="shrink-0 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
+                  <span className="mr-2 inline-block rounded-full align-middle border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
                     {t("hidden")}
                   </span>
                 )}
+                <h1 className="inline align-middle font-semibold tracking-[-0.3px] text-gray-900">
+                  {data.title || t("untitled")}
+                </h1>
               </div>
 
               {/* 숨긴 글은 작성자 본인만 볼 수 있어, 왜 반응이 막혔는지 알려 준다 */}
@@ -116,10 +114,6 @@ export default function RetrospectiveDetailView({
                   {t("hiddenNotice")}
                 </p>
               )}
-
-              <h1 className="text-[20px] font-semibold tracking-[-0.3px] text-gray-900">
-                {data.title || t("untitled")}
-              </h1>
 
               {!!data.tags?.length && (
                 <ul className="flex flex-wrap gap-1.5">
@@ -167,7 +161,7 @@ export default function RetrospectiveDetailView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(data.id)}
+                        onClick={() => setIsDeleteOpen(true)}
                         disabled={isDeleting}
                         className="cursor-pointer rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[12px] font-medium text-gray-500 transition-colors hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                       >
@@ -237,6 +231,16 @@ export default function RetrospectiveDetailView({
               </div>
             </div>
 
+            {/* 썸네일 — 예전에 본문 이미지 중에서 고른 글은 본문에 이미 나오므로 두 번 그리지 않는다 */}
+            {data.thumbnailUrl && !data.content.includes(data.thumbnailUrl) && (
+              <div className="animate-fade-in-up mt-6">
+                <RetrospectiveThumbnail
+                  key={data.thumbnailUrl}
+                  src={data.thumbnailUrl}
+                />
+              </div>
+            )}
+
             {/* 본문 */}
             <div
               className="animate-fade-in-up mt-6"
@@ -282,6 +286,19 @@ export default function RetrospectiveDetailView({
                   commentCount={data.commentCount}
                 />
               </div>
+            )}
+
+            {isDeleteOpen && (
+              <ConfirmModal
+                title={t("deleteConfirm")}
+                description={t("deleteConfirmDescription")}
+                confirmLabel={isDeleting ? t("deleting") : t("delete")}
+                cancelLabel={t("cancel")}
+                tone="danger"
+                isPending={isDeleting}
+                onConfirm={() => handleDelete(data.id)}
+                onClose={() => setIsDeleteOpen(false)}
+              />
             )}
 
             {isLikeUsersOpen && (

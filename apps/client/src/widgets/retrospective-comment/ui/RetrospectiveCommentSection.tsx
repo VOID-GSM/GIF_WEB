@@ -320,7 +320,7 @@ export default function RetrospectiveCommentSection({
       );
     }
     return (
-      <ul className="divide-y divide-gray-100">
+      <ul className="divide-y divide-gray-200">
         {comments.map((comment) => (
           <CommentItem
             key={comment.id}

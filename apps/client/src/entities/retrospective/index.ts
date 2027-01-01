@@ -44,7 +44,6 @@ export { getErrorStatus } from "./lib/getErrorStatus";
 export { getAuthorProfilePath } from "./lib/getAuthorProfilePath";
 export { useUploadRetrospectiveImage } from "./hooks/useUploadRetrospectiveImage";
 export {
-  extractUploadedImageUrls,
   toImageAltText,
   validateRetrospectiveImageFile,
 } from "./lib/retrospectiveImage";

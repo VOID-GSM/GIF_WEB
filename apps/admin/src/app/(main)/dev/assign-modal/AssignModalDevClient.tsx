@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import AssignConfirmModal from "@/widgets/teacher-assign/ui/AssignConfirmModal";
 
 export default function AssignModalDevClient() {
@@ -35,7 +36,7 @@ export default function AssignModalDevClient() {
           teacherName="김소프트"
           teamName="보이드"
           isPending={isPending}
-          onConfirm={() => alert("배정 확정! (실제 API는 호출하지 않음)")}
+          onConfirm={() => toast.success("배정 확정! (실제 API는 호출하지 않음)")}
           onClose={() => setOpen(false)}
         />
       )}

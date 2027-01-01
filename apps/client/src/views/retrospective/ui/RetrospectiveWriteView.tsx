@@ -233,7 +233,6 @@ export default function RetrospectiveWriteView({
             />
 
             <RetrospectiveThumbnailPicker
-              content={content}
               value={thumbnailUrl}
               onChange={setThumbnailUrl}
             />

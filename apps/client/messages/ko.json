@@ -534,11 +534,12 @@
     },
     "thumbnail": {
       "title": "썸네일",
-      "hint": "목록 카드에 보일 대표 이미지를 골라주세요",
-      "none": "없음",
-      "select": "{index}번째 이미지를 썸네일로 선택",
+      "hint": "목록과 상세 화면에 보일 대표 이미지예요",
+      "preview": "썸네일 미리보기",
+      "remove": "지우기",
+      "removeLabel": "썸네일 지우기",
       "broken": "불러오기 실패",
-      "upload": "+ 직접 올리기",
+      "upload": "+ 이미지 올리기",
       "uploading": "올리는 중..."
     },
     "filter": {
@@ -598,7 +599,9 @@
       "create": "작성 완료"
     },
     "detail": {
-      "deleteConfirm": "이 회고록을 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.",
+      "deleteConfirm": "이 회고록을 삭제할까요?",
+      "deleteConfirmDescription": "삭제 후에는 복구할 수 없습니다.",
+      "cancel": "취소",
       "breadcrumb": "회고록",
       "loading": "불러오는 중",
       "notFound": "존재하지 않거나 삭제된 회고록입니다.",
@@ -1172,6 +1175,7 @@
       "save": "저장",
       "edit": "수정",
       "delete": "삭제",
+      "deleting": "삭제 중",
       "deleteConfirm": "이 링크를 삭제할까요?"
     },
     "activity": {
