@@ -1207,6 +1207,27 @@
       "noLike": "아직 좋아요한 프로젝트가 없어요.",
       "likedCount": "좋아요한 프로젝트 {count}개",
       "likeCount": "좋아요 {count}",
+      "sectionLabel": "볼 목록 선택",
+      "commentSections": {
+        "project": "프로젝트",
+        "retrospective": "회고록"
+      },
+      "likeSections": {
+        "project": "프로젝트",
+        "comment": "댓글",
+        "retrospective": "회고록"
+      },
+      "retrospectiveCommentError": "회고록에 작성한 댓글을 불러오지 못했어요.",
+      "noRetrospectiveComment": "아직 회고록에 작성한 댓글이 없어요.",
+      "retrospectiveCommentCount": "회고록에 작성한 댓글 {count}개",
+      "hiddenRetrospectiveComment": "관리자가 숨긴 댓글이에요. 회고록 화면에는 보이지 않아요.",
+      "likedCommentError": "좋아요한 댓글을 불러오지 못했어요.",
+      "noLikedComment": "아직 좋아요한 댓글이 없어요.",
+      "likedCommentCount": "좋아요한 댓글 {count}개",
+      "unknownAuthor": "알 수 없음",
+      "likedRetrospectiveError": "좋아요한 회고록을 불러오지 못했어요.",
+      "noLikedRetrospective": "아직 좋아요한 회고록이 없어요.",
+      "likedRetrospectiveCount": "좋아요한 회고록 {count}개",
       "loadMore": "더 보기",
       "loadMoreError": "더 불러오지 못했어요. 다시 시도해 주세요."
     }
